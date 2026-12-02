@@ -295,7 +295,7 @@ export function makeEngine(k, G, P) {
   function frame(deg) {
     const parts = [crank(deg), rod(deg), piston(deg), ...VALVES.map((v) => valve(v, deg)), ...VALVES.map((v) => cam(v, deg))];
     return {
-      svg: parts.map((p) => p.svg).join(""),
+      svg: parts.map((p, i) => `<g data-name="${["crank", "rod", "piston", "valve.intake", "valve.exhaust", "cam.intake", "cam.exhaust"][i]}">${p.svg}</g>`).join(""),
       front: parts.flatMap((p) => p.front).map(hullPath).join(""),
       belt: pulleys(deg),
       gas: gas(deg),

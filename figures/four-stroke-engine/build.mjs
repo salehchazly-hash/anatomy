@@ -314,39 +314,35 @@ const svg = k.figureSvg({
     `<defs><clipPath id="eng-clip"><path d="${openPath}"/><path data-part="front" d="${first.front}"/></clipPath>`,
     `<clipPath id="eng-open"><path d="${openPath}"/></clipPath>`,
     `<clipPath id="eng-plug"><path d="${openPath}"/><path d="${plugFront}"/></clipPath></defs>`,
-    plate(),
-    mount(-1),
-    exhaust(),
+    `<g data-name="plate">${plate()}</g>`,
+    `<g data-name="mount.back">${mount(-1)}</g>`,
+    `<g data-name="exhaust">${exhaust()}</g>`,
     `<g data-part="belt">${first.belt}</g>`,
-    castings(),
-    mount(1),
-    block(),
-    head(),
-    cover(),
+    `<g data-name="sump">${castings()}</g>`,
+    `<g data-name="mount.front">${mount(1)}</g>`,
+    `<g data-name="block">${block()}</g>`,
+    `<g data-name="head">${head()}</g>`,
+    `<g data-name="cover">${cover()}</g>`,
     `<g clip-path="url(#eng-open)">${cavities()}<path data-part="gas" class="eng-gas" d="${first.gas}"/></g>`,
     `<g clip-path="url(#eng-clip)" data-part="mech">${first.svg}</g>`,
-    `<g clip-path="url(#eng-plug)">${plug()}</g>`,
-    coil(),
+    `<g data-name="plug" clip-path="url(#eng-plug)">${plug()}</g>`,
+    `<g data-name="coil">${coil()}</g>`,
     `<circle data-part="spark" class="eng-spark" cx="${at([0, 0, E.RIDGE - 4])[0].toFixed(1)}" cy="${at([0, 0, E.RIDGE - 4])[1].toFixed(1)}" r="5"/>`,
-    intake(),
+    `<g data-name="intake">${intake()}</g>`,
   ],
 });
 
+// Colours are inherited custom properties so they also reach clones inside <use> (the printed sheets).
 const CSS = `
-.eng-cav{--eng-cav:#080808}
-.iso[data-theme="light"] .eng-cav{--eng-cav:#cfcfca}
-.eng-cut{fill:#202020}
-.iso[data-theme="light"] .eng-cut{fill:#ffffff}
+.iso{--eng-cav:#080808;--eng-cut:#202020;--eng-s0:#060606;--eng-s1:#090909;--eng-s2:#0c0c0c;--eng-s3:#0f0f0f;--eng-oil:#1d1a12;--eng-oil-top:#26221a;--eng-gas:#ffa94d;--eng-gas-blend:screen;--eng-spark:#fff}
+.iso[data-theme="light"]{--eng-cav:#cfcfca;--eng-cut:#ffffff;--eng-s0:#c2c2bd;--eng-s1:#c8c8c3;--eng-s2:#cecec9;--eng-s3:#d4d4cf;--eng-oil:#cfc6ae;--eng-oil-top:#ddd5bf;--eng-gas:#f08c2e;--eng-gas-blend:multiply;--eng-spark:#2a6cff}
+.eng-cut{fill:var(--eng-cut)}
 .eng-cav-fill{fill:var(--eng-cav)}
 .eng-cav-edge{fill:none;stroke:var(--anatomy-lo);stroke-width:1.2px}
-.eng-cav-s0{fill:#060606}.eng-cav-s1{fill:#090909}.eng-cav-s2{fill:#0c0c0c}.eng-cav-s3{fill:#0f0f0f}
-.iso[data-theme="light"] .eng-cav-s0{fill:#c2c2bd}.iso[data-theme="light"] .eng-cav-s1{fill:#c8c8c3}.iso[data-theme="light"] .eng-cav-s2{fill:#cecec9}.iso[data-theme="light"] .eng-cav-s3{fill:#d4d4cf}
-.eng-oil{fill:#1d1a12}.eng-oil-top{fill:#26221a}
-.iso[data-theme="light"] .eng-oil{fill:#cfc6ae}.iso[data-theme="light"] .eng-oil-top{fill:#ddd5bf}
-.eng-gas{fill:#ffa94d;opacity:0;mix-blend-mode:screen}
-.iso[data-theme="light"] .eng-gas{fill:#f08c2e;mix-blend-mode:multiply}
-.eng-spark{fill:#fff;opacity:0;filter:blur(1.5px)}
-.iso[data-theme="light"] .eng-spark{fill:#2a6cff}
+.eng-cav-s0{fill:var(--eng-s0)}.eng-cav-s1{fill:var(--eng-s1)}.eng-cav-s2{fill:var(--eng-s2)}.eng-cav-s3{fill:var(--eng-s3)}
+.eng-oil{fill:var(--eng-oil)}.eng-oil-top{fill:var(--eng-oil-top)}
+.eng-gas{fill:var(--eng-gas);opacity:0;mix-blend-mode:var(--eng-gas-blend)}
+.eng-spark{fill:var(--eng-spark);opacity:0;filter:blur(1.5px)}
 `;
 
 const MODEL = readFileSync(join(HERE, "engine.mjs"), "utf8").replace(/^export /gm, "");
