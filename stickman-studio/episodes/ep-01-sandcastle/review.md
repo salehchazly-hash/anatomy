@@ -89,3 +89,49 @@ Captions sit in the top safe area. It inherits notes 1, 3, 4, 5 and 6, and the c
 **FAIL.** The story, sound and halal audio are solid. Notes 1–6 have to land first: the shells that look like eyes,
 the 29 s single-shot payoff, the slab wave and mushy crash, the aftermath pose, and the merged Stick and Dot at the
 end. Re-review after the animator's pass.
+
+---
+
+# Round 2
+
+Checked: new `out/video-draft.mp4` with `pacing --draft`, `qa`, and draft stills at 0.3, 0.9, 10, 18.5, 33.6, 50–59.5,
+66.5, 76.5–96.5 and 105.6–111 s (16:9), plus 10–59.5 s in 9:16. I pulled frames from the video at 53.6–57 s (crash),
+88–91 s (moat) and 106.6–108.6 s (gull), and made full-res crops of the heads at 10.0 and 107.8 s.
+
+What's fixed: shell commas, which no longer touch any head; the payoff cuts (76–100 s now cuts every 2–8 s); the moat close
+(it fills and stops on a clear white splash at 90.5 s, which is the best shot in the film); the crash, now readable
+(spray lines, the bucket arcing, then a hard cut); the puddle sit and Ember on the spade; signs held beside the body,
+so no pole crosses a head; Stick and Dot standing apart at the end; Dot's size; captions; the end-card colour;
+and title 2. QA now flags only 112.5 s, which falls inside the final fade, so I accept it.
+
+## Remaining notes
+1. **[owner: animator] 107.5–107.8 s — the gull crosses Stick's head (HALAL).** As it hops off, it lands on and then
+   passes in front of Stick's head. At 107.8 s its two orange legs sit as two vertical bars on the black head, which
+   reads exactly as two eyes. At about 107.6 s the white gull body covers his head like a face. Any eye or face mark
+   is an automatic FAIL.
+   — Fix: the gull hops off onto the sand to the right of the castle, or flies up and away behind Stick (drawn under
+   the head layer). Its path must never overlap any head. Add a check in `film.js` that no gull or prop pixel is drawn
+   inside a head circle.
+2. **[owner: animator] 53.6–55.0 s and the thumbnail at 54.6 — the new wave looks like a diving board.** It's a flat teal
+   plank with a squared-off lip, sticking out from the top right. It never stands behind the castle, and it isn't
+   connected to the sea. In 9:16 it floats in the top corner. Stick still holds one pose for 1.5 s. The thumbnail
+   frame (54.6 s) shows Stick next to that plank.
+   — Fix: build the wave up out of the sea line behind the castle as a wall that fills at least 60 % of the frame
+   height, with a rounded curling lip (a C-shape, not a rectangle) that hangs over the castle at 54.8 s, and foam along
+   the lip. On "Oh." (54.0 s) Stick leans back with his arms up. Re-check the thumbnail frame after this fix.
+3. **[owner: animator] 10–38 s — 28 s without a cut (pacing ⚠).** A lot happens, but it is one locked wide shot (the
+   32 s push isn't counted as a cut).
+   — Fix: add a cut on a bar line, e.g. at 26 s a close insert on the bucket-thump build, or at 34 s a low close on the
+   crab carrying the flag out of the rubble.
+
+## Halal (round 2)
+- **Sound:** unchanged, passes. `music.wav` is the same file; only noise and speech, no tones.
+- **Voices:** passes, all male.
+- **Faces:** **broken at 107.5–107.8 s** (note 1): the gull's legs and body on Stick's head form eye and face marks.
+  Everything else is clean, including the shells and sign poles, which are fixed.
+- **Themes:** passes.
+- **Titles and thumbnail:** all three titles are honest. The thumbnail time is honest but the frame is weak (note 2).
+
+## Verdict (round 2)
+**FAIL.** The only blocker is note 1, a halal face mark, which is an automatic fail. Fix it, and notes 2 and 3 should
+land in the same pass. Everything else is now at a standard I'd watch to the end.
