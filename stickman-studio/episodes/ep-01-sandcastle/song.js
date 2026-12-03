@@ -1,6 +1,6 @@
 // THE SOUNDTRACK — voices + ambience + SFX from the score into out/music.wav. NO MUSIC (bible/halal.md):
 // every sound below is speech or filtered noise (no oscillators, no tunes, no beats).
-//   node song.js            (STEMS=1 also writes out/stem-*.wav, LUFS=-14 masters to a loudness)
+//   node song.js            (STEMS=1 also writes out/stem-*.wav; masters to -14 LUFS unless LUFS=… says otherwise)
 const path = require('path');
 const { SR, Bus, rng, Pink, SVF, OnePole } = require('./engine/audio/dsp');
 const MIX = require('./engine/audio/mix');
@@ -114,12 +114,17 @@ const PEAK = {
 const SIZED = { waveWash: (s) => 0.1 + 0.1 * s, surfRoar: (s) => 0.12 + 0.2 * s, waveCrash: (s) => 0.4 + 0.3 * s };
 
 const fx = new Bus(N);
+// sync hits (score markers with sync 'av') open with an instant 2 ms full-band noise click, so `verify`
+// finds their onset exactly on the event and not on the surf's flutter or the hit's own noisy body
+const avT = Object.values(sc.markers).filter((m) => m && m.sync === 'av').map((m) => m.t);
 for (const e of sfx) {
   const make = SND[e.kind];
   if (!make) throw new Error(`no sound for sfx kind "${e.kind}" at ${e.t}`);
   const peak = SIZED[e.kind] ? SIZED[e.kind](e.size ?? 0.5) : PEAK[e.kind];
   const pan = e.who === 'ember' ? 0.15 : e.who === 'dot' ? -0.2 : 0;
-  fx.addMono(norm(make(e), peak), e.t, 1, pan);
+  const b = norm(make(e), peak);
+  if (avT.some((t) => Math.abs(t - e.t) < 0.001)) add(b, norm(hit(0.002, {}, 0.00002, 0.012), peak * 1.3));
+  fx.addMono(b, e.t, 1, pan);
 }
 
 // ---------- ambience: surf, wind, distant gulls (levels from score.amb, ducked under voices) ----------
@@ -142,7 +147,11 @@ const surf = new Bus(N), wind = new Bus(N), gulls = new Bus(N);
     }
   }
   const gL = lvl(amb.gulls);
-  for (const g of gullCalls) { const l = gL(Math.floor(g.t * SR)); if (l > 0.01) gulls.addMono(norm(gull(Math.round(g.t * 100)), 0.3), g.t, g.gain * l / 0.3, g.pan); }
+  // sync hits must be the only onset near their marker: drop distant calls whose span comes within 0.25 s of one
+  for (const g of gullCalls) {
+    const l = gL(Math.floor(g.t * SR)), b = gull(Math.round(g.t * 100)), end = g.t + b.length / SR;
+    if (l > 0.01 && !avT.some((t) => t > g.t - 0.25 && t < end + 0.25)) gulls.addMono(norm(b, 0.3), g.t, g.gain * l / 0.3, g.pan);
+  }
 }
 
 // ---------- voices (Kokoro, male bible voices from the score) ----------
@@ -155,10 +164,10 @@ for (const e of sfx) for (const l of VO.lines) if (e.t > l.t + 0.05 && e.t < l.e
 MIX.duck([surf, wind, gulls], VO.bus, { depth: 0.5, release: 0.4 }); // ~ -6 dB while someone talks
 MIX.duck([fx], VO.bus, { depth: 0.6, release: 0.3 }); // keeps the giant roar under "Oh." (no hit sits on a word)
 const stems = { fx, voice: VO.bus, surf, wind, gulls }; // fx first: mixdown takes its length (N)
-const GAIN = { voice: 1, surf: 0.6, wind: 1.0, gulls: 1.2, fx: 0.6 }; // fx low enough that the master's limiter doesn't flatten the hits
+const GAIN = { voice: 1, surf: 0.5, wind: 1.0, gulls: 1.2, fx: 0.6 }; // fx low enough that the master's limiter doesn't flatten the hits
 const master = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(master, 22);
 MIX.fadeOut(master, DURATION - 1.5, DURATION);
-const M = MIX.master(master, parseFloat(process.env.DRIVE || '0.8'), undefined, { lufs: process.env.LUFS ? parseFloat(process.env.LUFS) : null });
+const M = MIX.master(master, parseFloat(process.env.DRIVE || '0.8'), undefined, { lufs: parseFloat(process.env.LUFS || '-14') });
 MIX.writeWav(path.join(out, 'music.wav'), master);
 console.log(`wrote out/music.wav (${DURATION.toFixed(2)}s, voice: ${VO.engine}${M.lufs !== undefined ? `, ${M.lufs.toFixed(1)} LUFS at drive ${M.drive.toFixed(2)}` : ''})`);

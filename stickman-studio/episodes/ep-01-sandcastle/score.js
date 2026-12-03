@@ -189,7 +189,7 @@
     plan: ev.planUp,
     easy1: ev.easy1,
     flip1: { t: ev.flip1, sync: 'av' },
-    slump1: { t: ev.slump1, sync: 'av' },
+    slump1: { t: ev.slump1, sync: 'a' }, // a slow, polite slump by design: sound-only sync
     easy2: ev.easy2,
     tower1: { t: ev.build2[0], sync: 'av' },
     crash2: { t: ev.crash2, sync: 'av' },

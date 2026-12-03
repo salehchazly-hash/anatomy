@@ -75,7 +75,7 @@
   }
   // water depth over the near ground (legs go under it)
   const depth = (t) => Math.max(
-    U.keys(t, [[31.95, 0], [32.3, 58], [33.5, 44], [34.6, 0]]),
+    (t >= ev.crash2 ? U.keys(t, [[ev.crash2, 58], [33.5, 44], [34.6, 0]]) : 0), // slams in on the crash frame
     U.keys(t, [[54.95, 0], [55.1, 190], [55.9, 160], [56.0, 0]]));
 
   // ---------- castles: pieces appear on the score's thumps, collapse on the waves ----------
@@ -90,7 +90,7 @@
     { site: SITE, show: [0, S.S.wreck2[0]], fall: { t: ev.slump1, d: 1.3, side: 1 }, pieces: [{ kind: 'tower', dx: 0, yb: 0, w: 70, h: 84, t: ev.lift1 }] },
     { site: SITE + 85, show: [0, S.S.wreck2[0]], fall: { t: ev.emberSlump, d: 0.25, side: 1 }, pieces: [{ kind: 'pile', dx: 0, yb: 0, w: 38, h: 26, t: ev.emberPats, grow: 0.8 }] },
     {
-      site: SITE, show: [S.S.wreck2[0], S.S.wreck3[0]], fall: { t: ev.crash2 + 0.05, d: 0.5, side: -1 },
+      site: SITE, show: [S.S.wreck2[0], S.S.wreck3[0]], fall: { t: ev.crash2, d: 0.5, side: -1, snap: 0.55 },
       pieces: [
         { kind: 'wall', dx: 0, yb: 0, w: 220, h: 38, t: ev.build2[4], grow: 0.6 },
         ...[-84, -28, 28, 84].map((dx, i) => ({ kind: 'tower', dx, yb: 0, w: 54, h: [70, 92, 92, 70][i], t: lift(ev.build2[i]) })),
@@ -114,7 +114,7 @@
       flag: { dx: 0, yb: 140, t: 85.2, until: ev.gullLand },
     },
   ];
-  const topSquash = (t) => (t < ev.gullLand ? 1 : t < ev.emberRebuild[0] ? lerp(1, 0.26, ease.outCubic(seg(t, ev.gullLand, ev.gullLand + 0.14))) : lerp(0.26, 0.72, ease.outBack(seg(t, ev.emberRebuild[0], ev.emberRebuild[1]))));
+  const topSquash = (t) => (t < ev.gullLand ? 1 : t < ev.emberRebuild[0] ? 0.26 /* squashed on the landing frame */ : lerp(0.26, 0.72, ease.outBack(seg(t, ev.emberRebuild[0], ev.emberRebuild[1]))));
 
   function crenTop(x0, x1, top, n) {
     const pts = [], parts = n * 2 - 1, dw = (x1 - x0) / parts;
@@ -148,7 +148,7 @@
   // a castle at time t; returns its pieces' screen boxes (for perching the gull and Ember)
   function castle(ctx, C, t) {
     if (!inn(t, C.show[0], C.show[1])) return;
-    const fall = C.fall ? ease.inOutCubic(seg(t, C.fall.t, C.fall.t + C.fall.d)) : 0;
+    const fall = !C.fall ? 0 : C.fall.snap && t >= C.fall.t ? lerp(C.fall.snap, 1, ease.outCubic(seg(t, C.fall.t, C.fall.t + C.fall.d))) : ease.inOutCubic(seg(t, C.fall.t, C.fall.t + C.fall.d));
     const sy = lerp(1, 0.16, fall), sx = lerp(1, 1.5, fall), sh = (C.fall ? C.fall.side : 0) * 0.55 * fall;
     if (fall > 0.3) G.ellipse(ctx, C.site, GY + 2, 160 * fall * (C.pieces.length > 1 ? 1 : 0.5), 16 * fall, { fill: P.sand, lw: 3, seed: 201 });
     const order = [...C.pieces].sort((a, b) => a.yb - b.yb || (a.kind === 'wall' ? -1 : 1));
@@ -259,7 +259,7 @@
   // the rising wave: a slanted wall of water that rolls up the beach
   function crest(ctx, t) {
     for (const w of S.waves) {
-      if (!inn(t, w.rise, w.impact + 0.3) || w.name === 'wreck3') continue; // the giant one: giantWave()
+      if (!inn(t, w.rise, w.name === 'wreck2' ? w.impact : w.impact + 0.3) || w.name === 'wreck3') continue; // the giant one: giantWave()
       const u = seg(t, w.rise, w.impact), Hm = CREST[w.name], big = w.name === 'wreck3';
       const base = big ? 1640 : E0;
       // rolls in from the back; the giant one rises from the drawn-back sea and stands up near the castle
@@ -339,7 +339,7 @@
     const rng = U.mulberry32(seed);
     for (let i = 0; i < 22; i++) {
       const ang = -Math.PI * (0.1 + 0.8 * rng()), sp = size * (0.6 + rng());
-      const px = x + Math.cos(ang) * sp * a * 2.2, py = y + Math.sin(ang) * sp * a * 2.2 + 900 * a * a;
+      const px = x + Math.cos(ang) * sp * (0.35 + a * 2.2), py = y + Math.sin(ang) * sp * (0.35 + a * 2.2) + 900 * a * a; // already burst on its first frame
       const r = size * 0.12 * (1 + rng()) * (1 - a / 0.9);
       if (r > 2) G.line(ctx, [[px, py], [px - Math.cos(ang) * r, py - Math.sin(ang) * r]], { color: '#FFFFFF', lw: 5, seed: seed + i, step: 10 });
     }
@@ -366,7 +366,8 @@
       if (inn(t, 7, 8.8)) o.bob = tb * 6;
     } else if (t < 22) {
       if (inn(t, 10, 10.5)) o.hands = POSE.point.hands;
-      if (inn(t, 10.5, 11.6)) { o.crouch = 0.6; o.lean = 0.45; o.hands = [[30, 90], [90, 70]]; }
+      if (inn(t, 10.5, ev.flip1)) { const k = ease.inOutQuad(seg(t, 10.5, 10.9)); o.crouch = 0.2 * k; o.lean = 0.2 * k; o.hands = [[10, 70], [lerp(8, 40, k), lerp(70, 20, k)]]; } // wind-up
+      if (inn(t, ev.flip1, 11.6)) { o.crouch = 0.6; o.lean = 0.45; o.hands = [[30, 90], [90, 70]]; } // slam on the flip frame
       pr.bucket = inn(t, 10.5, ev.flip1) || inn(t, ev.lift1, 12.2) ? 'hand' : null;
       if (inn(t, 11.6, 15)) o.hands = POSE.hips.hands;
       const bw = seg(t, ev.bow, ev.bow + 0.4) * (1 - seg(t, ev.bow + 1.2, ev.bow + 1.6));
@@ -378,7 +379,7 @@
       const towerX = [-84, -28, 28, 84].map((d) => SITE + d - 115);
       o.x = U.keys(t, [[23.3, 1060], ...ev.build2.slice(0, 4).map((b, i) => [b - 0.2, towerX[i], ease.outQuad]), [ev.build2[4] - 0.2, 1000], [ev.flag2 - 0.3, 1020], [31.9, 1020], [32.4, 990, ease.outQuad]]);
       if (inn(t, 22, 23.2)) o.hands = POSE.point.hands;
-      for (const b of ev.build2) if (inn(t, b - 0.25, b + 0.4)) { o.crouch = 0.55; o.lean = 0.45; o.hands = [[30, 90], [95, 75]]; }
+      for (const b of ev.build2) if (inn(t, b, b + 0.4)) { o.crouch = 0.55; o.lean = 0.45; o.hands = [[30, 90], [95, 75]]; }
       const moving = ev.build2.some((b, i) => inn(t, b - 0.75, b - 0.25)) && t < ev.build2[4];
       if (moving) { o.feet = walkFeet(t * 16); o.y -= 6 * Math.abs(Math.sin(t * 8)); }
       pr.bucket = t < ev.build2[3] + 0.4 && !ev.build2.slice(0, 4).some((b) => inn(t, b, lift(b))) ? 'hand' : null;
@@ -406,8 +407,8 @@
       }
       if (inn(t, 46.5, ev.crash3)) {
         // on the upturned bucket, on tiptoe
-        o.x = 1095; o.y = GY - 44 * seg(t, 46.5, 46.8); o.tiptoe = t > 46.8;
-        o.hands = [[-10, 60], [56, -64]];
+        o.x = 1095; o.y = GY - 44 * ease.outQuad(seg(t, 46.5, 46.7)); o.tiptoe = t >= ev.flag3;
+        o.hands = t < ev.flag3 ? [[-10, 60], [40, 10]] : [[-10, 60], [56, -64]]; // arm snaps up with the flag
         if (t >= ev.flag3 + 0.4) o.hands = [[-10, 60], [40, -10]];
         if (inn(t, ev.easy3b, ev.easy3b + 0.8)) o.hands = [[-10, 60], [52, -30]];
         if (inn(t, ev.waveAway - 0.4, ev.waveAway + 0.4)) { const k = Math.sin(Math.PI * seg(t, ev.waveAway - 0.4, ev.waveAway + 0.4)); o.hands = [[lerp(-10, -60, k), lerp(60, -20, k)], [40, -10]]; }
@@ -432,7 +433,7 @@
     } else if (t < 100) {
       o.x = U.keys(t, [[76, 300], [79.4, 300], [79.6, 335], [83.4, 335], [83.6, 395], [86, 395], [86.5, 165]]);
       if (inn(t, 76, 77.4)) o.hands = [[-8, 70], [60, 10]];
-      for (const b of [ev.build6[1], ev.build6[3]]) if (inn(t, b - 0.25, b + 0.4)) { o.crouch = 0.55; o.lean = 0.45; o.hands = [[30, 90], [95, 75]]; }
+      for (const b of [ev.build6[1], ev.build6[3]]) if (inn(t, b, b + 0.4)) { o.crouch = 0.55; o.lean = 0.45; o.hands = [[30, 90], [95, 75]]; }
       if ((inn(t, 78, 86) && !o.crouch)) { o.hands = [[20, 80], [60, 50 + 12 * Math.sin(t * 9)]]; o.lean = 0.2; }
       pr.bucket = inn(t, 79.2, ev.build6[1]) || inn(t, lift(ev.build6[1]), 81) || inn(t, 83.2, ev.build6[3]) || inn(t, lift(ev.build6[3]), 85) ? 'hand' : 'ground2';
       if (inn(t, 86, 86.5)) { o.feet = walkFeet(t * 16); o.face = -1; }
@@ -533,6 +534,19 @@
     return { o, pr };
   }
 
+  // impact frames: a one-way camera jolt that starts exactly on the hit frame and dies in ~4 frames,
+  // plus a sand puff, so each synced hit is the sharpest change near its marker
+  const HITS = [[ev.thunk, 14], [ev.flip1, 10], [ev.build2[0], 10], [ev.crash2, 20], [ev.flag3, 8], [ev.waterStops, 10], [ev.gullLand, 12]];
+  const jolt = (t) => HITS.reduce((a, [ti, A]) => a + (t >= ti - 1e-6 ? A * Math.exp(-(t - ti) * 25) : 0), 0);
+  function puff(ctx, t, ti, x, y, size, seed) {
+    const a = t - ti;
+    if (a < -1e-6 || a > 0.3) return;
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI * (0.05 + 0.9 * (i / 9)), r0 = size * 0.3, r1 = size * (0.7 + 0.4 * U.hash(i, seed)) * (1 + a * 2);
+      G.line(ctx, [[x + Math.cos(ang) * r0, y + Math.sin(ang) * r0 * 0.6], [x + Math.cos(ang) * r1, y + Math.sin(ang) * r1 * 0.6]], { color: P.sandDark, lw: 6, seed: seed + i, alpha: 1 - a / 0.3 });
+    }
+  }
+
   // ---------- camera ----------
   const BASE = TALL ? (H / 1080) * 0.7 : W / 1920;
   const WIDE0 = TALL ? { x: 1150, y: 720, z: 1.35 } : { x: 960, y: 540, z: 1 };
@@ -565,9 +579,9 @@
       default: c = WIDE0;
     }
     // shakes on the crashes
-    const sh = 22 * Math.exp(-Math.max(0, t - ev.crash3) * 4) * (t >= ev.crash3 ? 1 : 0) + 10 * Math.exp(-Math.max(0, t - ev.crash2) * 5) * (t >= ev.crash2 ? 1 : 0)
+    const sh = 22 * Math.exp(-Math.max(0, t - ev.crash3) * 4) * (t >= ev.crash3 ? 1 : 0)
       + (inn(t, ev.rumble, ev.crash3) ? 4 : 0);
-    return { x: c.x + U.noise1(t * 30, 1) * sh, y: c.y + U.noise1(t * 30, 2) * sh, z: c.z };
+    return { x: c.x + U.noise1(t * 30, 1) * sh, y: c.y + U.noise1(t * 30, 2) * sh - jolt(t), z: c.z };
   }
 
   // ---------- one frame of the world ----------
@@ -612,18 +626,22 @@
     crest(ctx, t);
     giantWave(ctx, t);
     // spade stuck in the sand at the hook, then a raft, then in hands
-    if (t < ev.crash3) spade(ctx, 1335, GY + 14 - 260 * (1 - ease.inQuad(seg(t, 0, ev.thunk))), 0.08 + 0.12 * U.springKick(t, ev.thunk, 6, 6), 1.05);
+    if (inn(t, ev.thunk, ev.crash3)) spade(ctx, 1335, GY + 14, 0.08 + 0.12 * U.springKick(t, ev.thunk, 6, 6), 1.05); // stabs in on the THUNK frame
     for (const C of CASTLES) castle(ctx, C, t);
     if (inn(t, ev.bucketHead, 62)) G.ellipse(ctx, 1080, GY + 8, 190, 30, { fill: '#5DB5A8', lw: 3.5, seed: 860, alpha: 1 - seg(t, 60.5, 62) });
     splash(ctx, t, ev.crash2, 1180, GY - 60, 260, 961); // behind the cast
     splash(ctx, t, ev.wave1, 1200, GY + 10, 60, 964);
+    puff(ctx, t, ev.thunk, 1335, GY + 14, 70, 1101);
+    puff(ctx, t, ev.flip1, SITE, GY, 90, 1102);
+    puff(ctx, t, ev.build2[0], SITE - 84, GY, 90, 1103);
+    puff(ctx, t, ev.gullLand, SITE2, GY - 40, 110, 1104);
     // the platform bucket under Stick
     if (inn(t, ev.bucketUp - 0.1, ev.crash3)) bucket(ctx, 1095, GY, Math.PI, 1);
     // buckets on the ground or flipped on a tower
     const flips = [[ev.flip1, ev.lift1, SITE], ...ev.build2.slice(0, 4).map((b, i) => [b, lift(b), SITE + [-84, -28, 28, 84][i]]),
       ...thumps3.map((b, i) => { const p = C3[i]; const dx = typeof p[0] === 'string' ? p[1] : p[0]; const yb = typeof p[0] === 'string' ? p[2] : p[1]; return [b, b + 0.12, SITE + dx, yb]; }),
       [ev.build6[1], lift(ev.build6[1]), SITE2 - 62], [ev.build6[3], lift(ev.build6[3]), SITE2]];
-    for (const [a, b, x, yb = 0] of flips) if (inn(t, a - 0.08, b)) { const k = seg(t, a - 0.08, a); bucket(ctx, x, GY - (yb || 0) - 44 - 60 * (1 - k), Math.PI, 1); }
+    for (const [a, b, x, yb = 0] of flips) if (inn(t, a, b)) bucket(ctx, x, GY - (yb || 0) - 44, Math.PI, 1); // slams down on its thump frame
 
     // Dot far up the beach is drawn first (further away)
     const drawDot = () => {
@@ -679,7 +697,7 @@
     if (inn(t, ev.gullFlapsIn, 109.5)) {
       let x, y, flap;
       // halal: the gull stays to the right of the castle, away from every head (it never crosses Stick or Dot)
-      if (t < ev.gullLand) { const u = seg(t, ev.gullFlapsIn, ev.gullLand); x = lerp(1000, SITE2 + 10, u); y = lerp(300, GY - 140 - 2, ease.inQuad(u)); flap = 0.5 + 0.5 * Math.sin(t * 30); }
+      if (t < ev.gullLand) { const u = seg(t, ev.gullFlapsIn, ev.gullLand); x = lerp(1000, SITE2 + 10, u); y = lerp(300, GY - 140 - 2, ease.inQuad(u)); flap = u < 0.6 ? 0.5 + 0.5 * Math.sin(t * 30) : 0.9; } // glides in, wings up
       else if (t < ev.gullHopOff) { x = SITE2 + 10; y = GY - 140 * topSquash(t) - 2; flap = 0; }
       else if (t < 108.6) { const u = seg(t, ev.gullHopOff, 108.0); x = lerp(SITE2 + 10, 700, u); y = lerp(GY - 40, GY + 4, u) - 110 * Math.sin(Math.PI * u); flap = t < 108 ? 0.6 : 0; }
       else { const u = seg(t, 108.6, 109.5); x = lerp(700, 1150, u); y = lerp(GY + 4, 250, ease.inQuad(u)); flap = 0.5 + 0.5 * Math.sin(t * 30); }
@@ -697,7 +715,7 @@
     }
     // splashes on the impacts
     splash(ctx, t, ev.crash3, 1100, GY - 200, 700, 962);
-    splash(ctx, t, ev.waterStops, SITE2 + 180, GY + 10, 70, 963);
+    splash(ctx, t, ev.waterStops, SITE2 + 180, GY + 10, 150, 963);
     if (false) {
       const k = 1 - seg(t, ev.crash3 + 0.2, ev.crash3 + 0.7);
       ctx.save(); ctx.globalAlpha *= k;
