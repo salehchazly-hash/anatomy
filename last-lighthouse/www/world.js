@@ -289,8 +289,9 @@ export function makeSea(o = {}) {
   const m = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, u]), fog: true, lights: false,
     vertexShader: `uniform float time, amp; uniform sampler2D shore; uniform vec4 shoreBox; varying vec3 vW; varying vec3 vN; varying float vH;
       #include <fog_pars_vertex>
-      float ampL; void wv(vec2 p, vec2 d, float L, float a, inout float h, inout vec2 g){ d=normalize(d); float amp=ampL; float k=6.2832/L; float sp=sqrt(9.8/k); float ph=dot(d,p)*k-sp*k*time; h+=a*amp*sin(ph); g+=d*k*a*amp*cos(ph); }
-      void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec2 p=w.xz; float h=0.; vec2 g=vec2(0.);
+      float ampL, dCam; void wv(vec2 p, vec2 d, float L, float a, inout float h, inout vec2 g){ d=normalize(d); float amp=ampL*smoothstep(L*14.0, L*5.0, dCam); // far grid is sparse: drop waves it would alias
+ float k=6.2832/L; float sp=sqrt(9.8/k); float ph=dot(d,p)*k-sp*k*time; h+=a*amp*sin(ph); g+=d*k*a*amp*cos(ph); }
+      void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec2 p=w.xz; float h=0.; vec2 g=vec2(0.); dCam=length(p-cameraPosition.xz);
         vec2 suv=(p-shoreBox.xy)/shoreBox.zw; float sh=(suv.x>0.&&suv.x<1.&&suv.y>0.&&suv.y<1.)?texture2D(shore,suv).r:0.; ampL=amp*(1.0-0.75*sh);
         ${wv}
         w.y+=h; vH=h; vW=w.xyz; vN=normalize(vec3(-g.x,1.0,-g.y));
@@ -304,7 +305,7 @@ export function makeSea(o = {}) {
         vec3 n=normalize(vN+vec3(vn(np)-0.5,0.,vn(np+7.3)-0.5)*0.22 + vec3(vn(vW.xz*2.0-time)-.5,0.,vn(vW.xz*2.0+time+3.)-.5)*0.12*(1.0+rain));
         vec3 V=normalize(cameraPosition-vW);
         float fr=min(pow(1.0-max(dot(n,V),0.0),4.0)*0.8+0.04, 0.5);
-        float hh=clamp(vH/(1.2*amp+0.01)*0.5+0.5,0.,1.);
+        float hh=clamp(vH/(1.2*max(amp,1.1))*0.5+0.5,0.,1.); // calm seas keep low crest contrast
         vec3 col=mix(deep, crest, smoothstep(0.35,1.0,hh));
         col=mix(col, skyC*0.72, fr);
         // foam: crests + streaks + shoreline
@@ -333,7 +334,7 @@ export function makeSea(o = {}) {
 }
 
 // ---------- terrain helpers ----------
-function heightMesh(w, d, nx, nz, hfn, colfn, mat) {
+export function heightMesh(w, d, nx, nz, hfn, colfn, mat) {
   const g = new THREE.PlaneGeometry(w, d, nx, nz); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, hfn(x, z)); }
@@ -586,21 +587,19 @@ export function makeSpray(points, o = {}) {
 export function buildGreyRock(stage, o = {}) {
   const { scene } = stage; buildTextures();
   const sky = makeSky(o.sky); scene.add(sky);
-  const shore = shoreTexture();
+  const open = o.island === false;
+  const shore = open ? new THREE.DataTexture(new Uint8Array(4), 1, 1) : shoreTexture(); shore.needsUpdate = true;
   const sea = makeSea({ amp: o.amp ?? 1, shoreTex: shore, foam: o.foam ?? 1, rain: o.rainAmt ?? 0 }); scene.add(sea);
-  const island = makeIsland(); scene.add(island);
-  const lh = makeLighthouse(); scene.add(lh.group);
-  const cot = makeCottage(); scene.add(cot.group);
-  scene.add(makeOutbuildings());
-  scene.add(makeJetty());
+  let island = null, lh = null, cot = null;
+  if (!open) { island = makeIsland(); scene.add(island); lh = makeLighthouse(); scene.add(lh.group); cot = makeCottage(); scene.add(cot.group); scene.add(makeOutbuildings()); scene.add(makeJetty()); }
   const boat = makeBoat(); boat.group.position.set(JETTY.x + 3.0, 0, 30.5); boat.group.rotation.y = 0.04; scene.add(boat.group);
   const main = makeMainland(); main.position.set(0, 0, 0); scene.add(main);
   const mist = makeMist([{ z: -580, y: 14, w: 3400, h: 55, op: 0.5 }, { z: -830, y: 26, w: 4200, h: 80, op: 0.55 }, { z: -1150, y: 40, w: 5200, h: 120, op: 0.6 }, { z: -220, y: 4, w: 1800, h: 16, op: 0.3, x: -300 }]); scene.add(mist);
-  const sprayPts = []; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + 0.2; const r = coastR(a) * 0.98; sprayPts.push(new THREE.Vector3(Math.cos(a) * r, 0.5, Math.sin(a) * r)); }
+  const sprayPts = []; if (!open) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + 0.2; const r = coastR(a) * 0.98; sprayPts.push(new THREE.Vector3(Math.cos(a) * r, 0.5, Math.sin(a) * r)); }
   const spray = makeSpray(sprayPts, { amt: o.spray ?? 1 }); scene.add(spray);
-  sea.userData.u.lampPos.value.set(0, lh.topY, 0);
+  sea.userData.u.lampPos.value.set(0, lh ? lh.topY : 30, 0);
   const world = { sky, sea, island, lh, cot, boat, main, mist, spray, shore };
-  world.tick = (t, cam) => { if (cam) { sea.position.x = Math.round(cam.position.x / 8) * 8; sea.position.z = Math.round(cam.position.z / 8) * 8; } sky.userData.u.time.value = t; sea.userData.u.time.value = t; mist.userData.tick(t); spray.userData.u.time.value = t; cot.smoke.userData.u.time.value = t; boat.group.position.y = waveH(boat.group.position.x, boat.group.position.z, t, sea.userData.u.amp.value) * 0.6 - 0.1; boat.group.rotation.z = Math.sin(t * 0.9) * 0.04 * sea.userData.u.amp.value; boat.group.rotation.x = Math.sin(t * 0.7 + 1) * 0.025 * sea.userData.u.amp.value; };
+  world.tick = (t, cam) => { if (cam) { sea.position.x = Math.round(cam.position.x / 8) * 8; sea.position.z = Math.round(cam.position.z / 8) * 8; } sky.userData.u.time.value = t; sea.userData.u.time.value = t; mist.userData.tick(t); spray.userData.u.time.value = t; if (cot) cot.smoke.userData.u.time.value = t; boat.group.position.y = waveH(boat.group.position.x, boat.group.position.z, t, sea.userData.u.amp.value) * 0.6 - 0.1; boat.group.rotation.z = Math.sin(t * 0.9) * 0.04 * sea.userData.u.amp.value; boat.group.rotation.x = Math.sin(t * 0.7 + 1) * 0.025 * sea.userData.u.amp.value; };
   return world;
 }
 
@@ -629,4 +628,18 @@ export function makeSteam(o = {}) {
     vertexShader: 'attribute float seed; uniform float time, rise, size; varying float vA; void main(){ float k=fract(seed+time*0.35); float w=sin(seed*91.+time*2.3+k*5.)*0.25*rise*k; vec3 p=vec3(w, k*rise, cos(seed*53.+time*1.7)*0.15*rise*k); vA=(1.0-k)*smoothstep(0.,0.15,k); vec4 mv=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=size*(1.0+k*2.5)*1080.0/(-mv.z); }',
     fragmentShader: 'uniform sampler2D map; uniform float amt; uniform vec3 col; varying float vA; void main(){ float a=texture2D(map,gl_PointCoord).a; gl_FragColor=vec4(col,a*a*a*vA*0.22*amt);}' });
   const p = new THREE.Points(geo, m); p.frustumCulled = false; p.renderOrder = 6; p.userData.u = m.uniforms; return p;
+}
+
+// night / dusk / day looks for exteriors (locked grade: teal-cold, warm only from lamps)
+export const LOOKS = {
+  day: { top: '#1d3d42', hor: '#7a9796', fog: '#3b5e61', skyC: '#5f7e7f', hemi: 1.5, key: 1.3, fill: 1.0, exp: 1.12 },
+  dusk: { top: '#0c2227', hor: '#3e5c5e', fog: '#26403f', skyC: '#3a5658', hemi: 0.9, key: 0.8, fill: 0.6, exp: 1.05 },
+  night: { top: '#03090b', hor: '#122326', fog: '#0d1b1d', skyC: '#1a2d30', hemi: 0.42, key: 0.45, fill: 0.25, exp: 1.0 },
+  storm: { top: '#0d2328', hor: '#3c5a5c', fog: '#2a4547', skyC: '#33585b', hemi: 1.0, key: 1.0, fill: 0.6, exp: 1.0 },
+};
+export function applyLook(st, w, name, o = {}) {
+  const L = LOOKS[name]; st.scene.fog.color.set(L.fog); if (o.fog != null) st.scene.fog.density = o.fog;
+  w.sky.userData.u.top.value.set(L.top); w.sky.userData.u.hor.value.set(L.hor); w.sky.userData.u.stars.value = o.stars ?? 0; w.sky.userData.u.cloud.value = o.cloud ?? 0.85;
+  w.sea.userData.u.skyC.value.set(L.skyC); st.hemi.intensity = L.hemi; st.key.intensity = L.key; st.fill.intensity = L.fill; st.renderer.toneMappingExposure = L.exp;
+  if (name === 'night') { st.hemi.color.set('#36585c'); st.key.color.set('#7fa4ab'); }
 }
