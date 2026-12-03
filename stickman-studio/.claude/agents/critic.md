@@ -15,6 +15,9 @@ Judge like a YouTube viewer, then like a director:
   faces hidden, clutter, text outside the safe area or overlapping, frames around each cut.
 - **Sound**: levels from the sound report, voice clarity, hits on words.
 - **The Short**: does its range work alone and in 9:16?
+- **Halal** (check every rule in `bible/halal.md`; any break is an automatic FAIL): any face
+  feature drawn, anything tonal or musical in the audio (inspect `song.js` and the stems),
+  a non-male voice, forbidden items or themes, mockery, misleading title or thumbnail.
 
 Write numbered notes: `[owner] time — problem — concrete fix`. End with **PASS** or **FAIL**.
 Pass only what you would watch to the end.

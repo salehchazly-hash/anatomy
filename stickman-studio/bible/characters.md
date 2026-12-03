@@ -1,26 +1,32 @@
 # Cast
 
-Stickmen: round heads, black 6 px boiling ink line, simple dot eyes, expressive brows.
-Build each once in the episode's `cast.js` with `Ch.person` / `G.*` (see the skill's
-`references/custom-characters.md`) and copy it between episodes so they stay on model.
+All characters follow `halal.md`: faceless stickmen (plain round heads, no features), male voices.
+Black 6 px boiling ink line. Build each once in the episode's `cast.js` with `Ch.person` / `G.*`
+(see the skill's `references/custom-characters.md`), with every face feature turned off, and
+copy it between episodes so they stay on model. Characters are told apart by silhouette,
+height, clothing colour and props.
 
 ## Stick (lead)
 - Look: classic stickman, slightly tall, one tuft of hair sticking up. Orange scarf (#E8792B).
-- Personality: eager, over-confident, always has a plan; every plan escalates.
+- Personality: eager, over-confident, always has a plan; every plan escalates. Learns the lesson
+  by the end.
 - Running gag: says "Easy." right before disaster.
-- Voice: see voices.md.
+- Acting: big arm gestures, leans forward, bounces when excited.
 
 ## Dot (best friend)
-- Look: shorter, round glasses, hair bun. Teal hoodie (#2A9D8F).
-- Personality: dry, competent, saves the day, then sighs.
+- Look: shorter, round, wears a teal hoodie (#2A9D8F) with the hood up and carries a satchel.
+- Personality: dry, competent, patient; saves the day, then sighs (a slow shoulder drop).
 - Running gag: holds up a sign instead of answering.
+- Acting: still, small precise movements, arms folded.
 
 ## Ember (sidekick)
-- Look: small orange square creature with stubby legs, no lines on its face but two eyes.
-- Personality: no words, only beeps (synth SFX); copies Stick, badly.
+- Look: small orange square creature with stubby legs, no face.
+- Personality: no words; copies Stick, badly. Communicates with hops, tilts and symbols
+  ("!", "?", a heart is NOT used — use a star) and natural sounds (pitter-patter feet, a soft pop).
 
 ## Narrator
-- Off-screen storybook voice; opens and closes episodes. Never explains a joke.
+- Off-screen storybook voice; opens ("Once, on a…") and closes episodes, often with a short
+  lesson in one line. Never explains a joke.
 
 ## Running gags log
 (Add every new recurring joke here with the episode it started in.)

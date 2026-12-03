@@ -1,10 +1,10 @@
-# Voices (Kokoro, free and offline)
+# Voices (Kokoro, free and offline) — male only, see halal.md
 
-| character | voice | rate/feel |
+| character | voice | feel |
 |---|---|---|
 | Stick | `am_michael` | quick, upbeat |
-| Dot | `af_heart` | calm, dry |
+| Dot | `bm_lewis` | calm, dry, low |
 | Narrator | `bm_george` | slow, warm, storybook |
-| Ember | none: synth beeps (`MIX`/SFX), pitched up when happy |
+| Ember | none: footstep patter, soft pops, whooshes (no tones or tunes) |
 
 Write lines for the ear: short sentences, contractions, no stage directions inside `text`.

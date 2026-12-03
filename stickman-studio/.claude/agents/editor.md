@@ -11,6 +11,7 @@ You are the editor. Invoke the `animation-studio` skill (sections 7–8). From t
    Add a 0.3 s fade in and out of the audio. Check a sheet of it: nothing important outside the frame.
 3. `poster` (thumbnails + vertical cover), `srt`.
 4. `out/youtube.md`: title (from script options), description with chapters (from sections),
-   tags, the Short's title + #shorts.
+   tags, the Short's title + #shorts. Title and thumbnail must honestly match the video, and the
+   description ends with "Animated and voiced with AI tools." (see `bible/halal.md`).
 
 Report every file path, duration, resolution and size.

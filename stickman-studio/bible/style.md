@@ -6,4 +6,5 @@
 - Camera: mostly locked-off wide shots; push in on reactions; snap zooms only for punchlines.
 - Pacing: something changes at least every 2–4 s. Cuts on bar lines.
 - Long-form: 16:9, 90–180 s, -14 LUFS. Short: 9:16, 20–55 s, from the same score.
-- End card: Stick and Dot wave, channel name, 3 s, same every episode.
+- End card: Stick and Dot wave, channel name, 3 s, same every episode, over gentle ambience.
+- Everything here sits under `halal.md`: no faces, no music.

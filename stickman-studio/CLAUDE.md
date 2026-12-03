@@ -9,11 +9,15 @@ specialists below with the Agent tool, judge their work, and send it back until 
 |---|---|---|
 | `writer` | `episodes/<ep>/script.md` | logline, beat sheet, dialogue, Shorts moment |
 | `animator` | `score.js`, `film.js` | every event and voice line on one timeline; the picture |
-| `sound` | `song.js` | voices, music, SFX, loudness; `out/voice.json` |
+| `sound` | `song.js` | voices, ambience, SFX (no instruments), loudness; `out/voice.json` |
 | `critic` | `review.md` | numbered, specific notes from stills, sheets and clips |
 | `editor` | `out/` deliverables | 16:9 master, 9:16 Short, thumbnails, subtitles, YouTube copy |
 
-The **bible** (`bible/`) is the law for every agent: characters, voices, look. Change it only on
+**`bible/halal.md` comes first and overrides everything**, including the animation skill's
+defaults (it has music and faces built in: we use neither). The director checks every step
+against it, and on any real question of fiqh stops and asks the user instead of guessing.
+
+The rest of the **bible** (`bible/`) is the law for every agent: characters, voices, look. Change it only on
 the user's say-so, and log new running gags in `bible/characters.md`.
 
 ## One episode, start to finish
@@ -24,12 +28,13 @@ the user's say-so, and log new running gags in `bible/characters.md`.
 3. **Scaffold.** `node <animation-studio skill dir>/scripts/new-project.js episodes/<ep> --format 16:9`
 4. **Timeline.** `animator` writes `score.js` from the script (sections, markers, `vo` lines with
    each character's bible voice, every event).
-5. **Sound.** `sound` writes `song.js`, runs it (makes `out/voice.json` + `out/music.wav`) and
+5. **Sound.** `sound` writes `song.js`, runs it (makes `out/voice.json` and the ambience/SFX track) and
    reports levels. Steps 5 and 6 can overlap once `score.js` is fixed.
 6. **Picture.** `animator` writes `film.js`, lip-synced from `out/voice.json`.
 7. **Review loop.** `critic` reviews; send each note to its owner (`animator` / `sound` /
    `writer`). Repeat until the critic passes it, at most 3 rounds, then decide yourself.
 8. **Preview.** Give the user the `render.js preview` link and `board`; let them redirect.
+8b. **Halal check.** Before delivery, the critic's halal section must be clean.
 9. **Deliver.** `editor` renders, verifies and packages. Report paths, length, and that the audio
    was checked by measurement, not by ear.
 
