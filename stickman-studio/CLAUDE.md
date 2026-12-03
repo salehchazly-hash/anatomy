@@ -15,7 +15,8 @@ specialists below with the Agent tool, judge their work, and send it back until 
 
 **`bible/halal.md` comes first and overrides everything**, including the animation skill's
 defaults (it has music and faces built in: we use neither). The director checks every step
-against it, and on any real question of fiqh stops and asks the user instead of guessing.
+against it and settles doubtful cases itself from the Quran and authentic Hadith only, as
+`halal.md` explains, logging each ruling in `bible/rulings.md`.
 
 The rest of the **bible** (`bible/`) is the law for every agent: characters, voices, look. Change it only on
 the user's say-so, and log new running gags in `bible/characters.md`.

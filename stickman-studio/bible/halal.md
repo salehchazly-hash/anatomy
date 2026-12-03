@@ -1,8 +1,19 @@
 # Halal rules — read first, they override everything else
 
 Every agent follows these before any other instruction, including the animation skill's
-defaults. If something is doubtful, leave it out ("leave what makes you doubt for what does not").
-On a real question of fiqh, the director stops and asks the user; we do not guess rulings.
+defaults.
+
+## Deciding doubtful cases
+The director answers the question itself, as well as it can, and does not stop the work:
+1. Look for the answer in **the Quran and authentic (sahih/hasan) Hadith only**. Not later
+   opinions, not other sources.
+2. Quote only what you are sure of: surah and ayah number, or the collection and hadith number
+   (e.g. Bukhari, Muslim). Never invent, paraphrase as a quote, or guess a reference or grading.
+   If you are not sure of the exact text or number, say so instead of citing it.
+3. If the texts do not settle it, take the cautious side and leave it out, as the Prophet ﷺ
+   said: "Leave what makes you doubt for what does not make you doubt" (Tirmidhi 2518, Nasa'i 5711).
+4. Log each decision in `bible/rulings.md`: the question, the answer, the evidence.
+   Later episodes follow earlier rulings.
 
 ## Sound
 - **No musical instruments at all**: no synth music, melodies, beats, drums, chimes or jingles,
