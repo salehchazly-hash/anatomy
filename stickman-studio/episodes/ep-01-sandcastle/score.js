@@ -60,14 +60,14 @@
   // ---------- named moments (all times in seconds) ----------
   const ev = {
     // 1 hook
-    thunk: 0, stickFoot: 0.4, emberLand: 0.8, hookHiss: 1.2, hissTouchSpade: 1.8, unroll: 5.0, planUp: 5.8,
+    thunk: 0.2, stickFoot: 0.4, emberLand: 0.8, hookHiss: 1.2, hissTouchSpade: 1.8, unroll: 5.0, planUp: 5.8,
     // 2 wreck 1
     easy1: 10.0, flip1: T(5, 2), lift1: 11.5, emberPats: 13.5, bow: 15.0, wave1: 17.0, slump1: T(9), emberSlump: 18.5, shrug: 20.0,
     // 3 wreck 2
     easy2: 22.0, build2: [T(12), T(12, 2), T(13), T(13, 2), T(14)], flag2: T(14, 2), hips: 29.5,
     wave2Rise: 31.0, crash2: T(16), drip: 33.5, bang2: 33.5, crab: [35.0, 37.4],
     // 4 wreck 3
-    easy3a: 38.0, build3: [T(20), T(23, 2)], emberTrip: 44.25, bucketUp: 46.5, flag3: 47.0, easy3b: 48.5,
+    easy3a: 38.0, build3: [T(20), T(23, 0.5)], emberTrip: 44.25, bucketUp: 46.5, flag3: 47.0, easy3b: 48.5,
     tideSign1: T(25, 1), waveAway: T(26), rumble: T(26), drawBack: [T(26), T(26, 3)], giantRise: [T(26, 2), T(27, 2)],
     oh: 54.0, crash3: T(27, 2), bucketHead: T(28), hush: 57.0, raft: [57.0, 59.5], tideSign2: T(29),
     // 5 turn
@@ -121,7 +121,7 @@
     { t: ev.hookHiss, kind: 'waveHiss', dur: 1.2 }, { t: ev.unroll, kind: 'paperCrinkle', dur: 0.8 },
     { t: 9.0, kind: 'tap', who: 'ember' }, { t: 9.4, kind: 'tap', who: 'ember' }, // two hops, scrap of paper
     // 2 wreck 1
-    { t: 10.5, kind: 'spadeScrape', dur: 0.15 }, { t: 10.6, kind: 'sandPour', dur: 0.35 },
+    { t: 10.65, kind: 'spadeScrape', dur: 0.12 }, { t: 10.77, kind: 'sandPour', dur: 0.2 },
     { t: ev.flip1, kind: 'bucketThump' }, { t: ev.lift1, kind: 'bucketSuck' },
     ...steps('patter', ev.emberPats, 14.3, 0.12, { who: 'ember' }),
     { t: ev.wave1, kind: 'waveWash', dur: 1.5, size: 0.3 }, { t: ev.slump1, kind: 'sandSlump', dur: 1.0 },
@@ -133,7 +133,7 @@
     { t: ev.crash2 + 0.1, kind: 'waveWash', dur: 2.0, size: 0.6 }, { t: ev.crash2 + 0.2, kind: 'sandSlump', dur: 0.8 },
     ...steps('drip', ev.drip, 35.0, 0.35), { t: ev.bang2, kind: 'pop', what: '!' },
     ...steps('crabClick', ev.crab[0], ev.crab[1], 0.16),
-    // 4 wreck 3: faster montage, one thump per beat
+    // 4 wreck 3: faster montage, one thump per beat (40–46 s; the 46.5 thump is bucketUp)
     ...steps('bucketThump', ev.build3[0], ev.build3[1], BEAT).map((e, i) => ({ ...e, what: ['tower', 'tower', 'bridge', 'tower', 'spiral', 'tower', 'wall'][i % 7] })),
     { t: ev.emberTrip, kind: 'pop', who: 'ember', what: 'trip' },
     { t: ev.bucketUp, kind: 'bucketThump', what: 'upturned bucket' }, { t: ev.flag3, kind: 'tap', what: 'final flag' },

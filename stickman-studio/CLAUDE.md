@@ -32,7 +32,7 @@ the user's say-so, and log new running gags in `bible/characters.md`.
    each character's bible voice, every event).
 5. **Sound.** `sound` writes `song.js`, runs it (makes `out/voice.json` and the ambience/SFX track) and
    reports levels. Steps 5 and 6 can overlap once `score.js` is fixed.
-6. **Picture.** `animator` writes `film.js`, lip-synced from `out/voice.json`.
+6. **Picture.** `animator` writes `film.js`; speakers bob and gesture on their words from `out/voice.json` (faceless, no lip-sync).
 7. **Review loop.** `critic` reviews; send each note to its owner (`animator` / `sound` /
    `writer`). Repeat until the critic passes it, at most 3 rounds, then decide yourself.
 8. **Preview.** Give the user the `render.js preview` link and `board`; let them redirect.
