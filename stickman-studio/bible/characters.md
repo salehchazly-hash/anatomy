@@ -30,3 +30,6 @@ height, clothing colour and props.
 
 ## Running gags log
 (Add every new recurring joke here with the episode it started in.)
+- **Easy.** Stick says it right before disaster (ep 01).
+- **Dot's signs**: Dot answers with a sign (ep 01).
+- **Ember rides it down**: whatever rolls, Ember is on it, and ends up enjoying it (ep 02).
