@@ -39,4 +39,6 @@ the user's say-so, and log new running gags in `bible/characters.md`.
 - Work happens inside the episode folder; run commands as `cd episodes/<ep> && …`.
 - Never kill processes you did not start; never commit, push or publish without the user.
 - Voices: run `scripts/setup-voice.sh` once per machine (free, offline Kokoro voices). Without it,
-  lines render as silent placeholders, so say so if it is missing.
+  lines render as silent placeholders, so say so if it is missing. If it made `~/.kokoro-venv`,
+  prefix every `song.js` / render command with `source ~/.kokoro-venv/bin/activate &&`.
+- Cloud sessions: use the `anatomy` environment (it allows Hugging Face, where the voice model downloads from).
