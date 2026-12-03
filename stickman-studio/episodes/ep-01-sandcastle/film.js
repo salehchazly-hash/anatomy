@@ -76,7 +76,7 @@
   // water depth over the near ground (legs go under it)
   const depth = (t) => Math.max(
     U.keys(t, [[31.95, 0], [32.3, 58], [33.5, 44], [34.6, 0]]),
-    U.keys(t, [[54.95, 0], [55.3, 175], [56.5, 120], [57.2, 34], [59, 16], [60.5, 0]]));
+    U.keys(t, [[54.95, 0], [55.1, 190], [55.9, 160], [56.0, 0]]));
 
   // ---------- castles: pieces appear on the score's thumps, collapse on the waves ----------
   // piece: {kind: tower|wall|spiral|pile, dx, yb (height of its base), w, h, t (appears), grow (s)}
@@ -190,7 +190,7 @@
     if (k <= 0) return;
     const pop = ease.outBack(clamp(k), 2.4);
     ctx.save(); ctx.translate(x, y); ctx.scale(s * pop, s * pop);
-    G.line(ctx, [[0, 30], [0, -40]], { color: P.satchel, lw: 6, seed: 521 });
+    G.line(ctx, [[0, 12], [0, -40]], { color: P.satchel, lw: 6, seed: 521 }); // pole ends in the hand, never across a head
     const tw = Math.max(120, G.measure(ctx, text, 44, 'Permanent Marker', 400) + 40);
     G.rrect(ctx, -tw / 2, -110, tw, 80, 6, { fill: P.white, lw: 4, seed: 522, amp: 0.7 });
     G.text(ctx, text, 0, -56, { size: 44, fam: 'Permanent Marker', weight: 400, color: P.ink, align: 'center' });
@@ -208,12 +208,12 @@
   }
   function book(ctx, x, y) { G.rrect(ctx, x - 16, y - 12, 32, 22, 3, { fill: P.orange, lw: 3, seed: 541 }); G.line(ctx, [[x, y - 12], [x, y + 10]], { color: P.ink, lw: 2, seed: 542 }); }
   function towel(ctx) {
-    G.rrect(ctx, 220, 690, 220, 30, 6, { fill: P.white, lw: 3.5, seed: 551 });
-    for (const dx of [40, 90, 140, 190]) G.line(ctx, [[220 + dx, 692], [214 + dx, 718]], { color: P.teal, lw: 6, seed: 552 + dx });
+    G.rrect(ctx, 190, 760, 270, 34, 6, { fill: P.white, lw: 3.5, seed: 551 });
+    for (const dx of [45, 105, 165, 225]) G.line(ctx, [[190 + dx, 762], [184 + dx, 792]], { color: P.teal, lw: 6, seed: 552 + dx });
   }
 
   // ---------- background ----------
-  function background(ctx, t) {
+  function background(ctx, t, heads = []) {
     const sky = ctx.createLinearGradient(0, -900, 0, HOR);
     sky.addColorStop(0, '#BFE0E4'); sky.addColorStop(1, '#F4ECDF');
     ctx.fillStyle = sky; ctx.fillRect(-1400, -1400, 4800, HOR + 1420);
@@ -238,8 +238,10 @@
     // shell + seaweed line (high tide)
     for (let y = SAND + 12, i = 0; y < 1500; y += 26, i++) {
       const x = edgeX(SHELL, y) + (U.hash(i, 7) - 0.5) * 22;
+      // halal: nothing that could read as an eye beside a head (critic note 1)
+      if (heads.some((h) => Math.hypot(h.p[0] - x, h.p[1] - y) < h.r * 2.5 + 12)) continue;
       if (U.hash(i, 3) < 0.45) G.line(ctx, [[x - 14, y], [x - 4, y - 5], [x + 6, y + 2], [x + 16, y - 3]], { color: '#5E7F4A', lw: 4, seed: 660 + i, step: 6 });
-      else G.ellipse(ctx, x, y, 9, 6, { fill: U.hash(i, 5) < 0.5 ? '#FFF4E4' : '#F3C9B3', lw: 2.5, seed: 700 + i, amp: 0.3 });
+      else G.line(ctx, [[x - 5, y - 4], [x + 2, y - 5], [x + 4, y + 1], [x - 1, y + 6]], { color: U.hash(i, 5) < 0.5 ? '#B9A19C' : '#C8A39A', lw: 4.5, seed: 700 + i, step: 4 });
     }
   }
   function sea(ctx, t) {
@@ -258,24 +260,35 @@
   function crest(ctx, t) {
     for (const w of S.waves) {
       if (!inn(t, w.rise, w.impact + 0.3)) continue;
-      const u = seg(t, w.rise, w.impact), Hm = CREST[w.name];
-      const base = w.name === 'wreck3' ? 1720 : E0;
-      const xb = lerp(2050, base - 40, ease.inQuad(u));
-      const h = Hm * (t < w.impact ? ease.outCubic(u) : 1 - seg(t, w.impact, w.impact + 0.3));
+      const u = seg(t, w.rise, w.impact), Hm = CREST[w.name], big = w.name === 'wreck3';
+      const base = big ? 1640 : E0;
+      // rolls in from the back; the giant one rises from the drawn-back sea and stands up near the castle
+      const xb = big ? lerp(1900, 1420, ease.inOutCubic(u)) : lerp(2050, base - 40, ease.inQuad(u));
+      const h = Hm * (t < w.impact ? (big ? ease.inQuad(u) : ease.outCubic(u)) : 1 - seg(t, w.impact, w.impact + 0.3));
       if (h < 2) continue;
       const front = [], backL = [];
-      for (let y = SAND; y <= 1500; y += 40) {
+      for (let y = SAND; y <= 1500; y += 30) {
         const k = clamp(0.3 + 0.7 * (y - SAND) / (GY - SAND), 0.3, 1.3), hy = h * k;
         const wall = Math.min(y - hy * 0.5, GY - h + (y - GY) * 0.12); // big waves stand up as a wall
         front.push([edgeX(xb, y) - hy * 0.22, h > 200 ? wall : y - hy]);
         backL.push([edgeX(xb, y) + 160 + hy * 0.6, y]);
       }
-      const poly = [[edgeX(xb, 1500), 1500], ...front.slice().reverse().map((p) => p).reverse(), ...backL.reverse()];
-      G.shape(ctx, [[edgeX(xb, SAND), SAND], ...front, ...backL], { fill: '#2F978B', lw: 4, seed: 820, amp: 1.2, hatch: { color: 'rgba(255,255,255,0.12)', gap: 16, angle: 0.9 } });
-      G.line(ctx, front, { color: '#FFFFFF', lw: 10 + h * 0.03, seed: 821, step: 18 });
-      // a curling lip of foam
-      for (let i = 0; i < front.length; i += 2) G.ellipse(ctx, front[i][0] - 6, front[i][1] + 4, 9 + h * 0.03, 7 + h * 0.02, { fill: '#FFFFFF', lw: 2, seed: 830 + i, amp: 0.6 });
-      void poly;
+      G.shape(ctx, [[edgeX(xb, SAND), SAND], ...front, ...backL.slice().reverse()], { fill: '#2F978B', lw: 4, seed: 820, amp: 1.2, hatch: { color: 'rgba(255,255,255,0.12)', gap: 16, angle: 0.9 } });
+      // darker water low in the face
+      G.shape(ctx, [...front.map(([x, y]) => [x + h * 0.05, y + h * 0.45]), ...backL.slice().reverse().map(([x, y]) => [x - 60, y])], { fill: '#257E74', lw: 0, seed: 822, amp: 1, second: false });
+      // the lip curls forward over the top (more at the peak), with foam on it
+      const c = h * (big ? 0.12 + 0.2 * ease.inQuad(u) : 0.15);
+      const lipOut = front.map(([x, y]) => [x - c, y + c * 0.25]);
+      const lipIn = front.map(([x, y]) => [x - c * 0.7, y + c * 0.75]);
+      G.shape(ctx, [...front, ...lipOut.slice().reverse()], { fill: '#2F978B', lw: 4, seed: 823, amp: 1 });
+      G.shape(ctx, [...lipOut, ...lipIn.slice().reverse()], { fill: '#257E74', lw: 3, seed: 824, amp: 1 });
+      G.line(ctx, front, { color: '#FFFFFF', lw: 8 + h * 0.025, seed: 821, step: 18 });
+      G.line(ctx, lipOut, { color: '#E4F5F1', lw: 6 + h * 0.02, seed: 825, step: 18 });
+      // spray blown back off the crest (streaks, never dots)
+      if (h > 60) for (let i = 0; i < front.length; i += 2) {
+        const [x, y] = front[i], L = h * (0.08 + 0.1 * U.hash(i, 9)), ph = (t * 3 + U.hash(i, 8)) % 1;
+        G.line(ctx, [[x + 10 + ph * L, y - 6 - ph * L * 0.6], [x + 10 + ph * L + L * 0.7, y - 6 - ph * L * 0.6 - L * 0.4]], { color: '#FFFFFF', lw: 4, seed: 830 + i, alpha: 1 - ph });
+      }
     }
   }
   // water over the near ground (in front of legs)
@@ -283,7 +296,7 @@
     const d = depth(t);
     if (d < 1) return;
     const e = edge(t), y0 = GY + 18 - d;
-    G.shape(ctx, [[edgeX(e, y0), y0], [3400, y0], [3400, 2400], [edgeX(e, 2400), 2400]], { fill: 'rgba(63,167,154,0.82)', lw: 4, seed: 840, amp: 1.2 });
+    G.shape(ctx, [[edgeX(e, y0), y0], [3400, y0], [3400, 2400], [edgeX(e, 2400), 2400]], { fill: d > 80 ? '#3FA79A' : 'rgba(63,167,154,0.85)', lw: 4, seed: 840, amp: 1.2 });
     const top = []; for (let x = edgeX(e, y0); x < 2600; x += 40) top.push([x, y0 + 4 * Math.sin(x * 0.04 + t * 5)]);
     G.line(ctx, top, { color: '#FFFFFF', lw: 6, seed: 841, step: 20, alpha: 0.85 });
   }
@@ -294,8 +307,8 @@
     for (let i = 0; i < 22; i++) {
       const ang = -Math.PI * (0.1 + 0.8 * rng()), sp = size * (0.6 + rng());
       const px = x + Math.cos(ang) * sp * a * 2.2, py = y + Math.sin(ang) * sp * a * 2.2 + 900 * a * a;
-      const r = size * 0.08 * (1 + rng()) * (1 - a / 0.9);
-      if (r > 1) G.ellipse(ctx, px, py, r, r, { fill: '#FFFFFF', lw: 2, seed: seed + i, amp: 0.4 });
+      const r = size * 0.12 * (1 + rng()) * (1 - a / 0.9);
+      if (r > 2) G.line(ctx, [[px, py], [px - Math.cos(ang) * r, py - Math.sin(ang) * r]], { color: '#FFFFFF', lw: 5, seed: seed + i, step: 10 });
     }
   }
 
@@ -365,10 +378,11 @@
         if (t >= ev.flag3 + 0.4) o.hands = [[-10, 60], [40, -10]];
         if (inn(t, ev.easy3b, ev.easy3b + 0.8)) o.hands = [[-10, 60], [52, -30]];
         if (inn(t, ev.waveAway - 0.4, ev.waveAway + 0.4)) { const k = Math.sin(Math.PI * seg(t, ev.waveAway - 0.4, ev.waveAway + 0.4)); o.hands = [[lerp(-10, -60, k), lerp(60, -20, k)], [40, -10]]; }
-        if (t >= 53.4) { o.lean = -0.18 * seg(t, 53.4, 54); o.hands = [[-14, 62], [14, 62]]; pr.bang = 53.4; }
+        if (t >= 53.4) { o.lean = -0.1 * seg(t, 53.4, 54); o.hands = [[-14, 62], [14, 62]]; pr.bang = 53.4; }
+        if (t >= ev.oh) { const k = seg(t, ev.oh, ev.oh + 0.25); o.lean = -0.32 * k + 0.08 * Math.sin(t * 15); o.hands = [[-34 * k, lerp(62, -66, k)], [34 * k, lerp(62, -70, k)]]; o.x += 4 * Math.sin(t * 15); }
       }
       if (inn(t, ev.crash3, 60)) {
-        o.x = 1060; o.sit = true; o.lean = 0.1; o.hands = [[-40, 120], [40, 120]];
+        o.x = 1060; o.sit = true; o.lean = 0.12; o.hands = [[-34, 72], [34, 72]]; o.feet = [[32, 0], [42, -2]]; // hips on the sand, knees up, arms limp
         pr.bucket = t >= ev.bucketHead ? 'head' : 'fall';
       }
     } else if (t < 76) {
@@ -389,7 +403,7 @@
       if ((inn(t, 78, 86) && !o.crouch)) { o.hands = [[20, 80], [60, 50 + 12 * Math.sin(t * 9)]]; o.lean = 0.2; }
       pr.bucket = inn(t, 79.2, ev.build6[1]) || inn(t, lift(ev.build6[1]), 81) || inn(t, 83.2, ev.build6[3]) || inn(t, lift(ev.build6[3]), 85) ? 'hand' : 'ground2';
       if (inn(t, 86, 86.5)) { o.feet = walkFeet(t * 16); o.face = -1; }
-      if (inn(t, ev.sleeve, ev.cheer)) { o.hands = [[40, 40], [74, -24]]; o.lean = 0.12; }
+      if (inn(t, ev.sleeve, ev.cheer)) { o.hands = [[40, 40], [74, -24 + 8 * Math.sin(t * 3)]]; o.lean = 0.12 + 0.06 * Math.sin(t * 2.2); o.y = GY - 4 * Math.abs(Math.sin(t * 5)) * seg(t, 88.4, 89); }
       if (inn(t, ev.cheer, 95.5)) { o.hands = POSE.armsUp.hands.map((h, i) => [h[0], h[1] + 10 * Math.sin(t * 12 + i)]); o.y = GY - 26 * Math.abs(Math.sin((t - ev.cheer) * 6)); }
       if (t >= 95.5) o.x = 165;
     } else if (t < 110) {
@@ -397,20 +411,20 @@
       const relaxed = t < ev.freeze || inn(t, ev.relax, ev.turnToGull);
       if (relaxed) { o.lean = 0.25; o.hands = [[-8, 70], [52, 4]]; o.feet = [[-24, 0], [10, 0]]; }
       if (inn(t, ev.freeze, ev.relax)) { o.lean = -0.05; o.hands = [[-14, 66], [14, 66]]; }
-      if (t >= ev.turnToGull) { const k = seg(t, ev.turnToGull, ev.turnToGull + 0.8); o.x = 370 - 40 * k; o.lean = -0.2 * k; o.hands = [[-14, 66], [14, 66]]; }
+      if (t >= ev.turnToGull) { const k = seg(t, ev.turnToGull, ev.turnToGull + 0.8); o.x = 370; o.lean = -0.2 * k; o.hands = [[-14, 66], [14, 66]]; }
     }
     if (t >= 110) return null;
     return { o, pr };
   }
 
   function dotState(t) {
-    const o = { kind: 'dot', x: 330, y: 705, s: 0.95, face: 1, sit: true, hands: [[30, 40], [40, 36]] };
+    const o = { kind: 'dot', x: 320, y: 778, s: 1.22, face: 1, sit: true, hands: [[30, 40], [40, 36]] };
     const pr = { book: true };
     o.bob = talk(t, 'dot') * 5;
     const up1 = seg(t, 50.0, ev.tideSign1) * (1 - seg(t, 52.6, 53));
     const up2 = t >= ev.tideSign2 && t < 60 ? 1 : 0;
     const up = Math.max(up1, up2);
-    if (up > 0) { o.hands = [[lerp(30, -2, up), lerp(40, -56, up)], [lerp(40, 14, up), lerp(36, -58, up)]]; pr.book = false; pr.sign = 'TIDE.'; pr.signK = t < 53 ? seg(t, ev.tideSign1 - 0.12, ev.tideSign1 + 0.08) * (1 - seg(t, 52.6, 53)) : seg(t, ev.tideSign2 - 0.04, ev.tideSign2 + 0.12); }
+    if (up > 0) { o.hands = [[lerp(30, 34, up), lerp(40, -34, up)], [lerp(40, 48, up), lerp(36, -44, up)]]; pr.book = false; pr.sign = 'TIDE.'; pr.signK = t < 53 ? seg(t, ev.tideSign1 - 0.12, ev.tideSign1 + 0.08) * (1 - seg(t, 52.6, 53)) : seg(t, ev.tideSign2 - 0.04, ev.tideSign2 + 0.12); }
     if (t >= 64 && t < 76) {
       o.y = GY; o.s = SS; pr.book = false;
       if (t < ev.dotSits) {
@@ -431,12 +445,13 @@
       if (inn(t, ev.nod, ev.nod + 0.5)) o.lean = 0.3 * Math.sin(Math.PI * seg(t, ev.nod, ev.nod + 0.5));
       if (inn(t, ev.build6[0] - 0.2, ev.build6[1])) { o.crouch = 0.5; o.lean = 0.45; o.hands = [[30, 80], [70 + 14 * Math.sin(t * 8), 80]]; pr.spade = true; }
       if (t >= ev.stepBack) { o.x = U.keys(t, [[86, 650], [86.6, 280]]); o.face = 1; if (t < 86.6) { o.feet = walkFeet(t * 16); o.face = -1; } }
-      if (inn(t, ev.sleeve, ev.cheer)) o.hands = [[-30, 40], [6, 62]];
+      if (inn(t, ev.sleeve, ev.cheer)) { o.hands = [[-30, 40], [6, 62]]; o.lean = -0.22 * Math.sin(Math.PI * seg(t, 88.8, 89.8)); } // small flinch as the water comes
       if (inn(t, ev.cheer, 95)) o.hands = [[-6, 62], [20, -42]];
-      if (t >= 100 && t < ev.freeze) { o.x = 250; o.face = 1; o.hands = [[-22, 58], [22, 58]]; }
+      if (t >= 100) o.x = 215;
+      if (t >= 100 && t < ev.freeze) { o.x = 215; o.face = 1; o.hands = [[-22, 58], [22, 58]]; }
       if (inn(t, ev.freeze, ev.relax)) o.face = 1;
       const su = seg(t, ev.seagullSign - 0.25, ev.seagullSign);
-      if (t >= ev.seagullSign - 0.25) { o.hands = [[lerp(-6, -2, su), lerp(62, -56, su)], [lerp(6, 14, su), lerp(62, -58, su)]]; pr.sign = 'SEAGULL.'; pr.signK = seg(t, ev.seagullSign - 0.04, ev.seagullSign + 0.12); }
+      if (t >= ev.seagullSign - 0.25) { o.face = -1; o.hands = [[lerp(-6, 34, su), lerp(62, -34, su)], [lerp(6, 48, su), lerp(62, -44, su)]]; pr.sign = 'SEAGULL.'; pr.signK = seg(t, ev.seagullSign - 0.04, ev.seagullSign + 0.12); }
     }
     if (t >= 110) return null;
     return { o, pr };
@@ -468,7 +483,7 @@
     } else if (t < 60) {
       // rafting past on the spade
       const u = seg(t, ev.raft[0], ev.raft[1]);
-      o.x = lerp(1340, 1010, u); o.y = GY + 10 - depth(t) * 0.6 + 4 * Math.sin(t * 5); o.tilt = 0.08 * Math.sin(t * 4); o.face = -1;
+      o.x = lerp(720, 1460, u); o.y = GY + 115 + 4 * Math.sin(t * 5); o.s = 1.45; o.tilt = 0.08 * Math.sin(t * 4); o.face = 1;
       pr.raft = true;
     } else if (t < 76) {
       o.x = 1160; o.face = -1;
@@ -489,27 +504,30 @@
   const BASE = TALL ? (H / 1080) * 0.7 : W / 1920;
   const WIDE0 = TALL ? { x: 1150, y: 720, z: 1.35 } : { x: 960, y: 540, z: 1 };
   const WATER = TALL ? { x: 1110, y: 720, z: 1.45 } : { x: 1000, y: 560, z: 1.2 };
-  const HIGH = TALL ? { x: 520, y: 640, z: 1 } : { x: 760, y: 600, z: 1.15 };
+  const HIGH = TALL ? { x: 470, y: 740, z: 1.3 } : { x: 480, y: 770, z: 1.65 };
   const mixCam = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k) });
   function camera(t) {
     const shot = [...S.shots].reverse().find((s) => t >= s.t) || S.shots[0];
     const mv = shot.move ? ease.inOutCubic(seg(t, shot.move[0], shot.move[1])) : 1;
     let c;
     switch (shot.name) {
-      case 'spadeClose': c = { x: 1300, y: 790, z: TALL ? 2.2 : 3.0 }; break;
-      case 'pullBack': c = mixCam({ x: 1300, y: 790, z: TALL ? 2.2 : 3.0 }, WIDE0, mv); break;
+      case 'spadeClose': c = { x: 1300, y: 795, z: TALL ? 4.0 : 4.5 }; break;
+      case 'pullBack': c = mixCam({ x: 1300, y: 795, z: TALL ? 4.0 : 4.5 }, WIDE0, ease.inOutCubic(mv)); break;
       case 'waterlineWide': c = WATER; break;
       case 'pushStick': c = mixCam(WATER, TALL ? { x: 1040, y: 700, z: 1.5 } : { x: 1060, y: 700, z: 2.0 }, mv); break;
-      case 'dotFar': c = { x: 340, y: 610, z: TALL ? 1.7 : 2.4 }; break;
+      case 'dotFar': c = { x: 360, y: 660, z: TALL ? 1.5 : 2.0 }; break;
       case 'lowWave': c = TALL ? { x: 1150, y: 600, z: 1.1 } : { x: 1180, y: 540, z: 1.35 }; break;
       case 'aftermathWide': c = WATER; break;
       case 'snapZoom':
-        if (TALL) c = t < 59 ? { x: 340, y: 610, z: 1.7 } : { x: 1060, y: 740, z: 1.7 };
+        if (TALL) c = t < 59 ? { x: 360, y: 660, z: 1.5 } : { x: 1060, y: 740, z: 1.7 };
         else c = mixCam(WATER, { x: 700, y: 650, z: 1.55 }, ease.outExpo(seg(t, shot.move[0], shot.move[1])));
         break;
       case 'twoShot': c = mixCam(TALL ? { x: 1010, y: 720, z: 1.3 } : { x: 1010, y: 690, z: 1.6 }, TALL ? { x: 1010, y: 730, z: 1.45 } : { x: 1010, y: 700, z: 1.9 }, mv); break;
-      case 'highWide': case 'buttonWide': c = HIGH; break;
-      case 'pushTower': c = mixCam(HIGH, TALL ? { x: 450, y: 660, z: 1.6 } : { x: 460, y: 650, z: 2.0 }, mv); break;
+      case 'payoffWide': case 'buttonWide': c = HIGH; break;
+      case 'seaComing': c = TALL ? { x: 1000, y: 760, z: 1.3 } : { x: 950, y: 740, z: 1.45 }; break;
+      case 'moatClose': c = TALL ? { x: 600, y: 800, z: 2.0 } : { x: 600, y: 790, z: 2.9 }; break;
+      case 'cheerMedium': c = TALL ? { x: 250, y: 720, z: 1.5 } : { x: 260, y: 720, z: 2.0 }; break;
+      case 'pushTower': c = mixCam(HIGH, TALL ? { x: 450, y: 700, z: 1.8 } : { x: 440, y: 700, z: 2.3 }, mv); break;
       default: c = WIDE0;
     }
     // shakes on the crashes
@@ -520,7 +538,12 @@
 
   // ---------- one frame of the world ----------
   function world(ctx, t) {
-    background(ctx, t);
+    const st = stickState(t), dt = dotState(t), em = emberState(t);
+    const heads = [];
+    if (st) heads.push({ p: Cast.stick(null, { ...st.o, measure: true }).head, r: 23 * st.o.s });
+    if (dt) heads.push({ p: Cast.dot(null, { ...dt.o, measure: true }).head, r: 30 * dt.o.s });
+    if (em) heads.push({ p: [em.o.x, em.o.y - (em.o.lift || 0) * em.o.s - 25 * em.o.s], r: 24 * em.o.s });
+    background(ctx, t, heads);
     if (t < 60) towel(ctx);
     // the moat (payoff) and Dot's finger drawing (turn)
     if (t >= ev.build6[0]) {
@@ -551,6 +574,7 @@
     // spade stuck in the sand at the hook, then a raft, then in hands
     if (t < ev.crash3) spade(ctx, 1335, GY + 14 - 260 * (1 - ease.inQuad(seg(t, 0, ev.thunk))), 0.08 + 0.12 * U.springKick(t, ev.thunk, 6, 6), 1.05);
     for (const C of CASTLES) castle(ctx, C, t);
+    if (inn(t, ev.bucketHead, 62)) G.ellipse(ctx, 1080, GY + 8, 190, 30, { fill: '#5DB5A8', lw: 3.5, seed: 860, alpha: 1 - seg(t, 60.5, 62) });
     // the platform bucket under Stick
     if (inn(t, ev.bucketUp - 0.1, ev.crash3)) bucket(ctx, 1095, GY, Math.PI, 1);
     // buckets on the ground or flipped on a tower
@@ -559,7 +583,6 @@
       [ev.build6[1], lift(ev.build6[1]), SITE2 - 62], [ev.build6[3], lift(ev.build6[3]), SITE2]];
     for (const [a, b, x, yb = 0] of flips) if (inn(t, a - 0.08, b)) { const k = seg(t, a - 0.08, a); bucket(ctx, x, GY - (yb || 0) - 44 - 60 * (1 - k), Math.PI, 1); }
 
-    const st = stickState(t), dt = dotState(t), em = emberState(t);
     // Dot far up the beach is drawn first (further away)
     const drawDot = () => {
       if (!dt) return;
@@ -567,7 +590,7 @@
       const hd = D.hands[1];
       if (dt.pr.book) book(ctx, (D.hands[0][0] + D.hands[1][0]) / 2, (D.hands[0][1] + D.hands[1][1]) / 2);
       if (dt.pr.spade) spade(ctx, hd[0] + dt.o.face * 6, hd[1] + 70, -0.3 * dt.o.face, 0.9);
-      if (dt.pr.sign) sign(ctx, dt.pr.sign, (D.hands[0][0] + D.hands[1][0]) / 2, (D.hands[0][1] + D.hands[1][1]) / 2, dt.pr.signK, dt.o.s * 1.05);
+      if (dt.pr.sign) sign(ctx, dt.pr.sign, D.hands[1][0], D.hands[1][1], dt.pr.signK, dt.o.s * 1.05);
       speaking(ctx, t, 'dot', D, dt.o);
     };
     if (dt && dt.o.y < GY) drawDot();
@@ -579,14 +602,15 @@
       flag(ctx, cb.claw[0], cb.claw[1] + 8, 411);
     }
     // Ember
-    if (em && em.o.alpha !== 0) {
-      if (em.pr.raft) spade(ctx, em.o.x + 50, em.o.y + 6, -Math.PI / 2 + 0.05, 1.1);
+    const drawEmber = () => {
+      if (em.pr.raft) { G.ellipse(ctx, em.o.x, em.o.y + 12, 90, 16, { fill: '#5DB5A8', lw: 3, seed: 861 }); spade(ctx, em.o.x - 60, em.o.y + 6, Math.PI / 2 - 0.05, 1.4); }
       const E = Cast.ember(ctx, em.o);
       if (em.pr.scrap) G.rrect(ctx, E.top[0] - 12, E.top[1] - 30, 24, 18, 2, { fill: P.white, lw: 2.5, seed: 901 });
       if (em.pr.shell && !em.o.tilt) { G.ellipse(ctx, E.top[0], E.top[1] - 10, 20, 11, { fill: '#F3C9B3', lw: 2.5, seed: 902 }); G.ellipse(ctx, E.top[0], E.top[1] - 16, 13, 6, { fill: P.sand, lw: 2, seed: 903 }); }
       if (em.pr.q && t < em.pr.q + 2) Cast.symbol(ctx, '?', E.top[0] + 26, E.top[1] - 26, ease.outBack(seg(t, em.pr.q, em.pr.q + 0.2)) * 0.7);
       if (em.pr.star) Cast.symbol(ctx, 'star', E.top[0] + 30, E.top[1] - 30, ease.outBack(seg(t, ev.cheer, ev.cheer + 0.2)), 905);
-    }
+    };
+    if (em && em.o.alpha !== 0 && !em.pr.raft) drawEmber();
     // Stick (+ props)
     if (st) {
       const o = st.o, pr = st.pr;
@@ -597,14 +621,14 @@
       if (pr.bucket === 'hand') bucket(ctx, hf[0], hf[1] + 6, 0.1, 0.9);
       if (pr.spade === 'hand') spade(ctx, hf[0] + o.face * 18, hf[1] + 60, -0.5 * o.face, 0.9);
       if (pr.plan) plan(ctx, (B.hands[0][0] + B.hands[1][0]) / 2, (B.hands[0][1] + B.hands[1][1]) / 2 - 40, pr.plan);
-      if (pr.bucket === 'fall' && t >= ev.crash3 + 0.4) bucket(ctx, B.head[0], lerp(B.head[1] - 330, B.head[1] + 26, ease.inQuad(seg(t, ev.crash3 + 0.4, ev.bucketHead))), Math.PI, 1.25);
+      if (pr.bucket === 'fall' && t >= ev.crash3 + 0.14) { const u = seg(t, ev.crash3 + 0.14, ev.bucketHead); bucket(ctx, lerp(1290, B.head[0], u), lerp(640, B.head[1] + 26, u) - 90 * Math.sin(Math.PI * u), Math.PI + 6 * u, 1.25); }
       if (pr.bucket === 'head') bucket(ctx, B.head[0], B.head[1] + 26, Math.PI, 1.25); // over the head, rim at the chin
       if (pr.bucket === 'pour') {
         const k = seg(t, 60.4, 61.2);
         bucket(ctx, B.head[0] + 50, B.head[1] - 70, Math.PI - 2.2 * k, 0.95);
         if (inn(t, ev.bucketOff, 61.2)) for (let i = 0; i < 6; i++) G.ellipse(ctx, B.head[0] + 30 + i * 3, B.head[1] - 40 + ((t * 300 + i * 25) % 120), 5, 8, { fill: '#7CC7BA', lw: 2, seed: 920 + i });
       }
-      if (pr.drip) for (let i = 0; i < 3; i++) { const yy = ((t - ev.drip) * 160 + i * 40) % 120; G.ellipse(ctx, o.x + (i - 1) * 22, GY - 150 + yy, 4, 7, { fill: '#9FD3E0', lw: 2, seed: 930 + i }); }
+      if (pr.drip) for (let i = 0; i < 3; i++) { const yy = ((t - ev.drip) * 160 + i * 40) % 120; G.ellipse(ctx, o.x + (i - 1) * 22, GY - 100 + yy * 0.8, 4, 7, { fill: '#9FD3E0', lw: 2, seed: 930 + i }); }
       if (pr.bang && t >= pr.bang && t < pr.bang + 1.8) Cast.symbol(ctx, '!', B.head[0] + 46 * o.face, B.head[1] - 34, ease.outBack(seg(t, pr.bang, pr.bang + 0.18), 2.5) * 0.8);
       speaking(ctx, t, 'stick', B, o);
     }
@@ -620,12 +644,13 @@
     }
     if (inn(t, ev.towerDrip, ev.towerDrip + 0.5)) G.ellipse(ctx, SITE2 + 24, GY - 140 + 200 * (t - ev.towerDrip) ** 2 * 4, 4, 7, { fill: '#9FD3E0', lw: 2, seed: 950 });
     waterFront(ctx, t);
+    if (em && em.pr.raft) drawEmber(); // crossing the foreground
     // splashes on the impacts
     splash(ctx, t, ev.crash2, 1080, GY - 60, 260, 961);
     splash(ctx, t, ev.crash3, 1100, GY - 200, 700, 962);
     splash(ctx, t, ev.waterStops, SITE2 + 180, GY + 10, 70, 963);
     splash(ctx, t, ev.wave1, 1200, GY + 10, 60, 964);
-    if (inn(t, ev.crash3, ev.crash3 + 0.7)) { // the giant wave swallows the frame
+    if (false) {
       const k = 1 - seg(t, ev.crash3 + 0.2, ev.crash3 + 0.7);
       ctx.save(); ctx.globalAlpha *= k;
       G.shape(ctx, [[-400, -200], [2400, -200], [2400, 1600], [-400, 1600]], { fill: '#2F978B', lw: 0, seed: 970 });
@@ -644,6 +669,16 @@
     ctx.restore();
   }
 
+  // the crash: a solid white-teal splash with radial spray, full frame (screen space)
+  function crashFrame(ctx, t) {
+    ctx.fillStyle = '#E4F5F1'; ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H * 0.55, R = Math.hypot(W, H);
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2 + U.hash(i, 1) * 0.15, r0 = R * (0.08 + 0.1 * U.hash(i, 2)), r1 = R * (0.35 + 0.3 * U.hash(i, 3));
+      G.line(ctx, [[cx + Math.cos(a) * r0, cy + Math.sin(a) * r0], [cx + Math.cos(a) * r1, cy + Math.sin(a) * r1]], { color: i % 3 ? '#2F978B' : '#7CC7BA', lw: 10 + 14 * U.hash(i, 4), seed: 990 + i, step: 30 });
+    }
+  }
+
   // ---------- end card ----------
   function endCard(ctx, t) {
     const k = ease.outCubic(seg(t, ev.endCard, ev.endCard + 0.4));
@@ -655,8 +690,8 @@
     Cast.dot(ctx, { x: cx + 150 * sc, y: gy, s: 1.5 * sc, face: -1, hands: wv(1.5) });
     Cast.ember(ctx, { x: cx, y: gy, s: 1.4 * sc, lift: 20 * Math.abs(Math.sin(t * 6)) });
     const ty = TALL ? G.SAFE.y + 260 * sc : G.SAFE.y + 150 * sc;
-    G.text(ctx, 'Stick & Dot', cx, ty, { size: Math.round(120 * sc), fam: 'Permanent Marker', weight: 400, color: P.ink, align: 'center', alpha: k });
-    G.text(ctx, 'Episode 1: Stick Builds a Sandcastle', cx, ty + 80 * sc, { size: Math.round(54 * sc), fam: 'Patrick Hand', weight: 400, color: P.teal, align: 'center', alpha: seg(t, ev.endCard + 0.4, ev.endCard + 0.9) });
+    G.text(ctx, 'Stick & Dot', cx, ty, { size: Math.round(120 * sc), fam: 'Permanent Marker', weight: 400, color: '#1F7A70', align: 'center', alpha: k });
+    G.text(ctx, 'Episode 1: Stick Builds a Sandcastle', cx, ty + 80 * sc, { size: Math.round(54 * sc), fam: 'Patrick Hand', weight: 400, color: '#1F7A70', align: 'center', alpha: seg(t, ev.endCard + 0.3, ev.endCard + 0.8) });
   }
 
   Studio.film({
@@ -668,7 +703,8 @@
         ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.translate(-c.x, -c.y);
         world(ctx, t);
         ctx.restore();
-        Subs.draw(ctx, t, CAPS, { style: 'pop', y: TALL ? G.SAFE.y + Math.round(W * 0.062) * 1.4 : undefined });
+        Subs.draw(ctx, t, CAPS, { style: 'pop', size: TALL ? undefined : Math.round(H * 0.052 * 1.35), y: TALL ? G.SAFE.y + Math.round(W * 0.062) * 1.4 : undefined });
+        if (inn(t, ev.crash3, ev.crash3 + 0.134)) crashFrame(ctx, t); // 4 frames of solid splash, then the cut
       } else endCard(ctx, t);
     },
     post: { paper: 0.45, vignette: 0.25, grain: 0.04 },

@@ -34,6 +34,8 @@
     const hands = o.hands || [[-6, B.upper + B.fore - 8], [6, B.upper + B.fore - 8]];
     const handPts = hands.map((h) => [shoulder[0] + h[0], shoulder[1] + h[1]]);
 
+    const out = { hands: handPts.map(toW), head: toW(head), hip: toW(hip), shoulder: toW(shoulder), top: toW([head[0], head[1] - B.headR]) };
+    if (o.measure) return out; // joints only, nothing drawn
     ctx.save();
     if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
     ctx.translate(o.x, o.y);
@@ -79,7 +81,7 @@
       G.ellipse(ctx, head[0] + 3, head[1] + 1, B.headR - 1, B.headR - 1, { fill: ink, lw: 2, seed: 69, amp: 0.6 });
     }
     ctx.restore();
-    return { hands: handPts.map(toW), head: toW(head), hip: toW(hip), shoulder: toW(shoulder), top: toW([head[0], head[1] - B.headR]) };
+    return out;
   }
 
   // Ember: small orange square on stubby legs, no face. o: {x, y, s, sq (squash), tilt, step (patter phase), lift}

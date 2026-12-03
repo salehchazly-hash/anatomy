@@ -41,7 +41,11 @@
     { t: T(28), name: 'aftermathWide' },
     { t: T(29), name: 'snapZoom', move: [T(29), T(29, 0.4)], note: 'snap zoom on Stick in the puddle, lands on the sign rustle' },
     { t: T(30), name: 'twoShot', move: [T(30), T(38)], note: 'medium two-shot, slow push in' },
-    { t: T(38), name: 'highWide', note: 'wide higher up the beach, shell line across frame' },
+    { t: T(38), name: 'payoffWide', note: 'tight wide on the build above the shell line (characters >= 35% of frame)' },
+    { t: T(43), name: 'seaComing', note: 'low shot: the sea coming in toward the castle' },
+    { t: T(44), name: 'moatClose', note: 'close on the channel and moat: fills, stops on the soft slap (90.5)' },
+    { t: T(46), name: 'cheerMedium', note: 'medium on the cheer' },
+    { t: T(48), name: 'payoffWide' },
     { t: T(50), name: 'buttonWide' },
     { t: T(52), name: 'pushTower', move: [T(52), T(53)], note: 'push in on the top tower' },
     { t: T(55), name: 'endCard' },
@@ -209,7 +213,7 @@
     seagullSign: { t: ev.seagullSign, sync: 'av' },
     endCard: ev.endCard,
   };
-  const thumbnail = 53.0; // Stick on tiptoe on the bucket, giant wave rising, "!" beside his head
+  const thumbnail = 54.6; // Stick on tiptoe on the bucket, giant wave towering, "!" beside his head
   const short = { start: T(5), end: T(30) }; // 10–60 s: three "Easy."s, three waves, TIDE punchline
   const endText = { t: ev.endCard, title: 'Stick Builds a Sandcastle' };
 
