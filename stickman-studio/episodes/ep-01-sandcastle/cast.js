@@ -44,7 +44,7 @@
     const seed = o.kind === 'stick' ? 11 : 23;
     // legs (knees forward)
     footPts.forEach((f, i) => {
-      const L = Ch.ik(hip, f, B.thigh, B.shin, sit ? 1 : -1);
+      const L = Ch.ik(hip, f, B.thigh, B.shin, -1); // knees forward / up when sitting
       G.line(ctx, [hip, L.E, L.H], { color: ink, lw, seed: seed + i, step: 14 });
       if (o.tiptoe) G.line(ctx, [L.H, [L.H[0] + 7, L.H[1] + 9]], { color: ink, lw: lw * 0.8, seed: seed + 5 });
       else G.line(ctx, [[L.H[0] - 2, L.H[1]], [L.H[0] + 9, L.H[1]]], { color: ink, lw: lw * 0.9, seed: seed + 5 + i });

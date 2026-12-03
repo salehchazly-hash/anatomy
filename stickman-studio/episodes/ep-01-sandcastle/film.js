@@ -264,10 +264,10 @@
       const base = big ? 1640 : E0;
       // rolls in from the back; the giant one rises from the drawn-back sea and stands up near the castle
       const xb = big ? lerp(1900, 1420, ease.inOutCubic(u)) : lerp(2050, base - 40, ease.inQuad(u));
-      const h = Hm * (t < w.impact ? (big ? ease.inQuad(u) : ease.outCubic(u)) : 1 - seg(t, w.impact, w.impact + 0.3));
+      const h = Hm * (t < w.impact ? (big ? ease.outQuad(u) : ease.outCubic(u)) : 1 - seg(t, w.impact, w.impact + 0.3));
       if (h < 2) continue;
       const front = [], backL = [];
-      for (let y = SAND; y <= 1500; y += 30) {
+      for (let y = SAND; y <= (big ? GY + 40 : 1500); y += 30) { // the giant wall stays behind the castle
         const k = clamp(0.3 + 0.7 * (y - SAND) / (GY - SAND), 0.3, 1.3), hy = h * k;
         const wall = Math.min(y - hy * 0.5, GY - h + (y - GY) * 0.12); // big waves stand up as a wall
         front.push([edgeX(xb, y) - hy * 0.22, h > 200 ? wall : y - hy]);
@@ -275,7 +275,6 @@
       }
       G.shape(ctx, [[edgeX(xb, SAND), SAND], ...front, ...backL.slice().reverse()], { fill: '#2F978B', lw: 4, seed: 820, amp: 1.2, hatch: { color: 'rgba(255,255,255,0.12)', gap: 16, angle: 0.9 } });
       // darker water low in the face
-      G.shape(ctx, [...front.map(([x, y]) => [x + h * 0.05, y + h * 0.45]), ...backL.slice().reverse().map(([x, y]) => [x - 60, y])], { fill: '#257E74', lw: 0, seed: 822, amp: 1, second: false });
       // the lip curls forward over the top (more at the peak), with foam on it
       const c = h * (big ? 0.12 + 0.2 * ease.inQuad(u) : 0.15);
       const lipOut = front.map(([x, y]) => [x - c, y + c * 0.25]);
@@ -407,11 +406,11 @@
       if (inn(t, ev.cheer, 95.5)) { o.hands = POSE.armsUp.hands.map((h, i) => [h[0], h[1] + 10 * Math.sin(t * 12 + i)]); o.y = GY - 26 * Math.abs(Math.sin((t - ev.cheer) * 6)); }
       if (t >= 95.5) o.x = 165;
     } else if (t < 110) {
-      o.x = 370;
+      o.x = 392;
       const relaxed = t < ev.freeze || inn(t, ev.relax, ev.turnToGull);
       if (relaxed) { o.lean = 0.25; o.hands = [[-8, 70], [52, 4]]; o.feet = [[-24, 0], [10, 0]]; }
       if (inn(t, ev.freeze, ev.relax)) { o.lean = -0.05; o.hands = [[-14, 66], [14, 66]]; }
-      if (t >= ev.turnToGull) { const k = seg(t, ev.turnToGull, ev.turnToGull + 0.8); o.x = 370; o.lean = -0.2 * k; o.hands = [[-14, 66], [14, 66]]; }
+      if (t >= ev.turnToGull) { const k = seg(t, ev.turnToGull, ev.turnToGull + 0.8); o.x = 392; o.lean = -0.2 * k; o.hands = [[-14, 66], [14, 66]]; }
     }
     if (t >= 110) return null;
     return { o, pr };
@@ -447,8 +446,8 @@
       if (t >= ev.stepBack) { o.x = U.keys(t, [[86, 650], [86.6, 280]]); o.face = 1; if (t < 86.6) { o.feet = walkFeet(t * 16); o.face = -1; } }
       if (inn(t, ev.sleeve, ev.cheer)) { o.hands = [[-30, 40], [6, 62]]; o.lean = -0.22 * Math.sin(Math.PI * seg(t, 88.8, 89.8)); } // small flinch as the water comes
       if (inn(t, ev.cheer, 95)) o.hands = [[-6, 62], [20, -42]];
-      if (t >= 100) o.x = 215;
-      if (t >= 100 && t < ev.freeze) { o.x = 215; o.face = 1; o.hands = [[-22, 58], [22, 58]]; }
+      if (t >= 100) o.x = 225;
+      if (t >= 100 && t < ev.freeze) { o.x = 225; o.face = 1; o.hands = [[-22, 58], [22, 58]]; }
       if (inn(t, ev.freeze, ev.relax)) o.face = 1;
       const su = seg(t, ev.seagullSign - 0.25, ev.seagullSign);
       if (t >= ev.seagullSign - 0.25) { o.face = -1; o.hands = [[lerp(-6, 34, su), lerp(62, -34, su)], [lerp(6, 48, su), lerp(62, -44, su)]]; pr.sign = 'SEAGULL.'; pr.signK = seg(t, ev.seagullSign - 0.04, ev.seagullSign + 0.12); }
@@ -527,7 +526,7 @@
       case 'seaComing': c = TALL ? { x: 1000, y: 760, z: 1.3 } : { x: 950, y: 740, z: 1.45 }; break;
       case 'moatClose': c = TALL ? { x: 600, y: 800, z: 2.0 } : { x: 600, y: 790, z: 2.9 }; break;
       case 'cheerMedium': c = TALL ? { x: 250, y: 720, z: 1.5 } : { x: 260, y: 720, z: 2.0 }; break;
-      case 'pushTower': c = mixCam(HIGH, TALL ? { x: 450, y: 700, z: 1.8 } : { x: 440, y: 700, z: 2.3 }, mv); break;
+      case 'pushTower': c = mixCam(HIGH, TALL ? { x: 450, y: 700, z: 1.8 } : { x: 420, y: 700, z: 2.2 }, mv); break;
       default: c = WIDE0;
     }
     // shakes on the crashes
@@ -611,8 +610,8 @@
       if (em.pr.star) Cast.symbol(ctx, 'star', E.top[0] + 30, E.top[1] - 30, ease.outBack(seg(t, ev.cheer, ev.cheer + 0.2)), 905);
     };
     if (em && em.o.alpha !== 0 && !em.pr.raft) drawEmber();
-    // Stick (+ props)
-    if (st) {
+    // Stick (+ props); under the churning water between the crash and the bucket landing
+    if (st && !inn(t, ev.crash3, ev.bucketHead)) {
       const o = st.o, pr = st.pr;
       if (pr.bucket === 'ground') bucket(ctx, o.x + 60, GY + 6, 0.2, 0.95);
       if (pr.bucket === 'ground2') bucket(ctx, 250, GY + 4, 0, 0.95);
@@ -645,6 +644,12 @@
     if (inn(t, ev.towerDrip, ev.towerDrip + 0.5)) G.ellipse(ctx, SITE2 + 24, GY - 140 + 200 * (t - ev.towerDrip) ** 2 * 4, 4, 7, { fill: '#9FD3E0', lw: 2, seed: 950 });
     waterFront(ctx, t);
     if (em && em.pr.raft) drawEmber(); // crossing the foreground
+    if (inn(t, ev.crash3, ev.bucketHead)) { // churning water after the crash, the bucket tumbling down onto the spot
+      G.shape(ctx, [[-600, SAND + 30], [2600, SAND + 30], [2600, 1600], [-600, 1600]], { fill: '#3FA79A', lw: 4, seed: 871, amp: 2 });
+      for (let i = 0; i < 18; i++) { const y = SAND + 60 + i * 30, x = ((i * 233 + t * 600 * (i % 2 ? 1 : -1)) % 2200 + 2200) % 2200 - 200; G.line(ctx, [[x, y], [x + 90, y - 8], [x + 160, y + 4]], { color: '#FFFFFF', lw: 6, seed: 872 + i, step: 20 }); }
+      const u = seg(t, ev.crash3 + 0.14, ev.bucketHead);
+      bucket(ctx, lerp(1290, 1062, u), lerp(640, 700, u) - 110 * Math.sin(Math.PI * u), Math.PI + 6 * u, 1.25);
+    }
     // splashes on the impacts
     splash(ctx, t, ev.crash2, 1080, GY - 60, 260, 961);
     splash(ctx, t, ev.crash3, 1100, GY - 200, 700, 962);
