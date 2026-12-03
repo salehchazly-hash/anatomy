@@ -39,11 +39,11 @@
 
   // ---------- staging ----------
   const FACE = { stick: 0.45, dot: 0.75, ember: 0.5 }; // body yaw toward the camera
-  const STICK = [0, 1.4], DOT = TALL ? [-2.0, -0.6] : [-2.7, -0.1], EMBER = TALL ? [-0.7, 2.3] : [-0.95, 2.0], BREAK_X = TALL ? [0.9, 3.2] : [1.8, 6.5];
+  const STICK = [0, 1.4], DOT = TALL ? [-2.0, -0.6] : [-2.7, -0.1], EMBER = TALL ? [-0.45, 2.4] : [-0.95, 2.0], BREAK_X = TALL ? [-0.2, 1.4] : [1.8, 6.5];
   function cameraAt(t) {
     // three-quarter view from the front-right and above; 9:16 is re-staged, not cropped: Dot and Ember stand
     // closer to Stick (STAGE), the camera sits higher and further back with a wider lens
-    const c = TALL ? { pos: [5.0, 3.6, 9.6], look: [-0.4, 0.9, -0.6], fov: 46 } : { pos: [4.9, 2.5, 6.6], look: [0.9, 0.85, -0.4], fov: 34 };
+    const c = TALL ? { pos: [4.4, 3.0, 8.4], look: [-0.5, 1.2, -0.6], fov: 43 } : { pos: [4.9, 2.5, 6.6], look: [0.9, 0.85, -0.4], fov: 34 };
     const a = 0.035 * (t / S.DURATION); // a slow drift round the scene: parallax shows it is 3D
     const [x, y, z] = c.pos;
     return { pos: [x * Math.cos(a) - z * Math.sin(a), y, x * Math.sin(a) + z * Math.cos(a)], look: c.look, fov: c.fov };
@@ -76,7 +76,7 @@
     scene.add(sand);
 
     // a strip of ground/water between two curves z = near(x) and z = far(x), rebuilt every frame from t
-    const NX = 160, X0 = -30, X1 = 30;
+    const NX = 240, X0 = -60, X1 = 60;
     function strip(color, y) {
       const g = new THREE.BufferGeometry(), pos = new Float32Array((NX + 1) * 2 * 3), nrm = new Float32Array(pos.length), idx = [];
       for (let i = 0; i < (NX + 1) * 2; i++) nrm[i * 3 + 1] = 1;
@@ -94,27 +94,28 @@
     }
     const wet = strip(P.wetSand, 0.004), sea = strip(P.sea, 0.012), foam = strip(P.foam, 0.02);
 
-    // the incoming wave: a rolling tube of water with a foam lip, gone the instant it breaks
+    // the incoming wave: a rolling tube of water with a foam lip, gone the instant it breaks. 90 m long so
+    // its ends are always out of shot (or lost in the fog) in every format
     const crest = new THREE.Group();
-    const tube = Cast.part(new THREE.CylinderGeometry(0.5, 0.5, 26, 28), P.sea, { outline: 0.02 });
-    const lip = Cast.part(new THREE.CylinderGeometry(0.22, 0.22, 25.6, 20), P.foam, { outline: 0.015 });
+    const tube = Cast.part(new THREE.CylinderGeometry(0.5, 0.5, 90, 28), P.sea, { outline: 0.02 });
+    const lip = Cast.part(new THREE.CylinderGeometry(0.22, 0.22, 89.6, 20), P.foam, { outline: 0.015 });
     tube.rotation.z = lip.rotation.z = Math.PI / 2; // both lie along x
     lip.position.set(0, 0.42, 0.18); // the white lip on top, leaning shoreward
     crest.add(tube, lip);
     crest.position.x = 3; scene.add(crest);
 
-    // the splash: seeded spray balls, all thrown at the break (so the break frame is a clean hit)
-    const rnd = U.mulberry32(303), N = 80;
-    const drops = Array.from({ length: N }, () => ({
-      x: lerp(BREAK_X[0], BREAK_X[1], rnd()), z: SHORE - 0.2 - 0.3 * rnd(), y: 0.1 + 1.3 * rnd(),
-      vx: (rnd() - 0.5) * 0.8, vy: 2.2 + 2.6 * rnd(), vz: 0.4 + 1.2 * rnd(), r: 0.06 + 0.12 * rnd(),
+    // the splash: seeded water, no ink outlines. Flattened droplets and streaks (stretched along their flight) in
+    // white and light teal, all thrown at the break so the break frame is a clean hit, then falling back
+    const rnd = U.mulberry32(303), N = 220;
+    const drops = Array.from({ length: N }, (_, i) => ({
+      streak: i % 3 === 0, x: lerp(BREAK_X[0], BREAK_X[1], rnd()), z: SHORE - 0.15 - 0.35 * rnd(), y: 0.05 + 0.9 * rnd() * rnd(),
+      vx: (rnd() - 0.5) * 1.2, vy: 2.5 + 3.5 * rnd(), vz: 0.3 + 1.4 * rnd(), r: 0.025 + 0.05 * rnd(), life: 0.7 + 0.5 * rnd(),
     }));
-    const sphere = new THREE.SphereGeometry(1, 14, 10);
-    const spray = new THREE.InstancedMesh(sphere, Cast.toon(P.foam), N);
-    const sprayInk = new THREE.InstancedMesh(sphere, Cast.outlineMat(0.08), N); // outline in unit-sphere space (scaled by r)
-    sprayInk.instanceMatrix = spray.instanceMatrix;
-    spray.castShadow = true; spray.frustumCulled = sprayInk.frustumCulled = false;
-    scene.add(spray, sprayInk);
+    const spray = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), Cast.toon('#FFFFFF'), N);
+    const tint = new THREE.Color();
+    drops.forEach((d, i) => spray.setColorAt(i, tint.set(rnd() < 0.6 ? P.foam : '#BDE6DE')));
+    spray.frustumCulled = false;
+    scene.add(spray);
 
     const stick = Cast.stick(), dot = Cast.dot(), ember = Cast.ember();
     stick.root.position.set(STICK[0], 0, STICK[1]);
@@ -122,7 +123,7 @@
     ember.root.position.set(EMBER[0], 0, EMBER[1]); ember.root.rotation.y = FACE.ember;
     scene.add(stick.root, dot.root, ember.root);
 
-    return { THREE, renderer, canvas, scene, camera, wet, sea, foam, crest, drops, spray, sprayInk, stick, dot, ember, m4: new THREE.Matrix4(), v: new THREE.Vector3() };
+    return { THREE, renderer, canvas, scene, camera, wet, sea, foam, crest, drops, spray, stick, dot, ember, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), p3: new THREE.Vector3(), sc: new THREE.Vector3() };
   }
 
   // ---------- pose and place everything for time t ----------
@@ -140,9 +141,14 @@
     R.crest.position.y = lerp(-0.3, 0.25, Math.sqrt(u)); // rises as it nears the shore
     // spray
     R.drops.forEach((d, i) => {
-      const y = d.y + d.vy * s - 4.9 * s * s, r = d.r * (1 - s / 1.4);
-      const on = s >= 0 && y > -0.05 && r > 0;
-      R.m4.makeScale(on ? r : 0, on ? r : 0, on ? r : 0).setPosition(d.x + d.vx * s, Math.max(y, 0), d.z + d.vz * s);
+      const y = d.y + d.vy * s - 4.9 * s * s, k = 1 - s / d.life; // shrinks away as it falls back
+      const on = s >= 0 && y > -0.02 && k > 0, r = on ? d.r * Math.sqrt(k) : 0;
+      R.v.set(d.vx, d.vy - 9.8 * s, d.vz);
+      const sp = R.v.length();
+      R.q.setFromUnitVectors(R.up, R.v.normalize()); // long axis along the flight
+      // droplets: flattened blobs; streaks: thin, stretched by their speed
+      if (d.streak) R.sc.set(r * 0.5, r * (1.5 + 0.6 * sp), r * 0.5); else R.sc.set(r * 1.2, r * 0.6, r * 1.2);
+      R.m4.compose(R.p3.set(d.x + d.vx * s, Math.max(y, 0), d.z + d.vz * s), R.q, R.sc);
       R.spray.setMatrixAt(i, R.m4);
     });
     R.spray.instanceMatrix.needsUpdate = true;
@@ -229,6 +235,6 @@
       Subs.draw(ctx, t, CAPS, { style: 'pop', size: cs, y: cy });
     },
     post: { vignette: 0.12 },
-    fadeOut: 0.5,
+    fadeOut: 0, // end on a clean hold, no fade to black
   });
 })();
