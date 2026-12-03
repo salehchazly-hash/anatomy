@@ -85,9 +85,57 @@ def scene1(dur):
     mix += lamp_mech(n, t, 0.5) * np.clip((t - 44.4) / 1.5, 0, 1) * np.clip(win(t, 43.6, 70) + 0.0, 0, 1) * np.where(t > 56.3, 0.6, 1)
     return mix
 
+
+def engine(n, t, s):  # old diesel: low thrum with a groan now and then
+    thr = np.sin(2 * np.pi * 31 * t) * 0.5 + np.sin(2 * np.pi * 62 * t + 1) * 0.25 + filt(rng.standard_normal(n), 'bandpass', [40, 140], 2) * 0.8
+    groan = filt(rng.standard_normal(n), 'bandpass', [70, 220], 2) * np.clip(np.sin(t * 0.21) ** 9, 0, 1) * 3
+    return (thr + groan) * s
+
+def blips(n, t, beat, s, f=880):  # the counting on the scope: soft pulses, no voice
+    ph = (t / beat) % 1; return np.sin(2 * np.pi * f * t) * np.exp(-ph * 18) * s
+
+# per shot-type levels: wind, rain, sea, stove, static, engine, lamp, muffled(1=indoors)
+LV = {'day': (0.7, 0, 0.7, 0, 0, 0, 0, 0), 'dusk': (0.6, 0, 0.6, 0, 0, 0, 0, 0), 'night': (0.45, 0, 0.5, 0, 0, 0, 0.5, 0), 'storm_ext': (1.1, 0.8, 1.1, 0, 0, 0, 0.3, 0),
+      'int': (0.6, 0.15, 0.5, 0.8, 0, 0, 0, 1), 'int_radio': (0.5, 0.1, 0.45, 0.6, 0.6, 0, 0, 1), 'sea_calm': (0.45, 0, 0.6, 0, 0.25, 0.6, 0, 0.5), 'sea_storm': (1.2, 0.9, 1.3, 0, 0.3, 0.7, 0, 0.3),
+      'map': (0.25, 0, 0.25, 0, 0, 0, 0, 0), 'shore': (0.55, 0.35, 0.6, 0, 0, 0, 0, 0), 'shore_night': (0.35, 0, 0.45, 0, 0, 0, 0.3, 0), 'memory': (0.1, 0, 0.1, 0, 0, 0, 0, 1), 'silent': (0.1, 0, 0.1, 0, 0, 0, 0, 1)}
+def kind(id, shot):
+    sub = shot.split('sub=')[-1]
+    if shot.startswith('gr_int'): return 'int_radio' if sub in ('static', 'count', 'hour', 'hello', 'name', 'slate', 'fuelcount') else 'int'
+    if shot.startswith('map'): return 'map'
+    if shot.startswith('s1_stair'): return 'memory'
+    if shot.startswith('sea'): return 'sea_calm' if sub in ('radio', 'mic', 'night') else 'sea_storm'
+    if shot.startswith('north'): return 'shore' if sub in ('beach', 'maraFar', 'maraClose', 'walk', 'lift', 'laugh', 'wide', 'station') else 'shore_night'
+    if sub in ('stormJetty', 'caseWash', 'lightning'): return 'storm_ext'
+    if sub in ('towns', 'boat'): return 'dusk'
+    if sub in ('n9', 'dayWide', 'fuel', 'tanks', 'fish', 'gulls'): return 'day'
+    return 'night'
+
+def film(dur):
+    n = int(dur * SR); t = np.arange(n) / SR
+    shots = [l.split() for l in open('shots_rest.txt') if l.strip()]
+    lv = np.zeros((8, n))
+    for id, shot, a, b in shots:
+        g = win(t, float(a), float(b), 0.5); k = LV[kind(id, shot)]
+        for j in range(8): lv[j] += g * k[j]
+    W, Rn, Se = wind(n, t, 1.0), rain(n, 1.0), sea(n, t, 1.0); muff = lambda x: filt(x, 'lowpass', 500, 2)
+    m = lv[7]
+    mix = (W * (1 - m) + muff(W) * m) * lv[0] + Rn * lv[1] * (1 - 0.7 * m) + (Se * (1 - m) + muff(Se) * m) * lv[2] + stove(n, 1) * lv[3] + engine(n, t, 1) * lv[5] + lamp_mech(n, t, 1) * lv[6]
+    mix += static(n, t, 1) * lv[4] * 0.5
+    # radio: counting pulses where the scope counts; dies in the storm; stops before "follow my light"
+    cnt = np.clip(win(t, 141.6, 179.2) + win(t, 217.8, 222.8) + win(t, 237.4, 251) + win(t, 289.6, 298.4) + win(t, 342.5, 368.3) + win(t, 496.8, 507.7), 0, 1)
+    beat = np.where((t > 238) & (t < 251), 1.0 + 1.6 * np.clip((t - 238) / 8, 0, 1), 0.95)
+    mix += blips(n, t, beat, 0.25) * cnt
+    mix += thumps(n, [432.6 + x for x in np.cumsum([0, .55, .55, .55, .35, .35, .35, .55, .55])], 2.0, (50, 300), 0.4)  # three long, three short, three long, through the hull
+    thunder = thumps(n, [157.9, 159.6], 3.0, (30, 200), 1.6); mix += thunder
+    s1 = scene1(61.1); s1 = s1 / (np.abs(s1).max() + 1e-9) * (np.abs(mix).max() + 1e-9) * 0.8
+    L = len(s1); xf = int(0.5 * SR); ramp = np.linspace(0, 1, xf)
+    mix[:L - xf] = s1[:L - xf]; mix[L - xf:L] = s1[L - xf:] * (1 - ramp) + mix[L - xf:L] * ramp
+    mix *= np.interp(t, [0, 749.5, 752.0, dur], [1, 1, 0, 0])  # fade with the picture
+    return mix
+
 if __name__ == '__main__':
     preset, dur, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
-    x = {'storm_test': storm_test, 'scene1': scene1}[preset](dur)
+    x = {'storm_test': storm_test, 'scene1': scene1, 'film': film}[preset](dur)
     fade = int(0.4 * SR); x[:fade] *= np.linspace(0, 1, fade); x[-fade:] *= np.linspace(1, 0, fade)
     x = x / (np.abs(x).max() + 1e-9) * 0.5
     st = np.stack([x, np.roll(x, 240)], 1)  # mild width

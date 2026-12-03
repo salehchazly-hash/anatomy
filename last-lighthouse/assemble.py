@@ -15,5 +15,5 @@ f.append(f'[{nv}:a]aresample=48000,pan=stereo|c0=c0|c1=c0,volume=1.0,asplit[vo][
 f.append(f'[{nv+1}:a]volume=0.32[bed]')
 f.append('[bed][key]sidechaincompress=threshold=0.04:ratio=4:attack=20:release=400[duck]')
 f.append('[vo][duck]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a]')
-args += ['-filter_complex', ';'.join(f), '-map', prev, '-map', '[a]', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', str(b - a), out]
+args += ['-filter_complex', ';'.join(f), '-map', prev, '-map', '[a]', '-c:v', 'libx264', '-b:v', '16M', '-maxrate', '20M', '-bufsize', '32M', '-tune', 'grain', '-preset', 'medium', '-r', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', str(b - a), out]
 subprocess.run(args, check=True)
