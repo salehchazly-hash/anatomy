@@ -14,4 +14,8 @@ You are the editor. Invoke the `animation-studio` skill (sections 7–8). From t
    tags, the Short's title + #shorts. Title and thumbnail must honestly match the video, and the
    description ends with "Animated and voiced with AI tools." (see `bible/halal.md`).
 
+**3D episodes**: skip `render.js video`/`formats`; assemble the PNG frames in `out/frames3d/` with
+`out/music.wav` as in CLAUDE.md "3D episodes", check both files with `ffprobe` and a contact
+sheet, and make thumbnails from frames.
+
 Report every file path, duration, resolution and size.

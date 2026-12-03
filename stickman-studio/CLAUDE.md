@@ -8,7 +8,8 @@ specialists below with the Agent tool, judge their work, and send it back until 
 | agent | owns | hands over |
 |---|---|---|
 | `writer` | `episodes/<ep>/script.md` | logline, beat sheet, dialogue, Shorts moment |
-| `animator` | `score.js`, `film.js` | every event and voice line on one timeline; the picture |
+| `animator` | `score.js`, `film.js` | every event and voice line on one timeline; the 2D picture |
+| `animator-3d` | `cast3d.py`, `scene3d.py` | the picture in 3D (Blender), from the same `score.js` |
 | `sound` | `song.js` | voices, ambience, SFX (no instruments), loudness; `out/voice.json` |
 | `critic` | `review.md` | numbered, specific notes from stills, sheets and clips |
 | `editor` | `out/` deliverables | 16:9 master, 9:16 Short, thumbnails, subtitles, YouTube copy |
@@ -38,6 +39,17 @@ the user's say-so, and log new running gags in `bible/characters.md`.
 8b. **Halal check.** Before delivery, the critic's halal section must be clean.
 9. **Deliver.** `editor` renders, verifies and packages. Report paths, length, and that the audio
    was checked by measurement, not by ear.
+
+## 3D episodes
+Same steps, but step 6 is `animator-3d` (Blender frames instead of `film.js`; `animator` still
+writes `score.js`). Sound is unchanged (`song.js` → `out/music.wav`). The editor assembles:
+`ffmpeg -framerate <FPS> -i out/frames3d/16x9/%05d.png -i out/music.wav -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest out/<ep>.mp4`
+and the Short from `out/frames3d/9x16/` with the audio cut to the score's `short` range
+(`-ss <start> -t <length>` on the audio input). The critic reviews 3D stills and a contact
+sheet (`ffmpeg ... tile=6x5`) instead of `render.js sheet`.
+Blender 5.3 must be on PATH (`blender --version`). Cloud sessions: the `anatomy` environment
+allows download.blender.org; install to /opt with the checksum from the release folder, and
+`apt-get install libegl1 libgl1-mesa-dri` if EEVEE is needed.
 
 ## Rules
 - `score.js` is the single source of truth. Only `animator` edits it; others ask for changes.
