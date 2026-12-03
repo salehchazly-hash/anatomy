@@ -126,10 +126,10 @@ teal hoodie in the turn.
 ## 7. Titles and thumbnail
 Titles (all match what happens):
 1. Stick Builds a Sandcastle (The Sea Has Other Plans)
-2. The Sea Knocked Down My Sandcastle Three Times
+2. The Sea Knocked Down Stick's Sandcastle Three Times
 3. Stick vs the Tide: A Sandcastle Story
 
-Thumbnail moment (52–54 s, really in the episode): Stick on tiptoe on the bucket beside the
+Thumbnail moment (about 54.6 s, really in the episode): Stick on tiptoe on the bucket beside the
 top flag of his tallest castle, with the giant wave rising behind him, and a "!" beside his head.
 
 ## 8. Halal check
