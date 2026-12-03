@@ -34,6 +34,8 @@
     { t: 0, name: 'spadeClose', note: 'low close on the spade' },
     { t: T(1), name: 'pullBack', move: [T(1), T(2)], note: 'pull back to wide: sea bottom right, shell line + Dot top left' },
     { t: T(5), name: 'waterlineWide', note: 'locked-off wide at the waterline' },
+    { t: T(13), name: 'buildInsert', note: 'close insert on the bucket-thump build' },
+    { t: T(14), name: 'waterlineWide' },
     { t: T(16), name: 'pushStick', move: [T(16), T(17)], note: 'push in on Stick dripping' },
     { t: T(19), name: 'waterlineWide' },
     { t: T(25), name: 'dotFar', note: 'Dot far up the beach lifts TIDE sign (own vertical shot in 9:16)' },

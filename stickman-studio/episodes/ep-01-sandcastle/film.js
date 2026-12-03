@@ -259,7 +259,7 @@
   // the rising wave: a slanted wall of water that rolls up the beach
   function crest(ctx, t) {
     for (const w of S.waves) {
-      if (!inn(t, w.rise, w.impact + 0.3)) continue;
+      if (!inn(t, w.rise, w.impact + 0.3) || w.name === 'wreck3') continue; // the giant one: giantWave()
       const u = seg(t, w.rise, w.impact), Hm = CREST[w.name], big = w.name === 'wreck3';
       const base = big ? 1640 : E0;
       // rolls in from the back; the giant one rises from the drawn-back sea and stands up near the castle
@@ -290,6 +290,40 @@
       }
     }
   }
+  // the giant wave: a wall rising out of the sea line behind the castle, a rounded C-curl at its leading end that
+  // travels over the castle by 54.8 s, foam along the lip and hanging from it, spray blown back
+  function giantWave(ctx, t) {
+    const w = W_.wreck3;
+    if (!inn(t, w.rise, w.impact + 0.05)) return;
+    const u = seg(t, w.rise, 54.8), h = 700 * ease.outQuad(u);
+    if (h < 4) return;
+    const base = 590, top = base - h, R = 40 + 0.22 * h; // R: radius of the curl
+    const cx = lerp(1700, 1120, ease.inOutQuad(u)); // the curl's centre moves over the castle
+    const wob = (x) => 10 * Math.sin(x * 0.012 + t * 4);
+    const topPts = []; for (let x = 2700; x >= cx; x -= 60) topPts.push([x, top + wob(x)]);
+    // the wall: from the sea line up to the crest, its leading side sweeping down under the curl
+    G.shape(ctx, [[2700, base], ...topPts, [cx, top], [cx - R * 0.2, top + R * 1.6], [cx + R * 0.4, base - 30], [cx + R * 1.2, base]],
+      { fill: '#2F978B', lw: 4, seed: 1001, amp: 1.5, hatch: { color: 'rgba(255,255,255,0.10)', gap: 18, angle: 1.1 } });
+    G.shape(ctx, [[2700, base], [2700, top + h * 0.55], [cx + R * 1.4, top + h * 0.6], [cx + R * 1.2, base]], { fill: '#257E74', lw: 0, seed: 1002, amp: 1, second: false });
+    // the C-curl: an arc of water thrown forward and down, its open side facing the castle
+    const lip = [];
+    for (let a = -Math.PI * 0.5; a >= -Math.PI * 1.75; a -= 0.12) lip.push([cx + Math.cos(a) * R, top + R + Math.sin(a) * R]);
+    const inner = lip.map(([x, y]) => [cx + (x - cx) * 0.55 + R * 0.12, top + R + (y - top - R) * 0.55 + R * 0.1]).reverse();
+    G.shape(ctx, [...lip, ...inner], { fill: '#2F978B', lw: 4, seed: 1003, amp: 1.2 });
+    G.ellipse(ctx, cx + R * 0.15, top + R * 1.05, R * 0.42, R * 0.48, { fill: '#1E6B63', lw: 3, seed: 1004 }); // the barrel
+    G.line(ctx, [...topPts, ...lip], { color: '#FFFFFF', lw: 10 + h * 0.02, seed: 1005, step: 22 });
+    // foam hanging off the lip
+    for (let i = 0; i < 7; i++) {
+      const a = -Math.PI * (1.05 + 0.1 * i), x = cx + Math.cos(a) * R, y = top + R + Math.sin(a) * R, L = 14 + 26 * U.hash(i, 21) * (0.5 + u);
+      G.line(ctx, [[x, y], [x - 4, y + L * 0.6], [x + 2, y + L]], { color: '#E4F5F1', lw: 6, seed: 1010 + i, step: 8 });
+    }
+    // spray blown back off the crest (streaks)
+    for (let i = 0; i < topPts.length; i += 2) {
+      const [x, y] = topPts[i], L = 30 + 40 * U.hash(i, 9), ph = (t * 2.5 + U.hash(i, 8)) % 1;
+      G.line(ctx, [[x + ph * L, y - 8 - ph * L * 0.7], [x + ph * L + L, y - 8 - ph * L * 0.7 - L * 0.5]], { color: '#FFFFFF', lw: 4, seed: 1020 + i, alpha: 1 - ph });
+    }
+  }
+
   // water over the near ground (in front of legs)
   function waterFront(ctx, t) {
     const d = depth(t);
@@ -406,11 +440,11 @@
       if (inn(t, ev.cheer, 95.5)) { o.hands = POSE.armsUp.hands.map((h, i) => [h[0], h[1] + 10 * Math.sin(t * 12 + i)]); o.y = GY - 26 * Math.abs(Math.sin((t - ev.cheer) * 6)); }
       if (t >= 95.5) o.x = 165;
     } else if (t < 110) {
-      o.x = 392;
+      o.x = 380;
       const relaxed = t < ev.freeze || inn(t, ev.relax, ev.turnToGull);
       if (relaxed) { o.lean = 0.25; o.hands = [[-8, 70], [52, 4]]; o.feet = [[-24, 0], [10, 0]]; }
       if (inn(t, ev.freeze, ev.relax)) { o.lean = -0.05; o.hands = [[-14, 66], [14, 66]]; }
-      if (t >= ev.turnToGull) { const k = seg(t, ev.turnToGull, ev.turnToGull + 0.8); o.x = 392; o.lean = -0.2 * k; o.hands = [[-14, 66], [14, 66]]; }
+      if (t >= ev.turnToGull) { const k = seg(t, ev.turnToGull, ev.turnToGull + 0.8); o.x = 380; o.lean = -0.2 * k; o.hands = [[-14, 66], [14, 66]]; }
     }
     if (t >= 110) return null;
     return { o, pr };
@@ -492,7 +526,7 @@
       if (t >= ev.stepBack) { o.x = U.keys(t, [[86, 560], [86.6, 340]]); o.face = 1; }
       o.lift = hopY(t, ev.emberHops, 0.36, 40);
       if (inn(t, ev.cheer, 94.5)) pr.star = true;
-      if (t >= 100) { o.x = 560; o.face = t < ev.freeze ? -1 : 1; }
+      if (t >= 100) { o.x = 300; o.face = t < ev.freeze ? -1 : 1; } // between Dot and Stick, out of the gull's way
       if (t >= ev.emberRebuild[0] - 0.3) { o.x = 470; o.y = GY - 140 * topSquash(t) - 2; o.step = t * 40; o.face = -1; }
     }
     if (t >= 110) return null;
@@ -513,9 +547,10 @@
       case 'spadeClose': c = { x: 1300, y: 795, z: TALL ? 4.0 : 4.5 }; break;
       case 'pullBack': c = mixCam({ x: 1300, y: 795, z: TALL ? 4.0 : 4.5 }, WIDE0, ease.inOutCubic(mv)); break;
       case 'waterlineWide': c = WATER; break;
+      case 'buildInsert': c = TALL ? { x: 1150, y: 760, z: 2.3 } : { x: 1140, y: 770, z: 2.6 }; break;
       case 'pushStick': c = mixCam(WATER, TALL ? { x: 1040, y: 700, z: 1.5 } : { x: 1060, y: 700, z: 2.0 }, mv); break;
       case 'dotFar': c = { x: 360, y: 660, z: TALL ? 1.5 : 2.0 }; break;
-      case 'lowWave': c = TALL ? { x: 1150, y: 600, z: 1.1 } : { x: 1180, y: 540, z: 1.35 }; break;
+      case 'lowWave': c = TALL ? { x: 1150, y: 450, z: 1.4 } : { x: 1150, y: 470, z: 1.15 }; break;
       case 'aftermathWide': c = WATER; break;
       case 'snapZoom':
         if (TALL) c = t < 59 ? { x: 360, y: 660, z: 1.5 } : { x: 1060, y: 740, z: 1.7 };
@@ -542,6 +577,11 @@
     if (st) heads.push({ p: Cast.stick(null, { ...st.o, measure: true }).head, r: 23 * st.o.s });
     if (dt) heads.push({ p: Cast.dot(null, { ...dt.o, measure: true }).head, r: 30 * dt.o.s });
     if (em) heads.push({ p: [em.o.x, em.o.y - (em.o.lift || 0) * em.o.s - 25 * em.o.s], r: 24 * em.o.s });
+    // dev check (headcheck.js): screen-space discs that must stay plain ink, i.e. nothing drawn over a head
+    const m = ctx.getTransform(), g = G.scale || 1, sc = Math.hypot(m.a, m.b) / g, scr = ([x, y]) => [(m.a * x + m.c * y + m.e) / g, (m.b * x + m.d * y + m.f) / g]; // full-frame px
+    globalThis.HEAD_DISCS = [];
+    if (st && !inn(t, ev.crash3, 60.4)) globalThis.HEAD_DISCS.push({ who: 'stick', c: scr(heads[0].p), r: 0.7 * 23 * st.o.s * sc });
+    if (dt) { const hp = Cast.dot(null, { ...dt.o, measure: true }).head; globalThis.HEAD_DISCS.push({ who: 'dot', c: scr([hp[0] + 3 * dt.o.s * (dt.o.face || 1), hp[1] + dt.o.s]), r: 0.6 * 20 * dt.o.s * sc }); }
     background(ctx, t, heads);
     if (t < 60) towel(ctx);
     // the moat (payoff) and Dot's finger drawing (turn)
@@ -570,10 +610,13 @@
     }
     sea(ctx, t);
     crest(ctx, t);
+    giantWave(ctx, t);
     // spade stuck in the sand at the hook, then a raft, then in hands
     if (t < ev.crash3) spade(ctx, 1335, GY + 14 - 260 * (1 - ease.inQuad(seg(t, 0, ev.thunk))), 0.08 + 0.12 * U.springKick(t, ev.thunk, 6, 6), 1.05);
     for (const C of CASTLES) castle(ctx, C, t);
     if (inn(t, ev.bucketHead, 62)) G.ellipse(ctx, 1080, GY + 8, 190, 30, { fill: '#5DB5A8', lw: 3.5, seed: 860, alpha: 1 - seg(t, 60.5, 62) });
+    splash(ctx, t, ev.crash2, 1180, GY - 60, 260, 961); // behind the cast
+    splash(ctx, t, ev.wave1, 1200, GY + 10, 60, 964);
     // the platform bucket under Stick
     if (inn(t, ev.bucketUp - 0.1, ev.crash3)) bucket(ctx, 1095, GY, Math.PI, 1);
     // buckets on the ground or flipped on a tower
@@ -615,11 +658,11 @@
       const o = st.o, pr = st.pr;
       if (pr.bucket === 'ground') bucket(ctx, o.x + 60, GY + 6, 0.2, 0.95);
       if (pr.bucket === 'ground2') bucket(ctx, 250, GY + 4, 0, 0.95);
+      if (pr.plan) { const M = Cast.stick(null, { ...o, measure: true }); plan(ctx, (M.hands[0][0] + M.hands[1][0]) / 2, (M.hands[0][1] + M.hands[1][1]) / 2 - 40, pr.plan); } // behind the head
       const B = Cast.stick(ctx, o);
       const hf = B.hands[1];
       if (pr.bucket === 'hand') bucket(ctx, hf[0], hf[1] + 6, 0.1, 0.9);
       if (pr.spade === 'hand') spade(ctx, hf[0] + o.face * 18, hf[1] + 60, -0.5 * o.face, 0.9);
-      if (pr.plan) plan(ctx, (B.hands[0][0] + B.hands[1][0]) / 2, (B.hands[0][1] + B.hands[1][1]) / 2 - 40, pr.plan);
       if (pr.bucket === 'fall' && t >= ev.crash3 + 0.14) { const u = seg(t, ev.crash3 + 0.14, ev.bucketHead); bucket(ctx, lerp(1290, B.head[0], u), lerp(640, B.head[1] + 26, u) - 90 * Math.sin(Math.PI * u), Math.PI + 6 * u, 1.25); }
       if (pr.bucket === 'head') bucket(ctx, B.head[0], B.head[1] + 26, Math.PI, 1.25); // over the head, rim at the chin
       if (pr.bucket === 'pour') {
@@ -635,11 +678,13 @@
     // the gull
     if (inn(t, ev.gullFlapsIn, 109.5)) {
       let x, y, flap;
-      if (t < ev.gullLand) { const u = seg(t, ev.gullFlapsIn, ev.gullLand); x = lerp(900, SITE2 - 10, u); y = lerp(330, GY - 140 - 2, ease.inQuad(u)); flap = 0.5 + 0.5 * Math.sin(t * 30); }
-      else if (t < ev.gullHopOff) { x = SITE2 - 10; y = GY - 140 * topSquash(t) - 2; flap = 0; }
-      else { const u = seg(t, ev.gullHopOff, 109.5); x = lerp(SITE2 - 10, -100, u); y = lerp(GY - 40, 200, ease.outQuad(u)); flap = 0.5 + 0.5 * Math.sin(t * 30); }
-      Cast.gull(ctx, { x, y, s: 1.1, flap, face: t < ev.gullHopOff ? -1 : -1 });
-      if (inn(t, ev.gullLand, ev.gullLand + 0.6)) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI; const r = 30 + 160 * (t - ev.gullLand); G.ellipse(ctx, SITE2 + Math.cos(a) * r, GY - 40 - Math.sin(a) * r * 0.4 + 300 * (t - ev.gullLand) ** 2, 4, 4, { fill: P.sandDark, lw: 1, seed: 940 + i }); }
+      // halal: the gull stays to the right of the castle, away from every head (it never crosses Stick or Dot)
+      if (t < ev.gullLand) { const u = seg(t, ev.gullFlapsIn, ev.gullLand); x = lerp(1000, SITE2 + 10, u); y = lerp(300, GY - 140 - 2, ease.inQuad(u)); flap = 0.5 + 0.5 * Math.sin(t * 30); }
+      else if (t < ev.gullHopOff) { x = SITE2 + 10; y = GY - 140 * topSquash(t) - 2; flap = 0; }
+      else if (t < 108.6) { const u = seg(t, ev.gullHopOff, 108.0); x = lerp(SITE2 + 10, 700, u); y = lerp(GY - 40, GY + 4, u) - 110 * Math.sin(Math.PI * u); flap = t < 108 ? 0.6 : 0; }
+      else { const u = seg(t, 108.6, 109.5); x = lerp(700, 1150, u); y = lerp(GY + 4, 250, ease.inQuad(u)); flap = 0.5 + 0.5 * Math.sin(t * 30); }
+      Cast.gull(ctx, { x, y, s: 1.1, flap, face: 1 });
+      if (inn(t, ev.gullLand, ev.gullLand + 0.6)) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 0.5; const r = 30 + 160 * (t - ev.gullLand); G.ellipse(ctx, SITE2 + 20 + Math.cos(a) * r, GY - 40 - Math.sin(a) * r * 0.4 + 300 * (t - ev.gullLand) ** 2, 4, 4, { fill: P.sandDark, lw: 1, seed: 940 + i }); } // sand flies right, away from heads
     }
     if (inn(t, ev.towerDrip, ev.towerDrip + 0.5)) G.ellipse(ctx, SITE2 + 24, GY - 140 + 200 * (t - ev.towerDrip) ** 2 * 4, 4, 7, { fill: '#9FD3E0', lw: 2, seed: 950 });
     waterFront(ctx, t);
@@ -651,10 +696,8 @@
       bucket(ctx, lerp(1290, 1062, u), lerp(640, 700, u) - 110 * Math.sin(Math.PI * u), Math.PI + 6 * u, 1.25);
     }
     // splashes on the impacts
-    splash(ctx, t, ev.crash2, 1080, GY - 60, 260, 961);
     splash(ctx, t, ev.crash3, 1100, GY - 200, 700, 962);
     splash(ctx, t, ev.waterStops, SITE2 + 180, GY + 10, 70, 963);
-    splash(ctx, t, ev.wave1, 1200, GY + 10, 60, 964);
     if (false) {
       const k = 1 - seg(t, ev.crash3 + 0.2, ev.crash3 + 0.7);
       ctx.save(); ctx.globalAlpha *= k;
@@ -708,9 +751,14 @@
         ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.translate(-c.x, -c.y);
         world(ctx, t);
         ctx.restore();
-        Subs.draw(ctx, t, CAPS, { style: 'pop', size: TALL ? undefined : Math.round(H * 0.052 * 1.35), y: TALL ? G.SAFE.y + Math.round(W * 0.062) * 1.4 : undefined });
+        const cs = TALL ? Math.round(W * 0.062) : Math.round(H * 0.052 * 1.35);
+        const yTop = G.SAFE.y + cs * 1.4, yBot = G.SAFE.y + G.SAFE.h - cs * (TALL ? 1.2 : 0.8);
+        const clash = (y) => (globalThis.HEAD_DISCS || []).some((d) => d.c[1] + d.r > y - cs * 1.3 && d.c[1] - d.r < y + cs * 0.5);
+        let cy = TALL ? yTop : yBot;
+        if (clash(cy)) cy = cy === yTop ? yBot : yTop; // never put words across a head
+        Subs.draw(ctx, t, CAPS, { style: 'pop', size: cs, y: cy });
         if (inn(t, ev.crash3, ev.crash3 + 0.134)) crashFrame(ctx, t); // 4 frames of solid splash, then the cut
-      } else endCard(ctx, t);
+      } else { endCard(ctx, t); globalThis.HEAD_DISCS = []; }
     },
     post: { paper: 0.45, vignette: 0.25, grain: 0.04 },
     fadeOut: 0.8,
