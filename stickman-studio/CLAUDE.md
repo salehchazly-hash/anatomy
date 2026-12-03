@@ -9,7 +9,7 @@ specialists below with the Agent tool, judge their work, and send it back until 
 |---|---|---|
 | `writer` | `episodes/<ep>/script.md` | logline, beat sheet, dialogue, Shorts moment |
 | `animator` | `score.js`, `film.js` | every event and voice line on one timeline; the 2D picture |
-| `animator-3d` | `cast3d.py`, `scene3d.py` | the picture in 3D (Blender), from the same `score.js` |
+| `animator-3d` | `film.js` (three.js), `lib/cast3d.js` | the picture in 3D, from the same `score.js` (Blender fallback) |
 | `sound` | `song.js` | voices, ambience, SFX (no instruments), loudness; `out/voice.json` |
 | `critic` | `review.md` | numbered, specific notes from stills, sheets and clips |
 | `editor` | `out/` deliverables | 16:9 master, 9:16 Short, thumbnails, subtitles, YouTube copy |
@@ -41,15 +41,18 @@ the user's say-so, and log new running gags in `bible/characters.md`.
    was checked by measurement, not by ear.
 
 ## 3D episodes
-Same steps, but step 6 is `animator-3d` (Blender frames instead of `film.js`; `animator` still
-writes `score.js`). Sound is unchanged (`song.js` → `out/music.wav`). The editor assembles:
-`ffmpeg -framerate <FPS> -i out/frames3d/16x9/%05d.png -i out/music.wav -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest out/<ep>.mp4`
-and the Short from `out/frames3d/9x16/` with the audio cut to the score's `short` range
-(`-ss <start> -t <length>` on the audio input). The critic reviews 3D stills and a contact
-sheet (`ffmpeg ... tile=6x5`) instead of `render.js sheet`.
-Blender 5.3 must be on PATH (`blender --version`). Cloud sessions: the `anatomy` environment
-allows download.blender.org; install to /opt with the checksum from the release folder, and
-`apt-get install libegl1 libgl1-mesa-dri` if EEVEE is needed.
+3D films are made with **three.js inside the animation-studio pipeline** (Blender is the fallback;
+see `.claude/agents/animator-3d.md`). Same steps; at step 6 `animator-3d` writes `film.js`, which
+renders a three.js scene per frame with the shared cast `lib/cast3d.js` (faceless toon stickmen) and
+draws the engine's captions and symbols on top. `animator` still writes `score.js`; sound is unchanged.
+Reference: `episodes/test-3d-three/`.
+- Copy `lib/three/*.js` and `lib/cast3d.js` into the episode's `lib/`; `index.html` loads them as a module.
+- Every render and check command needs software WebGL in headless Chrome:
+  `export CHROME_PATH=$PWD/../../scripts/chrome-webgl.sh` (from the episode folder).
+- Then the normal pipeline: `render.js stills/sheet --draft` for review, `video`, `mux`, `verify`,
+  `formats 9:16` (and `verify --format 9:16`), and the halal head check in both formats:
+  `node headcheck.js 16:9` and `node headcheck.js 9:16` must report 0 hits.
+- Cost here: a 5 s 1080p film renders in ~30 s (~0.19 s/frame with 3 workers), about 1.3× a 2D frame.
 
 ## Rules
 - `score.js` is the single source of truth. Only `animator` edits it; others ask for changes.
