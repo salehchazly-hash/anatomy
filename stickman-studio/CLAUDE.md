@@ -62,4 +62,6 @@ Reference: `episodes/test-3d-three/`.
 - Voices: run `scripts/setup-voice.sh` once per machine (free, offline Kokoro voices). Without it,
   lines render as silent placeholders, so say so if it is missing. If it made `~/.kokoro-venv`,
   prefix every `song.js` / render command with `source ~/.kokoro-venv/bin/activate &&`.
+  On a cold machine the first `song.js` run can fall back to espeak and fail (the engine's
+  Kokoro check times out while Python loads); just run it again.
 - Cloud sessions: use the `anatomy` environment (it allows Hugging Face, where the voice model downloads from).
