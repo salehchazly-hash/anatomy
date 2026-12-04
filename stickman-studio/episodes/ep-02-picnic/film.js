@@ -575,12 +575,13 @@
   // ================= cameras: the score's 28 shots, each a rig (re-staged for 9:16) =================
   const AV = Object.values(S.markers).filter((m) => m && m.sync === 'av').map((m) => m.t);
   // a cut that falls within 0.3 s of a hit moves onto the hit's frame (two sharp changes would fight in verify)
-  const SHOTS = S.shots.map((s) => { const hit = AV.find((a) => Math.abs(a - s.t) > 1e-6 && Math.abs(a - s.t) < 0.3); return hit !== undefined ? { ...s, t: hit, movedFrom: s.t } : s; });
+  const SHOTS = S.shots.map((s) => { const hit = s.t > 0 && AV.find((a) => Math.abs(a - s.t) > 1e-6 && Math.abs(a - s.t) < 0.3); /* the opening shot stays at 0 */ return hit ? { ...s, t: hit, movedFrom: s.t } : s; });
   const CUT_HITS = AV.filter((a) => SHOTS.some((s) => s.name !== 'sideTrackPan' && Math.abs(s.t - a) < 1e-6)); // sideTrackPan continues sideTrack: no cut
   const frame = (t) => Math.round(t * S.FPS);
+  const JOLT_GAIN = { [ev.appleThuds[0]]: 3, [ev.rocks2[0]]: 4.5 }; // the hook's tiny far thud, and the chase cam's busy background
   function jolt(t) {
     let j = 0;
-    for (const a of AV) { if (CUT_HITS.includes(a)) continue; const f = frame(t) - frame(a); if (f >= 0 && f < 8) j += 0.022 * Math.pow(0.5, f); }
+    for (const a of AV) { if (CUT_HITS.includes(a)) continue; const f = frame(t) - frame(a); if (f >= 0 && f < 8) j += 0.022 * (JOLT_GAIN[a] ?? 1) * Math.pow(0.5, f); }
     return j;
   }
   const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
