@@ -157,3 +157,57 @@ Captions in both formats are legible over the sky. Pacing and sound are unchange
 ## Verdict (round 2)
 **FAIL.** The blocker is note 1, a face-like mark on Ember, which is an automatic halal fail. Notes 2–4 should land in the
 same pass. Everything else from round 1 is fixed, and the film is close to a pass.
+
+---
+
+# Round 3 — final (commit 9139bbb; masters of 03:06 for 16:9 and 03:16 for 9:16)
+
+Checked in both formats:
+- 56–58.4 s at 5 fps and 92.5–96 s at 4 fps (Ember).
+- 47–55 s at 1 fps (the sweat drop).
+- 62.5–65.5 s at 2 fps (Dot's walk).
+- Every frame from 91.8 to 92.8 s.
+- Full-res frames at 54.6 s (16:9), 57.85 s (16:9, the thumbnail) and 61.8 s (9:16).
+- `blackdetect` over both masters.
+
+Round-2 notes:
+1. **Fixed (halal).** Ember's legs never show during the tumble (92.7–94.5 s) or on the falling basket (56–58.4 s). There's
+   no squash into the path and no black on any face of his body. In the star close (95 s), the one foot sits under the
+   body, not on it.
+2. **Fixed (halal).** The sweat drop is now a light-teal teardrop with no dark outline, set beside and above the stack.
+   It no longer reads as an eye in either format.
+3. **Fixed.** No camera passes through Stick at 56.6–57.2 s. The thumbnail at 57.85 s is honest and readable: Stick
+   sliding with a big "!" in the foreground, and the basket with Ember and a spiral in the air past the stream.
+4. **Fixed.** At 61.8 s in 9:16 the whole head is in frame, the leaf is on his chest, and his feet end in round caps.
+5. **Fixed.** The butterfly is about 70 px at 54.6 s.
+
+The knock-on change works: Dot's walk (62.5–65.3 s) goes wide of Stick, nothing clips, and he arrives cleanly at the
+stone.
+
+## Notes
+1. **MUST-FIX (broken) — [owner: animator-3d] 92.0–92.67 s, both formats — about 20 frames of a camera outside the world.**
+   The cut from the hilltop medium shot into Ember's chase cam lands with the camera under or behind the hill surface.
+   From 92.03 s about two thirds of the frame is a dark grey void, with the hilltop (Dot, the blanket, the basket) seen
+   from below in one corner. Then 92.53–92.67 s is solid black (`blackdetect`: black_start 92.533, end 92.667, in
+   both masters). On a phone it looks like a render failure.
+   — Fix: start the chase cam above the grass (at least 0.5 units over the surface) from its first frame. Then check
+   that no frame between 90 and 97 s is mostly dark (re-run `blackdetect`; the only black should be the end-card fade at
+   99.7 s).
+2. **Polish — [owner: animator-3d] 57.85 s (the thumbnail).** Stick's pose reads as crawling head-down (back arched,
+   knees bent), not sliding on his back as the script says, and the basket is small (about 80 px at 1080p).
+   Acceptable as is. Better: roll him onto his back with arms out for 57.6–58.2 s, and push in 10–15 % on this frame.
+
+## Halal (round 3)
+- **Sound:** passes (unchanged).
+- **Voices:** passes, all male.
+- **Faces:** clean. Stick, Dot and Ember have no face-like marks anywhere I checked, including the Ember tumble and
+  basket ride at 4–5 fps, the new teardrop, the leaf close, and the near shots at 56–57 s.
+- **Themes:** passes.
+- **Titles and thumbnail:** honest; the 57.85 s frame shows what really happens.
+
+The halal section is now clean.
+
+## Verdict (round 3)
+**FAIL**, on one must-fix only: note 1, the 0.6 s void and black frames at 92.0–92.67 s. It's a camera-start fix plus
+a re-render. Once `blackdetect` shows no black before the end card, this passes without another full review. Note 2 is
+polish and doesn't block delivery.
