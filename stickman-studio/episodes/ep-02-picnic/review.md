@@ -91,3 +91,69 @@ Sound: no notes, apart from the launch hit, which is being fixed already. Every 
 **FAIL.** Sound, story, pacing and halal on the characters are solid. The picture isn't ready: the face-like basket lid and
 the tangled share shot (1), floating and clipping props (2, 7), and the key moments that can't be seen or followed: the
 butterfly, roll 3, the gust, the leaf and Ember's tumble (3–6). Re-review after the animator-3d pass.
+
+---
+
+# Round 2 (commit aad187d; masters of 02:25 for 16:9 and 02:36 for 9:16)
+
+Checked: both new masters at 1 fps, plus full-res frames at 0.5, 21.5, 35.6, 36.2, 52.5, 54.6, 56.0, 57.0, 61.0, 62.2, 72.0, 81.0,
+82.5, 92.0, 94.0 and 96.5 s (16:9) and 52.5, 56.0, 57.0, 61.0, 61.8, 62.3, 81.0, 92.0 and 96.5 s (9:16). Also 5 fps across 56.4–58.8 s
+(the new thumbnail) and 4 fps across 92.5–96 s (Ember's tumble) in both formats.
+
+Round-1 notes:
+- **1 fixed.** The share shot is now 3/4 from the side: no arms crossing, nothing through the food, and the basket handles
+  read side-on as loops.
+- **2 fixed.** The blanket is strapped to Stick's back and the bottle hangs from the scarf.
+- **3 fixed.** Stick's head is against the sky, and the butterfly shows (about 30 px; 40 would be better).
+- **4 mostly fixed.** The new close follow shot keeps the basket readable. See note 3 below.
+- **5 fixed.** The blanket opens as a sail on its cords.
+- **6 fixed.** There's a leaf close-up, a chase cam on Ember, and a star close.
+- **7 fixed.** The sign is legible, though it stands on a post instead of in Dot's hands. I accept that.
+- **8 fixed.** The full figure, hands on the basket, and the tilt up.
+- **9 fixed.** Ember pops up clear of the bush, with the leaf on his leg and the "?" beside him.
+- **10 one left** (note 4 below).
+- **11 fixed.** Dot holds out the handle and Stick takes it.
+- **12 fixed.**
+- **13 fixed** in script.md.
+
+## Notes
+1. **[owner: animator-3d] 93.3–94.4 s, both formats — Ember's feet look like two eyes (HALAL).** The new chase cam sees
+   Ember end-on as he tumbles, and his two round black feet sit side by side on the orange square, which is his head.
+   It reads as two black eyes. The same happens more weakly at 56.4 s on the falling basket. In the same frames Ember
+   squashes to a flat sliver and sinks into the path; in one frame only his two feet show above the ground.
+   `headcheck` reported 0 hits here, so it doesn't sample Ember's feet against his body in this shot.
+   — Fix: tuck Ember's legs inside the body during any tumble or roll (or colour them orange while airborne), and keep
+   the chase cam above and behind him so the underside never faces the lens. Stop the squash at 70 % height, with no
+   ground penetration. Extend headcheck to test every frame of 92.5–96 s and 56–58 s, counting black pixels on any
+   orange face of Ember's body as a hit.
+2. **[owner: animator-3d] 47–55 s, both formats — the sweat drop is shaped like an eye.** It's a symmetric almond with a
+   dark outline, standing upright beside Stick's head at head height. That's the classic eye shape. This is a doubtful
+   case, and we take the cautious side.
+   — Fix: draw a real teardrop (round bottom, single point at the top, tilted about 20°), light teal with no dark
+   outline, and set it above the head rather than level with it.
+3. **[owner: animator-3d] 56.6–57.2 s — the camera passes through Stick.** At 56.8 s a giant black disc fills a third of
+   the frame, and at 57.0 s a black smear (a near-plane-clipped limb) runs down the left side. The new thumbnail (57.0)
+   includes that smear; the basket is about 60 px and Stick isn't in the shot.
+   — Fix: keep the camera at least 1.5 units from Stick on this move. Then pick a thumbnail frame with the basket in the
+   air, Ember on it, Stick sliding with the "!", and Dot's hands, as the script asks. If no single frame has all of
+   that, at least basket in the air plus Stick and the "!" (57.8 s has Stick and the "!" but no basket).
+4. **[owner: animator-3d] 61.8 s, 9:16 (leafClose) — Stick's head is cut by the right frame edge** (about a quarter of it
+   is out). The feet in the same shot still end in split, claw-like prongs.
+   — Fix: pan or zoom so the whole head is in frame with about 5 % margin, and use round shoe caps here too.
+5. **[owner: animator-3d] minor — 54.6 s:** the butterfly is about 30 px. Scale it to 40 px or more so it reads on a phone.
+
+The Short (10–62.4 s) now ends on the leaf landing and Dot's shoulder drop, then Dot setting off, and it works alone.
+Captions in both formats are legible over the sky. Pacing and sound are unchanged from round 1 (they passed).
+
+## Halal (round 2)
+- **Sound:** passes (unchanged).
+- **Voices:** passes, all male.
+- **Faces:** **broken at 93.3–94.4 s** (note 1): Ember's two black feet look like eyes on his orange head.
+  The sweat drop shaped like an eye (note 2) is doubtful; take the cautious side. Stick and Dot are clean everywhere,
+  and the share shot (round-1 note 1) is clean.
+- **Themes:** passes.
+- **Titles and thumbnail:** honest, but the thumbnail frame needs note 3.
+
+## Verdict (round 2)
+**FAIL.** The blocker is note 1, a face-like mark on Ember, which is an automatic halal fail. Notes 2–4 should land in the
+same pass. Everything else from round 1 is fixed, and the film is close to a pass.
