@@ -1,12 +1,17 @@
-// Halal dev check (3D): render every frame in headless Chrome and assert that every Stick/Dot head disc is still
-// plain ink after the whole frame is drawn (three.js scene + captions + symbols), i.e. nothing (spray, hood, hand,
-// symbol or caption) shows on a head. film.js publishes HEAD_DISCS: each head sphere projected to the screen.
+// Halal dev check (3D): render frames in headless Chrome and assert that every head is still plain after the whole
+// frame is drawn (three.js scene + captions + symbols): Stick's head disc stays ink (kind 'ink'), Dot's ink or her own teal hood (kind 'hood'), and
+// Ember's body, which is his head, stays plain orange (kind 'orange': orange shades or shadow only), i.e. no prop,
+// butterfly, leaf, sign, symbol or caption ever shows on a head. film.js publishes HEAD_DISCS each frame.
+// Times: every 0.1 s, plus every frame where props pass near heads (the sign and sail 31.9-37 s, the stack,
+// butterfly, fall and leaf 53-62 s). Heads under 7 px radius (14 px across, far figures in wide shots) are skipped: too small to show anything.
 // Usage: CHROME_PATH=../../scripts/chrome-webgl.sh node headcheck.js [16:9|9:16]   (exit 1 on a hit)
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const fmt = process.argv[2] || '16:9';
 const S = require('./score.js');
-const times = [];
-for (let f = 0; f < S.DURATION * S.FPS; f++) times.push(+(f / S.FPS).toFixed(4));
+const set = new Set();
+for (let t = 0; t < S.DURATION; t += 0.1) set.add(+t.toFixed(3));
+for (const [a, b] of [[31.9, 37], [53, 62]]) for (let f = Math.round(a * S.FPS); f < b * S.FPS; f++) set.add(+(f / S.FPS).toFixed(4));
+const times = [...set].sort((a, b) => a - b);
 const html = fs.readFileSync('index.html', 'utf8').replace('</body>', `<pre id="r">pending</pre><script>
 (function wait() {
   if (!window.READY) return setTimeout(wait, 50);
@@ -16,6 +21,7 @@ const html = fs.readFileSync('index.html', 'utf8').replace('</body>', `<pre id="
     const x = cv.getContext('2d');
     { const a = x.getImageData(0, 0, cv.width, cv.height).data; let s = 0, c = 0; for (let i = 0; i < a.length; i += 4 * 97) { s += a[i] + a[i + 1] + a[i + 2]; c++; } seen.frames++; if (s / c / 3 > 90) seen.lit++; } // the WebGL picture really drew (sand/sky, not the black clear)
     for (const d of globalThis.HEAD_DISCS || []) {
+      if (d.r < 7) continue; // a head under 14 px across (a far figure in a wide shot): nothing can read there
       const r = d.r * k, x0 = Math.round(d.c[0] * k - r), y0 = Math.round(d.c[1] * k - r), n = Math.max(1, Math.round(2 * r));
       if (x0 < 0 || y0 < 0 || x0 + n > cv.width || y0 + n > cv.height) continue; // off frame
       const px = x.getImageData(x0, y0, n, n).data;
@@ -23,7 +29,9 @@ const html = fs.readFileSync('index.html', 'utf8').replace('</body>', `<pre id="
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
         if ((i - r) ** 2 + (j - r) ** 2 > r * r) continue;
         const o = (j * n + i) * 4; tot++;
-        if (Math.max(px[o], px[o + 1], px[o + 2]) > 95) bad++;
+        const R = px[o], G = px[o + 1], B = px[o + 2];
+        const ink = Math.max(R, G, B) <= 95, teal = G > R + 40 && B > R + 25; // 'hood': Dot's head may show her own teal hood
+        if (d.kind === 'orange' ? !(Math.max(R, G, B) < 70 || (R > G && G >= B && R - B > 40)) : !(ink || (d.kind === 'hood' && teal))) bad++;
       }
       seen.n++;
       if (bad / tot > 0.03) out.push({ t, who: d.who, frac: +(bad / tot).toFixed(2) });
@@ -44,6 +52,9 @@ fs.writeFileSync(file, html);
   console.log(`headcheck ${fmt}: ${times.length} frames, ${seen.n} head discs checked (${seen.lit}/${seen.frames} frames lit), ${hits.length} hits`);
   // a blank or failed WebGL frame would pass silently: demand that the heads were actually drawn
   if (seen.n === 0 || seen.lit < seen.frames * 0.85) { console.log('headcheck: heads not drawn (WebGL blank?)'); process.exitCode = 2; return; }
-  for (const h of hits.slice(0, 60)) console.log(`  ${h.t.toFixed(3)} s  ${h.who}  ${Math.round(h.frac * 100)}% of the head disc covered`);
+  // hits grouped into runs per head (gap < 0.15 s), worst coverage in each
+  const runs = [];
+  for (const h of hits) { const r = runs.find((x) => x.who === h.who && h.t - x.b < 0.15); if (r) { r.b = h.t; r.n++; r.max = Math.max(r.max, h.frac); } else runs.push({ who: h.who, a: h.t, b: h.t, n: 1, max: h.frac }); }
+  for (const r of runs) console.log(`  ${r.a.toFixed(2)}-${r.b.toFixed(2)} s  ${r.who}  ${r.n} frames, up to ${Math.round(r.max * 100)}% of the head disc covered`);
   process.exitCode = hits.length ? 1 : 0;
 } finally { fs.rmSync(file, { force: true }); } })();

@@ -172,5 +172,61 @@ export function makeCast(THREE) {
     return ch;
   }
 
-  return { PAL, toon, part, outlineMat, stick, dot, ember };
+  // ---------- props ----------
+  // picnic basket: wicker body, lid, and two arched handles near the ends of the lid (one for each carrier).
+  // Centred on the body; long axis = x (it rolls about x like a barrel). bottom -0.18, lid top 0.24.
+  function basket() {
+    const root = new THREE.Group();
+    root.add(part(new THREE.BoxGeometry(0.62, 0.36, 0.42), '#C8954F'));
+    for (const y of [-0.08, 0.06]) { const band = part(new THREE.BoxGeometry(0.635, 0.035, 0.435), '#A8783A', { outline: 0, shadow: false }); band.position.y = y; root.add(band); }
+    const lid = part(new THREE.BoxGeometry(0.66, 0.06, 0.46), '#B07F3E'); lid.position.y = 0.21; root.add(lid);
+    const handles = [1, -1].map((s) => {
+      const h = part(new THREE.TorusGeometry(0.1, 0.022, 8, 16, Math.PI), '#8E6444');
+      h.rotation.y = Math.PI / 2; h.position.set(s * 0.2, 0.24, 0); root.add(h);
+      return h;
+    });
+    return { root, lid, handles, half: 0.18, top: 0.24, radius: 0.22 };
+  }
+
+  // a hand-held sign: a card on a pole, the same words readable from both sides. Origin = the hand on the pole.
+  function sign(text, { w = 0.8, h = 0.5 } = {}) {
+    const root = new THREE.Group();
+    const pole = part(new THREE.CylinderGeometry(0.018, 0.018, 0.7, 8), '#8E6444'); pole.position.y = 0.2; root.add(pole);
+    const card = part(new THREE.BoxGeometry(w, h, 0.025), PAL.paper); card.position.y = 0.55 + h / 2; root.add(card);
+    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round((512 * h) / w);
+    const x = c.getContext('2d');
+    x.fillStyle = PAL.paper; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = PAL.ink; x.textAlign = 'center'; x.textBaseline = 'middle';
+    let size = 96; x.font = `${size}px "Permanent Marker", sans-serif`;
+    while (x.measureText(text).width > c.width * 0.88 && size > 30) { size -= 4; x.font = `${size}px "Permanent Marker", sans-serif`; }
+    x.fillText(text, c.width / 2, c.height / 2);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    for (const s of [1, -1]) {
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.96, h * 0.92), new THREE.MeshBasicMaterial({ map: tex }));
+      face.position.set(0, card.position.y, s * 0.014); if (s < 0) face.rotation.y = Math.PI; // reads correctly from both sides
+      root.add(face);
+    }
+    return { root, cardY: card.position.y, w, h };
+  }
+
+  // butterfly: a thin ink body and two yellow wings that flap (pose({ flap 0..1 })). Faceless.
+  function butterfly() {
+    const root = new THREE.Group();
+    const body = part(new THREE.CapsuleGeometry(0.008, 0.05, 4, 8), PAL.ink, { outline: 0 }); body.rotation.x = Math.PI / 2; root.add(body);
+    const wings = [1, -1].map((s) => {
+      const g = new THREE.Group(); root.add(g);
+      const wmesh = part(new THREE.CircleGeometry(0.045, 16), '#F2B84B', { outline: 0, side: THREE.DoubleSide });
+      wmesh.scale.set(1, 0.7, 1); wmesh.rotation.x = -Math.PI / 2; wmesh.position.x = s * 0.045; g.add(wmesh);
+      return { g, s };
+    });
+    const ch = { root, pose: ({ flap = 0 } = {}) => wings.forEach(({ g, s }) => { g.rotation.z = s * (0.15 + 1.1 * flap); }) };
+    ch.pose();
+    return ch;
+  }
+
+  // one leaf (a flattened green ellipsoid) and a toon material for any extra prop
+  const leafGeo = new THREE.SphereGeometry(1, 10, 6);
+  const leaf = (color = '#5E9E3C') => { const m = part(leafGeo, color, { outline: 0, shadow: false }); m.scale.set(0.07, 0.012, 0.04); return m; };
+
+  return { PAL, toon, part, outlineMat, stick, dot, ember, basket, sign, butterfly, leaf };
 }
