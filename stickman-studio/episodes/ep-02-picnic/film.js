@@ -680,6 +680,15 @@
           const a = rollAt(rolls.ember, t, { radius: 0.15 }), d = chordDir(clamp(a.h, 0.04, 0.96)), sd = Math.hypot(d[0], d[2]);
           const e = wp(R.ember.root), side = [(-d[2] / sd) * 0.9, 0, (d[0] / sd) * 0.9];
           c = { pos: [e[0] - d[0] * 1.9 + side[0], e[1] + 1.3 - d[1] * 1.9, e[2] - d[2] * 1.9 + side[2]], look: [e[0] + d[0] * 0.5, e[1] + d[1] * 0.5 + 0.2, e[2] + d[2] * 0.5], fov: TALL ? 66 : 46 };
+          { // on the hilltop the lens sits beside him, on the valley side (behind him there is only the far side of the hill), and swings in behind as he goes
+            const w = smooth(seg(t, ev.emberSlide + 0.1, ev.emberSlide + 0.6)), d2 = chordDir(0.12), s2 = Math.hypot(d2[0], d2[2]);
+            const side2 = [(-d2[2] / s2) * 2.4, 0, (d2[0] / s2) * 2.4], p0 = [e[0] + side2[0] + d2[0] * 1.2, e[1] + 1.2, e[2] + side2[2] + d2[2] * 1.2];
+            c.pos = mix(p0, c.pos, w); c.look = mix([e[0] + d2[0] * 0.6, e[1] + 0.3, e[2] + d2[2] * 0.6], c.look, w);
+          }
+          for (let k = 0; k < 10; k++) { // never under the grass (0.5 clear) and never with the hill between the lens and Ember
+            const u = k / 10, x = lerp(c.pos[0], e[0], u), z = lerp(c.pos[2], e[2], u), need = (groundY(x, z) + (k ? 0.3 : 0.5) - (e[1] + 0.27) * u) / (1 - u);
+            if (c.pos[1] < need) c.pos[1] = need;
+          }
         } else { const E = P(1, emberLane(1)); c = { pos: add(E, [1.5, 0.8, 1.6]), look: add(E, [0, 0.6, 0]), fov: TALL ? 64 : 34 }; } // ends close on his star
         break;
       }
