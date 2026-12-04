@@ -238,6 +238,8 @@
     { t: T(28), name: 'hilltopHigh', note: 'camera at (0, 12, -33) looking straight down the hill: the long roll, the flight, Stick sliding (thumbnail)' },
     { t: T(29), name: 'craneToStream', move: [T(29), T(30)], note: 'crane down to the stream for the landing on the stepping stone' },
     { t: T(30), name: 'hillWide', note: 'the leaf drifts the length of the hill onto Stick; Dot sighs on top' },
+    { t: 60.5, name: 'dotSighMedium', note: 'Dot sighs on top of the hill' },
+    { t: 61.2, name: 'leafClose', note: 'the leaf settles on Stick' },
     { t: T(31), name: 'pathMedium', note: 'Dot walks down the path, satchel bouncing' },
     { t: T(33), name: 'streamTwoShot', move: [T(33), T(37)], note: 'ground level: Stick lying in the foreground, Dot on the stone holding out a handle; slow push in' },
     { t: T(37), name: 'craneUp', move: [T(37), T(39)], note: 'rises alongside them as they climb, valley opening below' },
@@ -285,8 +287,8 @@
     heLikesIt: { t: ev.dotSign2, sync: 'av' },
     endCard: ev.endCard,
   };
-  const thumbnail = 57.8; // hilltopHigh: basket in the air off the rock, Ember on the lid, Stick sliding, Dot's hands in the foreground, "!"
-  const short = { start: T(5), end: T(31) }; // 10–62 s
+  const thumbnail = 57.0; // roll-3 long-lens shot
+  const short = { start: T(5), end: 62.4 }; // 10–62.4 s: ends 0.7 s after leafLand (director)
   const endText = { t: ev.endCard, title: 'The Picnic' };
 
   // self-check: lines never overlap, nothing outside the film, no sfx on a spoken word, first hit >= 0.2 s
