@@ -3,14 +3,15 @@
 // Ember's body, which is his head, stays plain orange (kind 'orange': orange shades or shadow only), i.e. no prop,
 // butterfly, leaf, sign, symbol or caption ever shows on a head. film.js publishes HEAD_DISCS each frame.
 // Times: every 0.1 s, plus every frame where props pass near heads (the sign and sail 31.9-37 s, the stack,
-// butterfly, fall and leaf 53-62 s). Heads under 7 px radius (14 px across, far figures in wide shots) are skipped: too small to show anything.
+// butterfly, fall and leaf 53-62 s, Ember's tumble 92.5-96 s). While Ember rolls or tumbles (56-58 s, 92.5-96 s) a black mark
+// with his orange body on all four sides (his feet seen end-on) also counts as a hit: two such marks read as eyes. Heads under 7 px radius (14 px across, far figures in wide shots) are skipped: too small to show anything.
 // Usage: CHROME_PATH=../../scripts/chrome-webgl.sh node headcheck.js [16:9|9:16]   (exit 1 on a hit)
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const fmt = process.argv[2] || '16:9';
 const S = require('./score.js');
 const set = new Set();
 for (let t = 0; t < S.DURATION; t += 0.1) set.add(+t.toFixed(3));
-for (const [a, b] of [[31.9, 37], [53, 62]]) for (let f = Math.round(a * S.FPS); f < b * S.FPS; f++) set.add(+(f / S.FPS).toFixed(4));
+for (const [a, b] of [[31.9, 37], [53, 62], [92.5, 96]]) for (let f = Math.round(a * S.FPS); f < b * S.FPS; f++) set.add(+(f / S.FPS).toFixed(4));
 const times = [...set].sort((a, b) => a - b);
 const html = fs.readFileSync('index.html', 'utf8').replace('</body>', `<pre id="r">pending</pre><script>
 (function wait() {
@@ -27,7 +28,7 @@ const html = fs.readFileSync('index.html', 'utf8').replace('</body>', `<pre id="
       const ax = Math.max(0, x0), ay = Math.max(0, y0), bx = Math.min(cv.width, x0 + n), by = Math.min(cv.height, y0 + n);
       if (bx - ax < 2 || by - ay < 2) continue; // wholly off frame
       const cw = bx - ax, px = x.getImageData(ax, ay, cw, by - ay).data;
-      let bad = 0, tot = 0;
+      let bad = 0, tot = 0, marks = 0;
       for (let j = ay - y0; j < by - y0; j++) for (let i = ax - x0; i < bx - x0; i++) {
         if ((i - r) ** 2 + (j - r) ** 2 > r * r) continue;
         const o = ((j - (ay - y0)) * cw + (i - (ax - x0))) * 4; tot++;
@@ -35,9 +36,18 @@ const html = fs.readFileSync('index.html', 'utf8').replace('</body>', `<pre id="
         const ink = Math.max(R, G, B) <= 95, teal = G > R + 40 && B > R + 25; // 'hood': Dot's head may show his own teal hood
         if (d.kind === 'orange' ? !(Math.max(R, G, B) < 70 || (R > G && G >= B && R - B > 40)) : !(ink || (d.kind === 'hood' && teal))) bad++;
       }
+      if (d.kind === 'orange' && ((t >= 56 && t <= 58) || (t >= 92.5 && t <= 96))) { // black marks inside his orange body
+        const orange = (i, j) => { if (i < 0 || j < 0 || i >= cw || j >= by - ay) return false; const o = (j * cw + i) * 4; return px[o] > px[o + 1] && px[o + 1] >= px[o + 2] && px[o] - px[o + 2] > 40; };
+        const w = Math.max(3, Math.round(r * 0.6));
+        for (let j = 0; j < by - ay; j++) for (let i = 0; i < cw; i++) {
+          const o = (j * cw + i) * 4; if (Math.max(px[o], px[o + 1], px[o + 2]) >= 70) continue;
+          const hit = (di, dj) => { for (let q = 1; q <= w; q++) if (orange(i + di * q, j + dj * q)) return true; return false; };
+          if (hit(1, 0) && hit(-1, 0) && hit(0, 1) && hit(0, -1)) marks++;
+        }
+      }
       if (tot < 8) continue; // a sliver at the edge: too little shows to read
       seen.n++;
-      if (bad / tot > 0.03) out.push({ t, who: d.who, frac: +(bad / tot).toFixed(2) });
+      if (bad / tot > 0.03 || marks >= 4) out.push({ t, who: d.who, frac: +Math.max(bad / tot, marks / tot).toFixed(2), marks });
     }
   }
   document.getElementById('r').textContent = 'RESULT' + JSON.stringify(out) + 'SEEN' + JSON.stringify(seen) + 'END';

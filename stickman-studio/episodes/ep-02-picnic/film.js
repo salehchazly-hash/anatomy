@@ -100,7 +100,7 @@
   const CARRY = [{ raise: 0.3, fwd: 0.6, bend: 0.45 }, { raise: 0.3, fwd: 0.6, bend: 0.45 }];
   const ON_HEAD = [{ raise: 2.55, fwd: 0.25, bend: 0.35, twist: 0.4 }, { raise: 2.55, fwd: 0.25, bend: 0.35, twist: 0.4 }];
   const SIT_LEGS = [{ fwd: 1.45, bend: 0.12, spread: 0.12 }, { fwd: 1.45, bend: 0.12, spread: 0.12 }];
-  const LIE = { legs: SIT_LEGS, lean: -1.52, arms: [{ raise: 1.35, fwd: 0, bend: 0.1 }, { raise: 1.35, fwd: 0, bend: 0.1 }] };
+  const LIE = { legs: [{ fwd: 0.95, bend: 1.3, spread: 0.12 }, { fwd: 0.95, bend: 1.3, spread: 0.12 }], /* knees up: his feet stay on the bank, out of the stream */ lean: -1.52, arms: [{ raise: 1.35, fwd: 0, bend: 0.1 }, { raise: 1.35, fwd: 0, bend: 0.1 }] };
   const WAVE = (t, t0) => ({ raise: 1.45 + 0.08 * Math.sin((t - t0) * 9), fwd: 0.2, twist: 1.55, bend: 1.35 + 0.45 * Math.sin((t - t0) * 9) });
   const FOLD = [{ raise: 0.3, fwd: 0.55, twist: -1.25, bend: 2.0 }, { raise: 0.3, fwd: 0.45, twist: -1.25, bend: 2.1 }];
   const walkPhase = (h) => arc(h) / 0.42 * PI;
@@ -218,8 +218,8 @@
       const sigh = smooth(seg(t, ev.dotSigh, ev.dotSigh + 0.8));
       if (sigh > 0) { p.arms = [{ raise: 0.03, fwd: 0.05, bend: 0.05 }, { raise: 0.03, fwd: 0.05, bend: 0.05 }]; p.lean = 0.34 * sigh; p.bob = -0.07 * sigh; p.nod = 0.3 * sigh; }
     } else if (t < ev.stoneStep) {
-      const u = seg(t, ev.dotWalk[0], ev.dotWalk[1]), h = lerp(-0.03, 0.995, u), bank = P(0.995, DOT_STONE[0] - pathX(0.995));
-      w = P(h, lerp(1.6, DOT_STONE[0] - pathX(0.995), u)); yaw = heading(h);
+      const u = seg(t, ev.dotWalk[0], ev.dotWalk[1]), h = lerp(-0.03, 0.995, u), bank = P(0.995, DOT_STONE[0] - pathX(0.995) + 1.3); /* walks down wide of Stick's head */
+      w = P(h, lerp(1.6, DOT_STONE[0] - pathX(0.995) + 1.3, u)); yaw = heading(h);
       if (t > ev.dotWalk[1]) { const v = seg(t, ev.dotWalk[1], ev.stoneStep); w = bank.map((q, i) => lerp(q, DOT_STONE[i], v) + (i === 1 ? 0.25 * bump(t, ev.dotWalk[1], ev.stoneStep) : 0)); } // the step onto the stone
       if (t < ev.dotWalk[1]) { p.legs = walkLegs(walkPhase(h), 0.45); p.arms = walkArms(walkPhase(h)); } else p.arms = [{ raise: 0.1 }, { raise: 0.1 }];
     } else if (t < ev.climbTogether[0]) { // on the stepping stone, one handle held out to Stick
@@ -335,7 +335,7 @@
     const clothRest = Float32Array.from(clothGeo.attributes.position.array);
     const tether = Cast.part(new THREE.BoxGeometry(0.05, 1, 0.02), BLANKET_C, { outline: 0 }); scene.add(tether);
     const sign1 = Cast.sign('Need a hand?', { w: 1.15, h: 0.66 }), sign2 = Cast.sign('He likes it.', { w: 1.15, h: 0.66 }); scene.add(sign1.root, sign2.root);
-    const fly = Cast.butterfly(); fly.root.scale.setScalar(1.6); scene.add(fly.root);
+    const fly = Cast.butterfly(); fly.root.scale.setScalar(2.3); scene.add(fly.root);
     const leafA = Cast.leaf(), leafE = Cast.leaf(); leafE.scale.multiplyScalar(2.4); leafA.scale.multiplyScalar(1.5); scene.add(leafA, leafE);
     const cords = [0, 1].map(() => { const m = Cast.part(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), '#8E6444', { outline: 0 }); m.visible = false; scene.add(m); return m; });
     // picnic: napkins, bread (a loaf, then three pieces), nine dates, three cups with water
@@ -488,7 +488,13 @@
     const bk = basketAt(t, st, dt);
     place(R.basket.root, bk.p, bk.yaw, bk.pitch, bk.roll); R.basket.root.updateMatrixWorld(true);
     const em = emberAt(t, bk);
-    place(ember.root, em.p, em.yaw, em.pitch, em.roll); ember.pose(em.pose); ember.root.visible = !em.hidden; ember.root.updateMatrixWorld(true);
+    place(ember.root, em.p, em.yaw, em.pitch, em.roll);
+    { // he turns about his middle, so a roll never sinks him into the path; while turned or tumbling his legs are tucked in
+      const wrap = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), c = 0.27, v = R.v.set(0, c, 0).applyEuler(ember.root.rotation);
+      ember.root.position.x -= v.x; ember.root.position.y += c - v.y; ember.root.position.z -= v.z;
+      em.pose.tuck = wrap(em.pitch) > 0.08 || wrap(em.roll) > 0.08 || inn(t, ev.tip, ev.land3) || inn(t, ev.emberSlide, ev.emberStar) || inn(t, rolls.ember.again.t0, rolls.ember.again.t1);
+    }
+    ember.pose(em.pose); ember.root.visible = !em.hidden; ember.root.updateMatrixWorld(true);
     R.emberHidden = em.hidden;
     // the apple: rolls to Stick's shoe, rides the basket, sits beside Ember, is pushed uphill, shared
     let ap;
@@ -605,6 +611,7 @@
   }
   const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
   const wp = (o) => [o.position.x, o.position.y, o.position.z];
+  const wp2 = (o) => o.getWorldPosition(new R.THREE.Vector3()).toArray();
   const loc = (root, x, y, z) => root.localToWorld(new R.THREE.Vector3(x, y, z)).toArray();
   const mix = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
   function shotAt(t) { let s = SHOTS[0]; for (const x of SHOTS) if (t >= x.t) s = x; return s; }
@@ -662,17 +669,24 @@
           const a = rollAt(rolls.roll3, Math.min(t, ev.launch - 0.4), { radius: 0.22 }), w = smooth(seg(t, ev.tip + 0.2, ev.launch - 0.4)); /* the lens settles before the launch, so the launch and landing are the sharpest changes */
           const stack = add(P(LM.lastStep), [0, 1.7, 0]), ball = add(P(a.h, a.l), [0, 0.35, 0]);
           c = { pos: loc(R.dot.root, -0.75, 1.05, -0.6), look: mix(stack, ball, w), fov: lerp(TALL ? 60 : 38, TALL ? 34 : 22, w) };
+          // after the launch the lens opens out: the basket in the air and Stick sliding with his "!" in one frame (the thumbnail)
+          const w2 = smooth(seg(t, ev.launch + 0.3, 57.95)), mid = mix(R.stick.spine.getWorldPosition(R.v2).toArray(), wp(R.basket.root), 0.6);
+          c.look = mix(c.look, mid, w2); c.fov = lerp(c.fov, TALL ? 44 : 26, w2);
+          for (const o of [R.stick.head, R.stick.spine, R.stick.root]) { // never closer than 3.4 to Stick (the critic's floor is 1.5)
+            const q = o.getWorldPosition(R.v2), dv = [c.pos[0] - q.x, c.pos[1] - q.y, c.pos[2] - q.z], n = Math.hypot(...dv);
+            if (n < 3.4) c.pos = [q.x + (dv[0] / n) * 3.4, q.y + (dv[1] / n) * 3.4, q.z + (dv[2] / n) * 3.4];
+          }
         } else if (t < ev.tumble[1] + 0.15) { // a chase cam on Ember's tumble
           const a = rollAt(rolls.ember, t, { radius: 0.15 }), d = chordDir(clamp(a.h, 0.04, 0.96)), sd = Math.hypot(d[0], d[2]);
           const e = wp(R.ember.root), side = [(-d[2] / sd) * 0.9, 0, (d[0] / sd) * 0.9];
-          c = { pos: [e[0] - d[0] * 1.9 + side[0], e[1] + 0.8 - d[1] * 1.9, e[2] - d[2] * 1.9 + side[2]], look: [e[0] + d[0] * 0.5, e[1] + d[1] * 0.5 + 0.2, e[2] + d[2] * 0.5], fov: TALL ? 66 : 46 };
+          c = { pos: [e[0] - d[0] * 1.9 + side[0], e[1] + 1.3 - d[1] * 1.9, e[2] - d[2] * 1.9 + side[2]], look: [e[0] + d[0] * 0.5, e[1] + d[1] * 0.5 + 0.2, e[2] + d[2] * 0.5], fov: TALL ? 66 : 46 };
         } else { const E = P(1, emberLane(1)); c = { pos: add(E, [1.5, 0.8, 1.6]), look: add(E, [0, 0.6, 0]), fov: TALL ? 64 : 34 }; } // ends close on his star
         break;
       }
       case 'dotSighMedium': c = { pos: loc(R.dot.root, 0.7, 1.4, -3.6), look: loc(R.dot.root, 0, 1.15, 0), fov: TALL ? 58 : 36 }; break;
-      case 'leafClose': { const ch = R.stick.spine.localToWorld(new R.THREE.Vector3(0, 0.3, 0)).toArray(); c = { pos: add(ch, TALL ? [0.5, 2.2, 0.7] : [0.6, 1.3, 0.6]), look: add(ch, [0, 0.1, 0]), fov: TALL ? 60 : 36 }; break; }
+      case 'leafClose': { const ch = R.stick.spine.localToWorld(new R.THREE.Vector3(0, 0.3, 0)).toArray(), hd = wp2(R.stick.head); c = { pos: add(ch, TALL ? [0.5, 2.2, 0.7] : [0.6, 1.3, 0.6]), look: TALL ? mix(ch, hd, 0.45) : add(ch, [0, 0.1, 0]), fov: TALL ? 64 : 36 }; break; } /* 9:16: centred between leaf and head, the whole head in frame */
       case 'craneToStream': { const v = ease.inOutCubic(seg(t, ev.land3 + 0.35, s.move[1])); /* holds for the landing */ c = { pos: mix([3, 7, -12], [4.5, 1.2, 6.0], v), look: mix(add(P(0.85), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v), fov: 40 }; if (TALL) { c.look = mix(add(P(0.95), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v); c.fov = 64; } break; }
-      case 'pathMedium': c = { pos: add(dp, [4.2, 3.4, 3.8]), look: add(dp, [0, 0.9, 0]), fov: 36 }; if (TALL) { c.pos = add(dp, [4.6, 3.4, 4.4]); c.fov = 62; } break;
+      case 'pathMedium': { const q = dp; c = { pos: add(q, [4.2, 3.4, 3.8]), look: add(q, [0, 0.9, 0]), fov: 36 }; if (TALL) { c.pos = add(q, [4.6, 3.4, 4.4]); c.fov = 62; } break; } /* follows Dot down the path */
       case 'streamTwoShot': { // from the side, downstream: both of them and the stone, a slow push in
         const m = [(sp[0] + STONE[0]) / 2 + (TALL ? 0.4 : 0), 0, (sp[2] + STONE[1]) / 2], look = [m[0], 0.85, m[2]];
         c = { pos: mix([m[0] + 5.5, 2.8, m[2] + 3.0], look, 0.18 * smooth(u)), look, fov: 40 };
@@ -710,6 +724,7 @@
     if (!d.front) return;
     const s = Math.max(30, 2.4 * d.r), pop = t - t0 < 1 / 30 ? 1 : ease.outBack(seg(t, t0, t0 + 0.15));
     let x = d.c[0] + 1.3 * d.r + s * 0.75, y = d.c[1] - 1.1 * d.r - s * 0.55;
+    if (kind === 'sweat') { x = d.c[0] + 0.7 * d.r; y = d.c[1] - d.r - s * 0.7; } // above the head, never level with it
     const hitsHead = (x, y) => heads.some((h) => Math.hypot(h.c[0] - x, h.c[1] - y) < h.r + s * 0.75);
     if (hitsHead(x, y)) x = d.c[0] - 1.3 * d.r - s * 0.75;
     if (hitsHead(x, y)) return; // nowhere clear: leave it out rather than touch a head
@@ -718,7 +733,7 @@
     if (kind === '!' || kind === '?') G.text(ctx, kind, 0, 0, { size: Math.round(s * 1.3), fam: 'Permanent Marker', weight: 400, color: '#1B1B1B', align: 'center', baseline: 'middle' });
     else if (kind === 'spiral') { ctx.beginPath(); for (let a = 0; a < 4 * PI; a += 0.2) { const r = (a / (4 * PI)) * s * 0.5; ctx.lineTo(r * Math.cos(a + t * 8), r * Math.sin(a + t * 8)); } ctx.stroke(); }
     else if (kind === 'star') { ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.22 : s * 0.5, a = -PI / 2 + (i * PI) / 5; ctx.lineTo(r * Math.cos(a), r * Math.sin(a)); } ctx.closePath(); ctx.fillStyle = '#F2B84B'; ctx.fill(); ctx.stroke(); }
-    else if (kind === 'sweat') { ctx.beginPath(); ctx.moveTo(0, -s * 0.4); ctx.quadraticCurveTo(s * 0.3, 0, 0, s * 0.3); ctx.quadraticCurveTo(-s * 0.3, 0, 0, -s * 0.4); ctx.fillStyle = '#8CCFC3'; ctx.fill(); ctx.stroke(); }
+    else if (kind === 'sweat') { const r = s * 0.2, cy = s * 0.12, k = Math.acos(r / (cy + s * 0.42)); ctx.rotate(0.35); ctx.beginPath(); ctx.moveTo(0, -s * 0.42); ctx.arc(0, cy, r, -PI / 2 + k, 3 * PI / 2 - k); ctx.closePath(); ctx.fillStyle = '#9ED8CF'; ctx.fill(); } /* a teardrop: round bottom, one point on top, tilted 20 degrees, no outline */
     ctx.restore();
   }
   const SYMBOLS = [

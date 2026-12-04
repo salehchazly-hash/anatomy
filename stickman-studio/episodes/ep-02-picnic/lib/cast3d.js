@@ -79,8 +79,8 @@ export function makeCast(THREE) {
       hp.joint.position.set(side * B.hipW, 0, 0);
       hp.joint.rotation.order = 'XZY';
       hp.end.add(kn.joint);
-      const foot = part(new THREE.SphereGeometry(B.r * 1.7, 16, 10), PAL.ink, { outline: 0.008 }); // a round shoe cap
-      foot.scale.set(1, 0.75, 1.35); foot.position.z = B.r * 0.7; kn.end.add(foot);
+      const foot = part(new THREE.SphereGeometry(B.r * 2.0, 20, 14), PAL.ink, { outline: 0 }); // a round shoe cap
+      foot.scale.set(1, 0.8, 1.3); foot.position.z = B.r * 1.1; kn.end.add(foot);
       hips.add(hp.joint);
       return { side, hip: hp.joint, knee: kn.joint, foot: kn.end };
     });
@@ -162,8 +162,11 @@ export function makeCast(THREE) {
       return l;
     });
     const ch = { root, body: boxG, legs, who: 'ember' };
-    // lift = hop height, squash > 0 flattens (landing), tilt = sideways lean
-    ch.pose = ({ lift = 0, squash = 0, tilt = 0 } = {}) => {
+    // lift = hop height, squash > 0 flattens (landing, never below 70 % height), tilt = sideways lean,
+    // tuck = legs drawn in (any roll or tumble: seen end-on, two black feet on the orange body would read as eyes)
+    ch.pose = ({ lift = 0, squash = 0, tilt = 0, tuck = false } = {}) => {
+      squash = Math.min(squash, 1.5);
+      legs.forEach((l) => (l.visible = !tuck));
       boxG.position.y = 0.27 + lift - 0.05 * squash;
       boxG.scale.set(1 + 0.15 * squash, 1 - 0.2 * squash, 1 + 0.15 * squash);
       boxG.rotation.z = tilt;
