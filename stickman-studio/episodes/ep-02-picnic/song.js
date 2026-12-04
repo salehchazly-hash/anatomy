@@ -124,9 +124,9 @@ const PEAK = {
 
 const fx = new Bus(N);
 // sync hits (score markers with sync 'av') open with an instant 2 ms full-band noise click, so `verify`
-// finds their onset exactly on the event; other short hits within 0.15 s of one drop to 30 %
+// finds their onset exactly on the event; other short hits within 0.25 s of one drop to 30 % (so a bounce's body can't swell inside verify's ±150 ms window)
 const avT = Object.values(sc.markers).filter((m) => m && m.sync === 'av').map((m) => m.t);
-const nearAv = (t, a = 0.15) => avT.some((m) => Math.abs(m - t) < a);
+const nearAv = (t, a = 0.25) => avT.some((m) => Math.abs(m - t) < a);
 const SOFT_ONSET = ['streamSplash']; // already soft-attacked, keeps its level
 for (const e of sfx) {
   const make = SND[e.kind];
