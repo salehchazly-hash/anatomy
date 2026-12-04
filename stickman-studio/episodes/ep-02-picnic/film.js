@@ -51,8 +51,9 @@
   const BUSH = (() => { const p = P(LM.bush, 0.95); return [p[0], p[1], p[2]]; })();
   const EMBER_WAIT = [BUSH[0] + 1.3, groundY(BUSH[0] + 1.3, BUSH[2] + 1.3), BUSH[2] + 1.3]; // after the bush: on the camera side of it, in view
   const TREE = [-1.7, groundY(-1.7, -31.3), -31.3];
-  const DOT_TOP = P(LM.dot, 1.2), DOT_TOP2 = P(-0.03, 1.6); // from the hilltop-camera cut (56 s) she stands on the other side, never in front of Stick
+  const DOT_TOP = P(LM.dot, 2.2), DOT_TOP2 = P(-0.03, 1.6); // from the hilltop-camera cut (56 s) he stands on the other side, never in front of Stick
   const PIC = [1.0, groundY(1.0, -32.3), -32.3]; // the picnic blanket under the tree
+  const SEAT = 1.15; // Stick at -x, Dot at +x: a body width apart, feet never meet
   const BASKET_PIC = [PIC[0], PIC[1], PIC[2] + 0.95];
   const rockOf = (name) => S.rocks.filter((r) => r.roll === name);
 
@@ -103,9 +104,15 @@
   const WAVE = (t, t0) => ({ raise: 1.45 + 0.08 * Math.sin((t - t0) * 9), fwd: 0.2, twist: 1.55, bend: 1.35 + 0.45 * Math.sin((t - t0) * 9) });
   const FOLD = [{ raise: 0.3, fwd: 0.55, twist: -1.25, bend: 2.0 }, { raise: 0.3, fwd: 0.45, twist: -1.25, bend: 2.1 }];
   const walkPhase = (h) => arc(h) / 0.42 * PI;
+  const REST_SIT = { raise: 0.22, fwd: 0.25, bend: 0.25 }; // hands resting by the knees
+  const SIGN_ARM = { raise: 1.15, fwd: 0.25, bend: 0.2 }; // the sign held up on his right, out beside his head
 
   // ---------- Stick: where he is and how he stands, from the score's events ----------
-  const SH = { foot: 0.985, pebble: LM.pebble + 0.01, bushUp: LM.bush - 0.02, stack: 0.72, top2: LM.roll2Start, bottom: 0.97 };
+  const SH = { foot: 0.985, pebble: LM.pebble + 0.01, bushUp: LM.bush - 0.02, stack: 0.72, top2: LM.roll2Start, bottom: 0.97, rest: 1.003 };
+  const L_BANK = STONE[0] - pathX(SH.rest); // he slides to the water's edge right opposite the stepping stone
+  const STICK_REST = P(SH.rest, L_BANK), DOT_STONE = [STONE[0] + 0.35, STONE_TOP, STONE[1] - 0.3];
+  const EMBER_BANK = P(0.985, L_BANK + 1.6);
+  const SIDE_TIP = 0.6;
   function stickAt(t) {
     const up = (h) => heading(h) + PI, down = (h) => heading(h);
     const b = talk(t, 'stick');
@@ -159,17 +166,18 @@
       p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * u })), lean: LIE.lean * u, arms: [{ raise: 1.4, fwd: 0, bend: 0.3 }, { raise: 1.4, fwd: 0, bend: 0.3 }] };
       carry = null;
     } else if (t < ev.sitUp) { // slides down on his back, then lies flat at the bottom
-      h = lerp(LM.lastStep, SH.foot, ease.inOutQuad(seg(t, ev.slide[0], ev.slideStop))); l = lerp(-0.1, -0.4, seg(t, ev.slide[0], ev.slideStop));
+      h = lerp(LM.lastStep, SH.rest, ease.inOutQuad(seg(t, ev.slide[0], ev.slideStop))); l = lerp(-0.1, L_BANK, smooth(seg(t, ev.slide[0], ev.slideStop)));
       yaw = down(h); pitch = slope(h); p = { ...LIE }; carry = null;
     } else if (t < ev.takeHandle) { // sits up, head tilted at the handle
-      h = SH.foot; l = -0.4; yaw = down(h); pitch = slope(h);
+      h = SH.rest; l = L_BANK; yaw = down(h); pitch = slope(h);
       const u = smooth(seg(t, ev.sitUp, ev.sitUp + 0.6));
       p = { legs: SIT_LEGS, lean: LIE.lean * (1 - u), arms: [{ raise: lerp(1.35, 0.3, u), fwd: 0.2 * u, bend: 0.3 }, { raise: lerp(1.35, 0.3, u), fwd: 0.2 * u, bend: 0.3 }] };
       p.tilt = 0.22 * bump(t, ev.oneEach - 0.6, ev.oneEach + 1.2);
+      if (t >= ev.oneEach) p.arms[1] = { raise: 0.25, fwd: lerp(0.3, 1.25, smooth(seg(t, ev.oneEach, ev.oneEach + 0.5))), bend: 0.1 }; // reaches for the other handle on "One each?"
       carry = null;
     } else if (t < ev.climbTogether[0]) { // stands and takes the other handle
-      h = SH.foot; l = -0.4; yaw = down(h); const u = smooth(seg(t, ev.takeHandle, ev.takeHandle + 0.6));
-      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * (1 - u) })), arms: [{ raise: 0.5, fwd: 0.9, bend: 0.2 }, { raise: 0.2, fwd: 0, bend: 0.2 }] };
+      h = SH.rest; l = L_BANK; yaw = down(h); const u = smooth(seg(t, ev.takeHandle, ev.takeHandle + 0.6));
+      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * (1 - u) })), arms: [{ raise: 0.15, fwd: 0, bend: 0.2 }, { raise: 0.25, fwd: lerp(1.25, 0.9, u), bend: 0.1 }] };
       carry = null;
     } else if (t < 78) { // carry it up together, in step
       walk(ev.climbTogether[0], ev.climbTogether[1], SH.foot, 0.06, 'up', 0.4); l = -0.55;
@@ -177,12 +185,12 @@
       carry = null;
     } else if (t < ev.endCard) { // the picnic: sitting on the blanket
       const sit = smooth(seg(t, 79.4, 79.9));
-      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * sit })), arms: [{ raise: 0.3, fwd: 0.4, bend: 0.6 }, { raise: 0.3, fwd: 0.4, bend: 0.6 }] };
-      if (inn(t, ev.dates[0] - 0.2, ev.dates[1] + 0.2)) p.arms[0] = { raise: 0.2, fwd: 1.0 + 0.15 * Math.sin((t - ev.dates[0]) * 31), bend: 0.4 }; // counts dates out
-      if (inn(t, ev.appleToEmber - 0.6, ev.appleToEmber + 0.2)) p.arms[1] = { raise: 0.5, fwd: 1.2, bend: 0.2 };
+      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * sit })), arms: [REST_SIT, REST_SIT] };
+      if (inn(t, ev.dates[0] - 0.2, ev.dates[1])) p.arms[1] = { raise: 0.15, fwd: 1.0 + 0.15 * Math.sin((t - ev.dates[0]) * 31), bend: 0.3 }; /* counts dates out */
+      if (inn(t, ev.appleToEmber - 0.6, ev.appleToEmber + 0.2)) p.arms[0] = { raise: 0.35, fwd: 1.1, bend: 0.2 };
       if (inn(t, ev.bismillahStick - 0.3, ev.bismillahStick + 1.4)) p.arms[1] = { raise: 0.2, fwd: 0.9, bend: 0.9 }; // right hand
-      if (t >= ev.grab) p.arms[0] = { raise: 0.55, fwd: 1.25, bend: 0.1 }; // grabs a handle without looking
-      return { world: [PIC[0] - 0.78, PIC[1], PIC[2] + 0.05], yaw: PI / 2, pitch: 0, pose: { ...p, bob: 0.03 * b, nod: 0.12 * b }, carry: null };
+      if (t >= ev.grab) p.arms[1] = { raise: 0.5, fwd: 1.2, bend: 0.1 }; // grabs a handle without looking (his right: the basket side)
+      return { world: [PIC[0] - SEAT, PIC[1], PIC[2] + 0.05], yaw: PI / 2, pitch: 0, pose: { ...p, bob: 0.03 * b, nod: 0.12 * b }, carry: null };
     } else { // end card: waving on the hilltop
       p = { arms: [WAVE(t, ev.endCard), { raise: 0.15, fwd: 0, bend: 0.2 }], bob: 0.03 * Math.abs(Math.sin(t * 5)) };
       return { world: [PIC[0] - 0.55, PIC[1], PIC[2] + 1.6], yaw: 0, pitch: 0, pose: p, carry: null };
@@ -195,7 +203,7 @@
   // the roll-3 stack sways left, right, left on the three rustles, then tips
   function stackSway(t) {
     let a = 0;
-    ev.sways.forEach((s, i) => { a += (i % 2 ? -1 : 1) * 0.16 * (1 + 0.3 * i) * bump(t, s - 0.15, s + 0.15); });
+    ev.sways.forEach((s, i) => { a += (i % 2 ? -1 : 1) * 0.2 * (1 + 0.25 * i) * bump(t, s - 0.15, s + 0.15); }); // 11°, 14°, 17°
     return a;
   }
 
@@ -205,17 +213,18 @@
     let w = t >= 56 ? DOT_TOP2 : DOT_TOP, yaw = heading(LM.dot), pitch = 0, p = { arms: FOLD }, sign = null;
     if (t < ev.dotWalk[0]) {
       if (inn(t, ev.doveWave, ev.doveWave + 1.4)) p.arms = [WAVE(t, ev.doveWave), FOLD[1]];
-      if (inn(t, ev.dotSign1, 33.8)) { p.arms = [FOLD[0], { raise: 0.9, fwd: 0.6, bend: 0.6 }]; sign = 1; }
-      if (inn(t, ev.lastStep, ev.tip + 0.3)) p.arms = [{ raise: 0.2, fwd: 1.3, bend: 0.2 }, { raise: 0.2, fwd: 1.3, bend: 0.2 }]; // reaching to help
+      if (inn(t, ev.dotSign1, 33.8)) { p.arms = [FOLD[0], SIGN_ARM]; sign = 1; }
+      if (inn(t, ev.lastStep, ev.land3)) p.arms = [{ raise: 0.25, fwd: 1.0, bend: 0.15 }, { raise: 0.25, fwd: 1.0, bend: 0.15 }]; // reaching to help
       const sigh = smooth(seg(t, ev.dotSigh, ev.dotSigh + 0.8));
-      if (sigh > 0) { p.arms = [{ raise: 0.08, fwd: 0, bend: 0.1 }, { raise: 0.08, fwd: 0, bend: 0.1 }]; p.lean = 0.18 * sigh; p.bob = -0.04 * sigh; }
+      if (sigh > 0) { p.arms = [{ raise: 0.03, fwd: 0.05, bend: 0.05 }, { raise: 0.03, fwd: 0.05, bend: 0.05 }]; p.lean = 0.34 * sigh; p.bob = -0.07 * sigh; p.nod = 0.3 * sigh; }
     } else if (t < ev.stoneStep) {
-      const u = seg(t, ev.dotWalk[0], ev.dotWalk[1]), h = lerp(-0.03, 1.0, u);
-      w = P(h, lerp(1.6, LATERAL.roll3 + 0.45, u)); yaw = heading(h);
+      const u = seg(t, ev.dotWalk[0], ev.dotWalk[1]), h = lerp(-0.03, 0.995, u), bank = P(0.995, DOT_STONE[0] - pathX(0.995));
+      w = P(h, lerp(1.6, DOT_STONE[0] - pathX(0.995), u)); yaw = heading(h);
+      if (t > ev.dotWalk[1]) { const v = seg(t, ev.dotWalk[1], ev.stoneStep); w = bank.map((q, i) => lerp(q, DOT_STONE[i], v) + (i === 1 ? 0.25 * bump(t, ev.dotWalk[1], ev.stoneStep) : 0)); } // the step onto the stone
       if (t < ev.dotWalk[1]) { p.legs = walkLegs(walkPhase(h), 0.45); p.arms = walkArms(walkPhase(h)); } else p.arms = [{ raise: 0.1 }, { raise: 0.1 }];
     } else if (t < ev.climbTogether[0]) { // on the stepping stone, one handle held out to Stick
-      w = [STONE[0] + 0.45, STONE_TOP, STONE[1] + 0.1]; yaw = heading(1) + PI;
-      p.arms = [{ raise: 0.1, fwd: 0 }, t >= ev.basketLift ? { raise: 0.25, fwd: 1.0, bend: 0.15 } : { raise: 0.2, fwd: 0.6 }];
+      w = DOT_STONE; yaw = Math.atan2(STICK_REST[0] - w[0], STICK_REST[2] - w[2]); // facing Stick on the bank
+      p.arms = [{ raise: 0.1, fwd: 0 }, t >= ev.basketLift ? { raise: 0.12, fwd: lerp(0.4, 0.7, smooth(seg(t, ev.basketLift, ev.twoHandles))), bend: 0.08 } : { raise: 0.2, fwd: 0.4 }];
       p.nod = 0.35 * bump(t, ev.nod - 0.2, ev.nod + 0.4);
     } else if (t < 78) {
       const h = lerp(SH.foot, 0.06, seg(t, ev.climbTogether[0], ev.climbTogether[1]));
@@ -224,14 +233,14 @@
       p.arms = [walkArms(walkPhase(h))[0], { raise: 0.05, fwd: 0, bend: 0.1 }];
     } else if (t < ev.endCard) {
       const sit = smooth(seg(t, 79.4, 79.9));
-      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * sit })), arms: [{ raise: 0.3, fwd: 0.4, bend: 0.6 }, { raise: 0.3, fwd: 0.4, bend: 0.6 }] };
+      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * sit })), arms: [REST_SIT, REST_SIT] };
       if (inn(t, ev.blanketFlick - 0.4, ev.blanketFlick + 0.15)) p.arms = [{ raise: 0.3, fwd: 1.6 - 1.2 * seg(t, ev.blanketFlick - 0.4, ev.blanketFlick), bend: 0.2 }, { raise: 0.3, fwd: 1.6 - 1.2 * seg(t, ev.blanketFlick - 0.4, ev.blanketFlick), bend: 0.2 }];
       if (inn(t, ev.bread[0] - 0.3, ev.bread[1] + 0.2)) p.arms = [{ raise: 0.3, fwd: 1.0, bend: 0.8 + 0.3 * Math.sin(t * 20) }, { raise: 0.3, fwd: 1.0, bend: 0.8 }];
-      if (inn(t, ev.pours[0] - 0.2, ev.pours[2] + 0.5)) p.arms[1] = { raise: 0.4, fwd: 1.15, bend: 0.4 };
+      if (inn(t, ev.pours[0] - 0.15, ev.pours[2] + 0.5)) p.arms[1] = { raise: 0.4, fwd: 1.15, bend: 0.4 };
       if (inn(t, ev.bismillahDot - 0.3, ev.bismillahDot + 1.4)) p.arms[1] = { raise: 0.2, fwd: 0.9, bend: 0.9 };
-      if (t >= ev.grab) p.arms[0] = { raise: 0.55, fwd: 1.25, bend: 0.1 };
-      if (t >= ev.dotSign2) { p.arms[1] = { raise: 0.9, fwd: 0.6, bend: 0.6 }; sign = 2; }
-      return { world: [PIC[0] + 0.78, PIC[1], PIC[2] + 0.05], yaw: -PI / 2, pitch, pose: { ...p, bob: 0.03 * b, nod: 0.12 * b }, sign };
+      if (t >= ev.grab) p.arms[0] = { raise: 0.5, fwd: 1.2, bend: 0.1 }; // his left hand: the basket side
+      if (t >= ev.dotSign2) { p.arms[1] = SIGN_ARM; sign = 2; }
+      return { world: [PIC[0] + SEAT, PIC[1], PIC[2] + 0.05], yaw: -PI / 2, pitch, pose: { ...p, bob: 0.03 * b, nod: 0.12 * b }, sign };
     } else {
       p = { arms: [{ raise: 0.15, fwd: 0, bend: 0.2 }, WAVE(t, ev.endCard + 0.3)] };
       return { world: [PIC[0] + 0.55, PIC[1], PIC[2] + 1.6], yaw: 0, pitch, pose: p, sign };
@@ -325,17 +334,18 @@
     const cloth = new THREE.Mesh(clothGeo, Cast.toon(BLANKET_C, { side: THREE.DoubleSide })); cloth.castShadow = true; cloth.receiveShadow = true; cloth.frustumCulled = false; scene.add(cloth);
     const clothRest = Float32Array.from(clothGeo.attributes.position.array);
     const tether = Cast.part(new THREE.BoxGeometry(0.05, 1, 0.02), BLANKET_C, { outline: 0 }); scene.add(tether);
-    const sign1 = Cast.sign('Need a hand?'), sign2 = Cast.sign('He likes it.'); scene.add(sign1.root, sign2.root);
-    const fly = Cast.butterfly(); scene.add(fly.root);
-    const leafA = Cast.leaf(), leafE = Cast.leaf(); scene.add(leafA, leafE);
+    const sign1 = Cast.sign('Need a hand?', { w: 1.15, h: 0.66 }), sign2 = Cast.sign('He likes it.', { w: 1.15, h: 0.66 }); scene.add(sign1.root, sign2.root);
+    const fly = Cast.butterfly(); fly.root.scale.setScalar(1.6); scene.add(fly.root);
+    const leafA = Cast.leaf(), leafE = Cast.leaf(); leafE.scale.multiplyScalar(2.4); leafA.scale.multiplyScalar(1.5); scene.add(leafA, leafE);
+    const cords = [0, 1].map(() => { const m = Cast.part(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), '#8E6444', { outline: 0 }); m.visible = false; scene.add(m); return m; });
     // picnic: napkins, bread (a loaf, then three pieces), nine dates, three cups with water
     const picnic = new THREE.Group(); picnic.position.set(...PIC); scene.add(picnic);
-    const SPOTS = [[-0.4, 0.22], [0.4, 0.22], [0, -0.32]]; // Stick's, Dot's and Ember's shares
+    const SPOTS = [[-0.45, 0.38], [0.45, 0.38], [0, -0.42]]; // Stick's, Dot's and Ember's shares, clear of their legs (z ≈ 0)
     const napkins = SPOTS.map(([x, z]) => { const n = Cast.part(new THREE.BoxGeometry(0.24, 0.006, 0.24), '#FFFFFF', { outline: 0.004, shadow: false }); n.position.set(x, 0.012, z); picnic.add(n); return n; });
-    const loaf = Cast.part(new THREE.CapsuleGeometry(0.07, 0.22, 6, 12), '#D9A55B'); loaf.rotation.z = PI / 2; loaf.position.set(0, 0.08, 0); picnic.add(loaf);
+    const loaf = Cast.part(new THREE.CapsuleGeometry(0.07, 0.22, 6, 12), '#D9A55B'); loaf.rotation.z = PI / 2; loaf.position.set(0.55, 0.08, -0.32); picnic.add(loaf);
     const pieces = SPOTS.map(() => { const b = Cast.part(new THREE.CapsuleGeometry(0.055, 0.05, 6, 10), '#D9A55B'); b.rotation.z = PI / 2; picnic.add(b); return b; });
     const dates = Array.from({ length: 9 }, (_, i) => { const d = Cast.part(new THREE.SphereGeometry(0.025, 10, 8), '#6B3A22', { outline: 0.004 }); d.scale.set(1.5, 0.8, 1); const [x, z] = SPOTS[i % 3]; d.position.set(x - 0.06 + 0.06 * Math.floor(i / 3), 0.03, z + 0.07); picnic.add(d); return d; });
-    const cups = SPOTS.map(([x, z]) => { const c = Cast.part(new THREE.CylinderGeometry(0.05, 0.04, 0.11, 14, 1, true), '#FFFFFF', { side: THREE.DoubleSide }); c.position.set(x + 0.17, 0.055, z - 0.1); picnic.add(c); const wtr = new THREE.Mesh(new THREE.CircleGeometry(0.046, 14), Cast.toon('#8CCFC3')); wtr.rotation.x = -PI / 2; c.add(wtr); return { c, wtr }; });
+    const cups = SPOTS.map((_, i) => { const c = Cast.part(new THREE.CylinderGeometry(0.05, 0.04, 0.11, 14, 1, true), '#FFFFFF', { side: THREE.DoubleSide }); c.position.set(0.32 + 0.17 * i, 0.055, -0.62); /* a row in front of Dot, who pours */ picnic.add(c); const wtr = new THREE.Mesh(new THREE.CircleGeometry(0.046, 14), Cast.toon('#8CCFC3')); wtr.rotation.x = -PI / 2; c.add(wtr); return { c, wtr }; });
     // bursts: dust, grass bits, leaves and water, thrown fully formed on their hit frame (seeded)
     const BURSTS = [
       { t: ev.appleThuds[0], at: () => { const a = rollAt(rolls.apple, ev.appleThuds[0], { radius: 0.09 }); return P(a.h, a.l); }, n: 10, c: ['#5E9E3C', '#D2B07A'], v: 1.2, r: 0.025 },
@@ -354,7 +364,7 @@
     { let i = 0; const c = new THREE.Color(); for (const b of BURSTS) for (const q of b.parts) bits.setColorAt(i++, c.set(q.c)); }
     scene.add(bits);
 
-    return { THREE, Cast, renderer, canvas, scene, camera, sun, stick, dot, ember, basket, apple, bottle, folded, cloth, clothGeo, clothRest, tether, sign1, sign2, fly, leafA, leafE, loaf, pieces, dates, cups, napkins, bits, BURSTS,
+    return { THREE, Cast, renderer, canvas, scene, camera, sun, stick, dot, ember, basket, apple, bottle, folded, cloth, clothGeo, clothRest, tether, cords, sign1, sign2, fly, leafA, leafE, loaf, pieces, dates, cups, napkins, bits, BURSTS,
       v: new THREE.Vector3(), v2: new THREE.Vector3(), m4: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler() };
   }
 
@@ -384,17 +394,22 @@
     if (t < ev.basketLift) {
       const o = rolling(rolls.roll3, { fall: 2.2 });
       if (t > ev.launch) { const a0 = rollAt(rolls.roll3, ev.launch, { radius: rad }).ang; o.pitch = lerp(a0, upright(a0 + 3 * PI), ease.outQuad(seg(t, ev.launch, ev.land3))); } // turns over in the air and lands upright
-      if (t < rolls.roll3.bounces[0].t) o.pitch = 1.2 * seg(t, ev.tip, rolls.roll3.bounces[0].t); // tips forwards off his head, away from the hilltop camera
+      if (t < rolls.roll3.bounces[0].t) { o.pitch = 1.2 * seg(t, ev.tip, rolls.roll3.bounces[0].t); const k = SIDE_TIP * (1 - seg(t, ev.tip, rolls.roll3.bounces[0].t)), y = R.stick.root.rotation.y; o.p = [o.p[0] + k * Math.cos(y), o.p[1], o.p[2] - k * Math.sin(y)]; } /* tips forwards off his head and to his side, clear of his head */
       if (t >= ev.land3) { o.p = [STONE[0], STONE_TOP + B.half + 0.02, STONE[1]]; o.pitch = 0; }
       return o;
     }
-    if (t < ev.takeHandle) return carried(R.dot, -0.32, 0.62, 0.55); // Dot holds it out by one handle
+    if (t < ev.climbTogether[0]) { // Dot lifts it by one handle on "It has two handles."; the other stops in front of Stick
+      const D = R.dot.root.position, dx = STICK_REST[0] - D.x, dz = STICK_REST[2] - D.z, n = Math.hypot(dx, dz), dir = [dx / n, dz / n];
+      const hand = R.dot.arms[1].hand.getWorldPosition(R.v2), held = [hand.x + dir[0] * 0.2, hand.y - 0.4, hand.z + dir[1] * 0.2];
+      const rest = [STONE[0], STONE_TOP + B.half + 0.02, STONE[1]], u = smooth(seg(t, ev.basketLift, ev.twoHandles));
+      return { p: rest.map((v, i) => lerp(v, held[i], u)), yaw: lerp(heading(LM.steppingStone), Math.atan2(-dir[1], dir[0]), u), pitch: 0, roll: 0 };
+    }
     if (t < 78) { // between them: a handle each, swinging a little
       const s = R.stick.root.position, d = R.dot.root.position, sw = Math.sin(walkPhase(lerp(SH.foot, 0.06, seg(t, ev.climbTogether[0], ev.climbTogether[1]))));
       return { p: [(s.x + d.x) / 2, (s.y + d.y) / 2 + 0.58 + 0.03 * sw, (s.z + d.z) / 2], yaw: R.stick.root.rotation.y + PI / 2, pitch: 0.12 * sw * (t < ev.climbTogether[1] ? 1 : 0), roll: 0 };
     }
-    if (t < ev.endCard) { const c = smooth(seg(t, ev.creep[0], ev.creep[1])); return { p: [BASKET_PIC[0], BASKET_PIC[1] + B.half, BASKET_PIC[2] + 0.22 * c], yaw: PI / 2, pitch: 0.06 * bump(t, ev.creep[0], ev.grab), roll: 0 }; }
-    return { p: [PIC[0], PIC[1] + B.half, PIC[2] + 0.9], yaw: PI / 2, pitch: 0, roll: 0 };
+    if (t < ev.endCard) { const c = smooth(seg(t, ev.creep[0], ev.creep[1])); return { p: [BASKET_PIC[0], BASKET_PIC[1] + B.half, BASKET_PIC[2] + 0.22 * c], yaw: 0, pitch: 0.06 * bump(t, ev.creep[0], ev.grab), roll: 0 }; }
+    return { p: [PIC[0], PIC[1] + B.half, PIC[2] + 0.9], yaw: 0, pitch: 0, roll: 0 };
   }
 
   // Ember: rides the basket, tumbles, pops out of the bush, follows the apple, rolls down for fun
@@ -406,14 +421,14 @@
     let p, yaw = bk.yaw, pitch = 0, roll = 0, pose = {}, hidden = false;
     const ride = (spin) => { p = topOfBasket(0); if (spin === 'tumble') pitch = bk.pitch; else if (spin === 'spin') yaw = bk.yaw + (t - ev.drop2) * 14 * (1 - seg(t, 40.5, ev.settle2)); };
     if (t < ev.emberOn1) {
-      const g = ground(SH.foot, -1.3); // off to the side, out of the grass-level lens
+      const g = ground(SH.foot, 1.4); // off to the side, out of the grass-level lens
       p = t < 9.65 ? g : hopArc(9.65, ev.emberOn1, g, topOfBasket(), 0.6); yaw = heading(SH.foot) + PI;
       pose.lift = 0.04 * Math.abs(Math.sin(t * 2.5));
     } else if (t < ev.drop1) { p = topOfBasket(); pose.squash = landSq(ev.emberOn1); pose.lift = 0.02 * Math.abs(Math.sin(walkPhase(R.stickH)));
     } else if (t < ev.bush - 0.25) { p = [bk.p[0] - 0.6 * bump(t, ev.drop1, ev.drop1 + 0.7), bk.p[1] - 0.35 * bump(t, ev.drop1 - 0.05, ev.drop1 + 0.6) + R.basket.top + 0.12 * Math.abs(Math.sin(2 * bk.pitch)) + 0.03 * Math.abs(Math.sin(t * 16)), bk.p[2]]; pose.tilt = 0.25 * Math.sin(t * 8); } // thrown to the far side of Stick as he trips, then log-rolls on top, never under it
     else if (t < ev.emberPop1) { p = [BUSH[0], BUSH[1] + 0.05, BUSH[2]]; hidden = true; } // inside the bush
-    else if (t < 22.2) { p = [BUSH[0], BUSH[1] + 1.15, BUSH[2]]; pose.squash = -0.3 * (t < ev.emberPop1 + 0.12 ? 1 : 0); } // pops out on the frame
-    else if (t < 22.6) p = hopArc(22.2, 22.6, [BUSH[0], BUSH[1] + 1.15, BUSH[2]], EMBER_WAIT, 0.4);
+    else if (t < 22.2) { p = [BUSH[0], BUSH[1] + 1.5, BUSH[2]]; pose.squash = -0.3 * (t < ev.emberPop1 + 0.12 ? 1 : 0); } // pops out on the frame
+    else if (t < 22.6) p = hopArc(22.2, 22.6, [BUSH[0], BUSH[1] + 1.5, BUSH[2]], EMBER_WAIT, 0.4);
     else if (t < ev.lift1) p = EMBER_WAIT;
     else if (t < 26) p = hopArc(ev.lift1, 26, EMBER_WAIT, ground(SH.stack, 0.55), 1.4);
     else if (t < 29.2) p = ground(SH.stack, 0.55);
@@ -425,8 +440,8 @@
     else if (t < ev.tip) { p = topOfBasket(); pose.squash = landSq(ev.emberOn3); }
     else if (t < ev.land3) { p = [bk.p[0], bk.p[1] + R.basket.top + 0.12 * Math.abs(Math.sin(2 * bk.pitch)), bk.p[2]]; pitch = bk.pitch; } // tumbles end over end, always above the basket
     else if (t < ev.stoneStep - 0.4) p = topOfBasket(0);
-    else if (t < ev.stoneStep) p = hopArc(ev.stoneStep - 0.4, ev.stoneStep, [STONE[0], STONE_TOP + 0.42, STONE[1]], ground(0.995, 1.6), 0.5);
-    else if (t < ev.climbTogether[0]) { p = ground(0.995, 1.6); yaw = heading(1) + PI; if (t >= ev.emberApple) { const u = seg(t, ev.emberApple, ev.emberApple + 0.45); p[1] += 0.35 * 4 * u * (1 - u); pose.squash = t < ev.emberApple + 0.05 ? -0.35 : 0; } }
+    else if (t < ev.stoneStep) p = hopArc(ev.stoneStep - 0.4, ev.stoneStep, [STONE[0], STONE_TOP + 0.42, STONE[1]], EMBER_BANK, 0.7);
+    else if (t < ev.climbTogether[0]) { p = [...EMBER_BANK]; yaw = heading(1) + PI; if (t >= ev.emberApple) { const u = seg(t, ev.emberApple, ev.emberApple + 0.45); p[1] += 0.35 * 4 * u * (1 - u); pose.squash = t < ev.emberApple + 0.05 ? -0.35 : 0; } }
     else if (t < 78) { const h = lerp(SH.foot + 0.012, 0.075, seg(t, ev.climbTogether[0], ev.climbTogether[1])); p = ground(h - 0.04, 0); yaw = heading(h) + PI; pose.lift = 0.04 * Math.abs(Math.sin(t * 9)); } // shoves the apple uphill
     else if (t < 90.3) { p = [PIC[0], PIC[1], PIC[2] - 0.75]; yaw = 0; if (inn(t, ev.appleToEmber, ev.appleToEmber + 0.4)) { const u = seg(t, ev.appleToEmber, ev.appleToEmber + 0.4); pose.lift = 0.3 * 4 * u * (1 - u); } }
     else if (t < ev.emberOn4) p = hopArc(90.3, ev.emberOn4, [PIC[0], PIC[1], PIC[2] - 0.75], topOfBasket(0), 0.6);
@@ -452,7 +467,8 @@
     for (let i = 0; i < a.count; i++) {
       const x = r[i * 3], y = r[i * 3 + 1], u = x / 1.6 + 0.5, v = y / 1.2 + 0.5;
       let X = x, Y = y, Z = 0;
-      if (mode === 'sail') { Y = y + 0.6; Z = 0.35 * Math.sin(PI * u) * Math.sin(PI * v * 0.9) + 0.05 * Math.sin(t * 17 + u * 6 + v * 4); }
+      if (mode === 'canopy') { X = x * 0.9; Z = y; Y = 0.35 * Math.sin(PI * u) * Math.sin(PI * v) + 0.04 * Math.sin(t * 17 + u * 6 + v * 4); }
+      else if (mode === 'sail') { Y = y + 0.6; Z = 0.35 * Math.sin(PI * u) * Math.sin(PI * v * 0.9) + 0.05 * Math.sin(t * 17 + u * 6 + v * 4); }
       else if (mode === 'cape') { X = x * 0.45; Y = -(1 - v) * 0.95; Z = -0.12 - 0.35 * (1 - v) - 0.08 * Math.sin(t * 15 + v * 5 + u * 3) * (1 - v); }
       else { Z = y; Y = 0.012 + 0.03 * Math.sin(u * 9 + v * 7) * anchor; }
       a.setXYZ(i, X, Y, Z);
@@ -479,41 +495,42 @@
     if (t < ev.applePick) { const a = rollAt(rolls.apple, t, { radius: 0.09, fall: 0.35 }); ap = P(Math.min(a.h, 0.979), a.l); ap[1] += 0.09 + a.y; R.apple.rotation.set(a.ang, heading(a.h), 0, 'YXZ'); }
     else if (t < ev.appleOnTop) { const a = P(0.979, LATERAL.apple), b = local(R.basket.root, 0.25, R.basket.top + 0.09, 0.13), u = smooth(seg(t, ev.applePick, ev.appleOnTop)); ap = a.map((v, i) => lerp(v + (i === 1 ? 0.09 : 0), b[i], u)); ap[1] += 0.5 * 4 * u * (1 - u); }
     else if (t < ev.emberOn3) ap = t >= ev.blanketOn && t < ev.basketLift ? local(R.basket.root, 0, 0, 0) : local(R.basket.root, 0.25, R.basket.top + 0.09, 0.13); // inside the basket while it is stacked
-    else if (t < ev.basketLift + 0.4) ap = local(R.basket.root, 0.25, R.basket.top + 0.09, 0.13); // beside Ember, never on him
+    else if (t < ev.stoneStep - 0.4) ap = local(R.basket.root, 0.25, R.basket.top + 0.09, 0.13); // beside Ember, never on him
     else if (t < 78) ap = local(ember.root, 0.28, 0.09 + (t >= ev.climbTogether[0] ? 0 : 0), t >= ev.climbTogether[0] ? 0.25 : 0);
-    else if (t < ev.appleToEmber) ap = [PIC[0] - 0.35, PIC[1] + 0.09, PIC[2] - 0.05];
-    else ap = [PIC[0] + 0.25, PIC[1] + 0.09, PIC[2] - 0.55];
+    else if (t < ev.appleToEmber) ap = [PIC[0] - 0.6, PIC[1] + 0.09, PIC[2] - 0.4]; // beside Stick, out of his reach for the dates
+    else ap = [PIC[0] - 0.25, PIC[1] + 0.09, PIC[2] - 0.52];
     R.apple.position.set(...ap); R.apple.visible = !(t >= ev.blanketOn && t < ev.emberOn3);
     // the bottle
     let bo, bRot = [PI / 2, 0, 0];
     if (t < ev.bottleOn) bo = P(SH.stack, 0.75);
     else if (t < ev.drop2) { bo = local(R.basket.root, 0, R.basket.top + 0.17, 0); bRot = [0, R.basket.root.rotation.y, PI / 2]; }
     else if (t < ev.balanced) bo = P(SH.top2, -0.5);
-    else if (t < ev.tip) { bo = local(stick.root, -0.17, 1.05, 0.02); bRot = [0.2, stick.root.rotation.y, 0]; }
+    else if (t < ev.tip) { bo = local(R.basket.root, -0.26, R.basket.top + 0.15, -0.12); bRot = [0, R.basket.root.rotation.y, R.basket.root.rotation.z]; } // stands on the lid beside Ember
     else if (t < 78) bo = P(LM.lastStep, 1.1);
-    else { bo = [PIC[0] + 0.55, PIC[1] + 0.15, PIC[2] - 0.15]; bRot = [0, 0, 0]; const pi = ev.pours.findIndex((p) => inn(t, p - 0.15, p + 0.4)); if (pi >= 0) { const c = R.cups[pi].c.getWorldPosition(R.v2); bo = [c.x + 0.08, c.y + 0.22, c.z]; bRot = [0, 0, 1.9]; } }
+    else { bo = [PIC[0] + 0.85, PIC[1] + 0.15, PIC[2] - 0.38]; bRot = [0, 0, 0]; const pi = ev.pours.findIndex((p) => inn(t, p - 0.15, p + 0.4)); if (pi >= 0) { const c = R.cups[pi].c.getWorldPosition(R.v2); bo = [c.x + 0.08, c.y + 0.22, c.z]; bRot = [0, 0, 1.9]; } }
     if (t < ev.drop2 && t >= ev.bottleOn) {} else if (bo.length && t < 78 && t >= ev.drop2 && !(t >= ev.balanced && t < ev.tip)) bo[1] += 0.05;
     R.bottle.position.set(...bo); R.bottle.rotation.set(...bRot, 'YXZ');
     // the blanket
     const fold = (p, yaw, pitch = 0) => { R.folded.visible = true; R.cloth.visible = false; place(R.folded, p, yaw, pitch); };
-    R.tether.visible = false;
+    R.cloth.scale.set(1, 1, 1);
+    R.tether.visible = false; R.cords.forEach((m) => (m.visible = false));
+    const cord = (m, a, b) => { const d = new R.THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]); m.visible = true; m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.scale.set(1, d.length(), 1); m.quaternion.setFromUnitVectors(new R.THREE.Vector3(0, 1, 0), d.normalize()); };
     if (t < ev.blanketOn) fold(P(SH.stack, 0.7).map((v, i) => v + (i === 1 ? 0.06 : 0)), 0.3);
     else if (t < ev.blanketSnap) fold(local(R.basket.root, 0, R.basket.top + 0.06, 0), R.basket.root.rotation.y);
     else if (t < ev.capeOff) {
       R.folded.visible = false; R.cloth.visible = true;
-      if (t < ev.drop2) { // a sail high over the stack, tied on by one corner: always above his head
-        clothShape('sail', t);
-        const a = local(stick.root, 0.8, 3.0, 0.85); place(R.cloth, a, stick.root.rotation.y + 0.3 * Math.sin(t * 4));
-        R.tether.visible = t < ev.spin[0]; /* let go of when the gust spins him */ const b = local(stick.root, 0.55, 1.3, 0.7), c = local(stick.root, 0.55, 2.95, 0.85); // beside the stack, wide of his head
-        R.tether.position.set((b[0] + c[0]) / 2, (b[1] + c[1]) / 2, (b[2] + c[2]) / 2); R.tether.scale.y = Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]); R.tether.rotation.set(0, stick.root.rotation.y, 0);
+      if (t < ev.drop2) { // opens off the top of the stack on the snap and fills like a canopy high over his head; its front corners in his hands
+        clothShape('canopy', t);
+        place(R.cloth, local(stick.root, 0, 2.45, 0.55), stick.root.rotation.y); R.cloth.updateMatrixWorld(true);
+        [1, -1].forEach((sx, i) => cord(R.cords[i], stick.arms[i].hand.getWorldPosition(new R.THREE.Vector3()).toArray(), R.cloth.localToWorld(new R.THREE.Vector3(sx * 0.7, 0, 0.58)).toArray()));
       } else { clothShape('cape', t); place(R.cloth, local(stick.root, 0, 1.6, -0.06), stick.root.rotation.y, stick.root.rotation.x); }
     } else if (t < ev.balanced) fold(local(stick.root, 0.25, 1.0, 0.25), stick.root.rotation.y);
-    else if (t < ev.tip) fold(local(stick.root, 0.2, 1.05, 0.02), stick.root.rotation.y, 0.2);
+    else if (t < ev.tip) { const b = stick.spine.localToWorld(R.v.set(0, 0.36, -0.1)).toArray(); fold(b, stick.root.rotation.y, PI / 2 + (stick.spine.rotation.x || 0)); } // strapped flat to his back
     else if (t < ev.blanketFlick) fold(P(LM.lastStep, 1.5).map((v, i) => v + (i === 1 ? 0.06 : 0)), 0.8);
-    else { R.folded.visible = false; R.cloth.visible = true; clothShape('flat', t, 1 - seg(t, ev.blanketFlick, ev.blanketFlick + 0.6)); place(R.cloth, PIC, 0); } // flicked out flat on its frame
-    // signs (Dot's right hand, held well to the side so the card never crosses a head)
+    else { R.folded.visible = false; R.cloth.visible = true; clothShape('flat', t, 1 - seg(t, ev.blanketFlick, ev.blanketFlick + 0.6)); place(R.cloth, PIC, 0); R.cloth.scale.set(1.75, 1, 1.4); } // flicked out flat on its frame
+    // signs: held up in Dot's right hand, the card out beside his head, never across one
     R.sign1.root.visible = dt.sign === 1; R.sign2.root.visible = dt.sign === 2;
-    if (dt.sign) { const s = dt.sign === 1 ? R.sign1 : R.sign2; place(s.root, local(dot.root, -0.85, dt.sign === 2 ? 0.45 : 0.75, 0.25), dot.root.rotation.y); }
+    if (dt.sign) { const s = dt.sign === 1 ? R.sign1 : R.sign2; const y = dot.root.rotation.y, h = dot.arms[1].hand.getWorldPosition(R.v2); place(s.root, [h.x - 0.3 * Math.cos(y), h.y, h.z + 0.3 * Math.sin(y)], y); } /* card held out beside his head */ // the pole in his hand
     // butterfly: flutters in from the side above the stack, lands on the apple, flies off when it tips
     const ap3 = R.apple.position;
     if (inn(t, 54.2, ev.tip + 1.2)) {
@@ -544,8 +561,8 @@
     R.pieces.forEach((b, i) => {
       b.visible = shown && t >= ev.bread[0] && !(t < ev.bread[1] && i === 2);
       const k = 1 - 0.25 * (t >= ev.eat[0]) - 0.25 * (t >= ev.eat[1]);
-      const [x, z] = t < ev.bread[1] ? [[-0.05, 0], [0.12, 0], [0, 0]][i] : [[-0.4, 0.22], [0.4, 0.22], [0, -0.32]][i];
-      b.position.set(x, 0.06, z - (t < ev.bread[1] ? 0 : 0.05)); b.scale.setScalar(k);
+      const [x, z] = t < ev.bread[1] ? [[0.45, -0.27], [0.62, -0.27], [0.55, -0.27]][i] : [[-0.45, 0.38], [0.45, 0.38], [0, -0.42]][i];
+      b.position.set(x, 0.06, z); b.scale.setScalar(k);
     });
     R.napkins.forEach((n) => (n.visible = shown && t >= ev.bread[1]));
     R.dates.forEach((d, i) => (d.visible = shown && t >= ev.dates[0] + 0.1 * i));
@@ -575,7 +592,9 @@
   // ================= cameras: the score's 28 shots, each a rig (re-staged for 9:16) =================
   const AV = Object.values(S.markers).filter((m) => m && m.sync === 'av').map((m) => m.t);
   // a cut that falls within 0.3 s of a hit moves onto the hit's frame (two sharp changes would fight in verify)
-  const SHOTS = S.shots.map((s) => { const hit = s.t > 0 && AV.find((a) => Math.abs(a - s.t) > 1e-6 && Math.abs(a - s.t) < 0.3); /* the opening shot stays at 0 */ return hit ? { ...s, t: hit, movedFrom: s.t } : s; });
+  // new shots for the leaf payoff (to be added to score.js; skipped here once the score has them)
+  const EXTRA = [{ t: 60.5, name: 'dotSighMedium' }, { t: 61.2, name: 'leafClose' }].filter((e) => !S.shots.some((s) => s.name === e.name));
+  const SHOTS = [...S.shots, ...EXTRA].sort((a, b) => a.t - b.t).map((s) => { const hit = s.t > 0 && AV.find((a) => Math.abs(a - s.t) > 1e-6 && Math.abs(a - s.t) < 0.3); /* the opening shot stays at 0 */ return hit ? { ...s, t: hit, movedFrom: s.t } : s; });
   const CUT_HITS = AV.filter((a) => SHOTS.some((s) => s.name !== 'sideTrackPan' && Math.abs(s.t - a) < 1e-6)); // sideTrackPan continues sideTrack: no cut
   const frame = (t) => Math.round(t * S.FPS);
   const JOLT_GAIN = { [ev.appleThuds[0]]: 3, [ev.rocks2[0]]: 4.5 }; // the hook's tiny far thud, and the chase cam's busy background
@@ -596,9 +615,9 @@
     let c;
     switch (s.name) {
       case 'grassLevel': case 'tiltUpHill': {
-        const feet = P(SH.foot, -0.1), pos = [feet[0] - 0.35, 0.32, feet[2] + 1.35];
-        const look0 = add(P(0.9, 0), [0, 0.25, 0]), look1 = add(P(0.25), [0, 1.0, 0]);
-        c = { pos, look: s.name === 'grassLevel' ? look0 : mix(look0, look1, ease.inOutCubic(u)), fov: 40 };
+        const feet = P(SH.foot, -0.1), pos = [feet[0] - 2.2, 0.35, feet[2] + 4.1]; // low, a step back: Stick whole, hands on the basket
+        const look0 = mix(add(feet, [0, 1.0, 0]), add(P(0.9, 0), [0, 0.45, 0]), 0.25), look1 = [TREE[0], TREE[1] + 3, TREE[2]];
+        c = { pos, look: s.name === 'grassLevel' ? look0 : mix(look0, look1, ease.inOutCubic(seg(t, 2.0, 5.4))), fov: 40 }; // the tilt reaches the tree before the cut
         if (TALL) c.fov = 62;
         break;
       }
@@ -616,38 +635,57 @@
         if (TALL) { c.pos = [anchor[0] + 8, anchor[1] + 2.2, anchor[2] + 1.0]; c.fov = 64; }
         void frozen; break;
       }
-      case 'bushMedium': c = { pos: add(BUSH, [3.4, 1.9, 4.0]), look: add(BUSH, [-0.6, 0.6, -1.4]), fov: 38 }; if (TALL) { c.pos = add(BUSH, [2.6, 2.6, 5.0]); c.look = add(BUSH, [-0.4, 0.9, -1.6]); c.fov = 64; } break;
-      case 'dotReverse': c = { pos: loc(R.dot.root, 0.7, 2.0, -2.8), look: add(sp, [0, 1.1, 0]), fov: 40 }; if (TALL) { c.pos = loc(R.dot.root, -0.3, 2.3, -3.8); c.look = add(mix(dp, sp, 0.4), [0, 1.1, 0]); c.fov = 64; } break;
+      case 'bushMedium': { // side-on to the line bush to Stick, so the bush, Ember and Stick read apart
+        const a = BUSH, b = P(SH.pebble, -0.1), m = [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2], n = Math.hypot(b[0] - a[0], b[2] - a[2]);
+        let q = [-(b[2] - a[2]) / n, (b[0] - a[0]) / n]; if (q[1] < 0) q = [-q[0], -q[1]];
+        const k = TALL ? 12.5 : 7.5, px = m[0] + q[0] * k, pz = m[2] + q[1] * k;
+        c = { pos: [px, groundY(px, pz) + 1.6, pz], look: [m[0], groundY(m[0], m[2]) + 0.9, m[2]], fov: TALL ? 60 : 38 };
+        break;
+      }
+      case 'dotReverse': c = { pos: loc(R.dot.root, 0.9, 2.3, -3.9), look: add(sp, [0, 1.9, 0]), fov: 42 }; if (TALL) { c.pos = loc(R.dot.root, 0.2, 2.7, -4.8); c.look = add(mix(dp, sp, 0.22), [0, 1.0, 0]); c.fov = 64; } break;
       case 'chaseCam': {
         const h = R.stickH && t < ev.drop2 ? SH.top2 : basketH(t), d = chordDir(h);
         const sd = Math.hypot(d[0], d[2]), side = [-d[2] / sd * SIDE, 0, d[0] / sd * SIDE]; // off to the side, so Stick running behind never fills the lens
-        const pos = [bp[0] - d[0] * 3.2 + side[0], bp[1] + 2.0 - d[1] * 3.2, bp[2] - d[2] * 3.2 + side[2]];
+        const pos = [bp[0] - d[0] * 3.2 + side[0], bp[1] + lerp(0.6, 2.0, smooth(seg(t, ev.drop2 - 0.2, ev.drop2 + 0.4))) - d[1] * 3.2, /* under the sail while it flies */ bp[2] - d[2] * 3.2 + side[2]];
         c = { pos, look: [bp[0] + d[0] * 2.5, bp[1] + d[1] * 2.5 + 0.1, bp[2] + d[2] * 2.5], fov: 50, jolt: 2 };
         if (TALL) c.fov = 72; break;
       }
       case 'streamMedium': c = { pos: add(P(1.0), [4.8, 1.7, 3.6]), look: add(P(0.93), [-0.6, 0.6, 0]), fov: 38 }; if (TALL) { c.pos = add(P(1.0), [3.0, 2.4, 6.0]); c.look = add(P(0.93), [-0.6, 0.9, 0]); c.fov = 66; } break;
       case 'climbSide': c = { pos: add(sp, [6.5, 1.7, 1.2]), look: add(sp, [0, 1.6, -0.6]), fov: 36 }; if (TALL) { c.pos = add(sp, [5.5, 1.9, 2.0]); c.fov = 62; } break;
       case 'climbLowBehind': {
-        const d = chordDir(R.stickH || 0.1), k = lerp(3.4, 2.2, u);
-        c = { pos: [sp[0] + d[0] * k + 0.9, sp[1] + d[1] * k + 1.1, sp[2] + d[2] * k], look: add(sp, [0, 2.2, 0]), fov: 44 };
-        if (TALL) c.fov = 66; break;
+        const k = TALL ? lerp(5.8, 3.8, u) : lerp(4.2, 3.0, u), px = sp[0] - 1.0 * k, pz = sp[2] + 0.05 * k; // low and to his left: his head and the stack against the sky, clear of the tree
+        c = { pos: [px, groundY(px, pz) + 1.0, pz], look: add(TALL ? mix(sp, dp, 0.5) : sp, [0, 2.0, 0]), fov: TALL ? 68 : 40 };
+        break;
       }
-      case 'hilltopHigh': c = { pos: s.t > 80 ? [4, 13, -29.5] : [4, 14, -36], look: [0, 1.5, -10], fov: 46 }; if (TALL) c.fov = 70; break; // clear of the canopy
-      case 'craneToStream': { const v = ease.inOutCubic(u); c = { pos: mix([3, 7, -12], [4.5, 1.2, 6.0], v), look: mix(add(P(0.85), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v), fov: 40 }; if (TALL) { c.look = mix(add(P(0.95), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v); c.fov = 64; } break; }
-      case 'pathMedium': c = { pos: add(dp, [4.2, 3.4, 3.8]), look: add(dp, [0, 0.9, 0]), fov: 36 }; if (TALL) { c.pos = add(dp, [3.6, 2.2, 5.0]); c.fov = 62; } break;
+      case 'hilltopHigh': {
+        if (s.t < 80) { // over Dot's shoulder at the top, his reaching hands in the foreground; a long lens follows roll 3 down
+          const a = rollAt(rolls.roll3, Math.min(t, ev.launch - 0.4), { radius: 0.22 }), w = smooth(seg(t, ev.tip + 0.2, ev.launch - 0.4)); /* the lens settles before the launch, so the launch and landing are the sharpest changes */
+          const stack = add(P(LM.lastStep), [0, 1.7, 0]), ball = add(P(a.h, a.l), [0, 0.35, 0]);
+          c = { pos: loc(R.dot.root, -0.75, 1.05, -0.6), look: mix(stack, ball, w), fov: lerp(TALL ? 60 : 38, TALL ? 34 : 22, w) };
+        } else if (t < ev.tumble[1] + 0.15) { // a chase cam on Ember's tumble
+          const a = rollAt(rolls.ember, t, { radius: 0.15 }), d = chordDir(clamp(a.h, 0.04, 0.96)), sd = Math.hypot(d[0], d[2]);
+          const e = wp(R.ember.root), side = [(-d[2] / sd) * 0.9, 0, (d[0] / sd) * 0.9];
+          c = { pos: [e[0] - d[0] * 1.9 + side[0], e[1] + 0.8 - d[1] * 1.9, e[2] - d[2] * 1.9 + side[2]], look: [e[0] + d[0] * 0.5, e[1] + d[1] * 0.5 + 0.2, e[2] + d[2] * 0.5], fov: TALL ? 66 : 46 };
+        } else { const E = P(1, emberLane(1)); c = { pos: add(E, [1.5, 0.8, 1.6]), look: add(E, [0, 0.6, 0]), fov: TALL ? 64 : 34 }; } // ends close on his star
+        break;
+      }
+      case 'dotSighMedium': c = { pos: loc(R.dot.root, 0.7, 1.4, -3.6), look: loc(R.dot.root, 0, 1.15, 0), fov: TALL ? 58 : 36 }; break;
+      case 'leafClose': { const ch = R.stick.spine.localToWorld(new R.THREE.Vector3(0, 0.3, 0)).toArray(); c = { pos: add(ch, TALL ? [0.5, 2.2, 0.7] : [0.6, 1.3, 0.6]), look: add(ch, [0, 0.1, 0]), fov: TALL ? 60 : 36 }; break; }
+      case 'craneToStream': { const v = ease.inOutCubic(seg(t, ev.land3 + 0.35, s.move[1])); /* holds for the landing */ c = { pos: mix([3, 7, -12], [4.5, 1.2, 6.0], v), look: mix(add(P(0.85), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v), fov: 40 }; if (TALL) { c.look = mix(add(P(0.95), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v); c.fov = 64; } break; }
+      case 'pathMedium': c = { pos: add(dp, [4.2, 3.4, 3.8]), look: add(dp, [0, 0.9, 0]), fov: 36 }; if (TALL) { c.pos = add(dp, [4.6, 3.4, 4.4]); c.fov = 62; } break;
       case 'streamTwoShot': { // from the side, downstream: both of them and the stone, a slow push in
         const m = [(sp[0] + STONE[0]) / 2 + (TALL ? 0.4 : 0), 0, (sp[2] + STONE[1]) / 2], look = [m[0], 0.85, m[2]];
-        c = { pos: mix([m[0] + 5.5, 2.0, m[2] + 3.0], look, 0.18 * smooth(u)), look, fov: 40 };
-        if (TALL) { c.pos = mix([m[0] + 4.0, 2.4, m[2] + 5.0], look, 0.15 * smooth(u)); c.fov = 64; } break;
+        c = { pos: mix([m[0] + 5.5, 2.8, m[2] + 3.0], look, 0.18 * smooth(u)), look, fov: 40 };
+        if (TALL) { c.pos = mix([m[0] + 6.6, 3.2, m[2] + 3.6], look, 0.15 * smooth(u)); c.fov = 64; } break;
       }
       case 'craneUp': { // from behind and above, so the two of them stand side by side across the path
         const m = [(sp[0] + dp[0]) / 2, (sp[1] + dp[1]) / 2, (sp[2] + dp[2]) / 2], f = loc(st, 0, 0, 1), b = [sp[0] - f[0], 0, sp[2] - f[2]];
         const k = TALL ? 7 : 6; c = { pos: add(m, [b[0] * k, lerp(2.4, 5, smooth(u)), b[2] * k]), look: add(m, [0, 0.9, 0]), fov: TALL ? 62 : 38 }; break; }
       case 'picnicMedium': c = { pos: add(PIC, [0.3, 2.3, 4.8]), look: add(PIC, [0, 0.75, 0]), fov: 38 }; if (TALL) { c.pos = add(PIC, [0.3, 2.8, 5.6]); c.fov = 60; } break;
-      case 'shareClose': c = { pos: add(PIC, [0.2, 1.7, 1.9]), look: add(PIC, [0, 0.05, 0]), fov: 40 }; if (TALL) { c.pos = add(PIC, [0.2, 2.0, 2.2]); c.fov = 60; } break;
+      case 'shareClose': /* 3/4 high from behind Dot */ c = { pos: add(PIC, [2.5, 2.7, -2.7]), look: add(PIC, [-0.3, 0.3, -0.15]), fov: 40 }; if (TALL) { c.pos = add(PIC, [3.0, 3.6, -2.4]); c.look = add(PIC, [0.15, 0.3, -0.1]); c.fov = 64; } break;
       case 'hilltopWide': c = { pos: [-3, 11.5, -40], look: [1, 1, 8], fov: 45 }; if (TALL) c.fov = 70; break;
       case 'basketMedium': c = { pos: add(BASKET_PIC, [2.4, 1.5, 2.6]), look: add(BASKET_PIC, [-0.5, 0.35, -0.6]), fov: 38 }; if (TALL) { c.pos = add(BASKET_PIC, [2.0, 1.9, 3.4]); c.fov = 62; } break;
-      case 'dotSign': c = { pos: loc(R.dot.root, 2.4, 1.6, -2.4), look: loc(R.dot.root, -0.2, 1.0, 0.8), fov: 40 }; if (TALL) { c.pos = loc(R.dot.root, 2.2, 1.8, -3.0); c.fov = 62; } break;
+      case 'dotSign': c = { pos: loc(R.dot.root, -1.4, 1.9, 2.2), look: loc(R.dot.root, -0.5, 1.2, 0.2), fov: 40 }; if (TALL) { c.pos = loc(R.dot.root, -1.3, 2.1, 2.6); c.fov = 60; } break;
       default: c = { pos: add(PIC, [0, 1.9, 6.4]), look: add(PIC, [0, 1.2, 1.0]), fov: 38 }; if (TALL) c.fov = 62; // endCard
     }
     return c;
@@ -723,7 +761,7 @@
       const cs = TALL ? Math.round(W * 0.062) : Math.round(H * 0.052 * 1.35);
       const yTop = G.SAFE.y + cs * 1.4, yBot = G.SAFE.y + G.SAFE.h - cs * (TALL ? 1.2 : 0.8);
       const clash = (y) => heads.some((d) => d.front && d.c[1] + d.r > y - cs * 1.3 && d.c[1] - d.r < y + cs * 0.5 && d.c[0] > G.SAFE.x && d.c[0] < G.SAFE.x + G.SAFE.w);
-      let cy = TALL ? yTop : yBot;
+      let cy = TALL || shotAt(t).name === 'climbLowBehind' ? yTop : yBot; // 16:9 climbLowBehind: over the sky, not the blanket
       if (clash(cy)) { const o = cy === yTop ? yBot : yTop; if (!clash(o)) cy = o; else if (heads.some((d) => d.who !== 'ember' && d.front && d.c[1] + d.r > cy - cs * 1.3 && d.c[1] - d.r < cy + cs * 0.5)) cy = o; } // never put words across a head (Stick's or Dot's before Ember's)
       Subs.draw(ctx, t, CAPS, { style: 'pop', size: cs, y: cy });
       if (t >= ev.endCard) { // end card titles, in the sky above them

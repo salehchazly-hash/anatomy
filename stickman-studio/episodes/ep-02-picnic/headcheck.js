@@ -23,16 +23,19 @@ const html = fs.readFileSync('index.html', 'utf8').replace('</body>', `<pre id="
     for (const d of globalThis.HEAD_DISCS || []) {
       if (d.r < 7) continue; // a head under 14 px across (a far figure in a wide shot): nothing can read there
       const r = d.r * k, x0 = Math.round(d.c[0] * k - r), y0 = Math.round(d.c[1] * k - r), n = Math.max(1, Math.round(2 * r));
-      if (x0 < 0 || y0 < 0 || x0 + n > cv.width || y0 + n > cv.height) continue; // off frame
-      const px = x.getImageData(x0, y0, n, n).data;
+      // a head partly off the frame: test the part that shows
+      const ax = Math.max(0, x0), ay = Math.max(0, y0), bx = Math.min(cv.width, x0 + n), by = Math.min(cv.height, y0 + n);
+      if (bx - ax < 2 || by - ay < 2) continue; // wholly off frame
+      const cw = bx - ax, px = x.getImageData(ax, ay, cw, by - ay).data;
       let bad = 0, tot = 0;
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      for (let j = ay - y0; j < by - y0; j++) for (let i = ax - x0; i < bx - x0; i++) {
         if ((i - r) ** 2 + (j - r) ** 2 > r * r) continue;
-        const o = (j * n + i) * 4; tot++;
+        const o = ((j - (ay - y0)) * cw + (i - (ax - x0))) * 4; tot++;
         const R = px[o], G = px[o + 1], B = px[o + 2];
         const ink = Math.max(R, G, B) <= 95, teal = G > R + 40 && B > R + 25; // 'hood': Dot's head may show his own teal hood
         if (d.kind === 'orange' ? !(Math.max(R, G, B) < 70 || (R > G && G >= B && R - B > 40)) : !(ink || (d.kind === 'hood' && teal))) bad++;
       }
+      if (tot < 8) continue; // a sliver at the edge: too little shows to read
       seen.n++;
       if (bad / tot > 0.03) out.push({ t, who: d.who, frac: +(bad / tot).toFixed(2) });
     }

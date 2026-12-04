@@ -79,8 +79,8 @@ export function makeCast(THREE) {
       hp.joint.position.set(side * B.hipW, 0, 0);
       hp.joint.rotation.order = 'XZY';
       hp.end.add(kn.joint);
-      const foot = part(new THREE.SphereGeometry(B.r * 1.4, 12, 8), PAL.ink);
-      foot.scale.set(1, 0.7, 1.8); foot.position.z = B.r; kn.end.add(foot);
+      const foot = part(new THREE.SphereGeometry(B.r * 1.7, 16, 10), PAL.ink, { outline: 0.008 }); // a round shoe cap
+      foot.scale.set(1, 0.75, 1.35); foot.position.z = B.r * 0.7; kn.end.add(foot);
       hips.add(hp.joint);
       return { side, hip: hp.joint, knee: kn.joint, foot: kn.end };
     });
@@ -199,7 +199,8 @@ export function makeCast(THREE) {
     x.fillStyle = PAL.ink; x.textAlign = 'center'; x.textBaseline = 'middle';
     let size = 96; x.font = `${size}px "Permanent Marker", sans-serif`;
     while (x.measureText(text).width > c.width * 0.88 && size > 30) { size -= 4; x.font = `${size}px "Permanent Marker", sans-serif`; }
-    x.fillText(text, c.width / 2, c.height / 2);
+    x.lineWidth = size * 0.09; x.strokeStyle = PAL.ink; x.lineJoin = 'round';
+    x.strokeText(text, c.width / 2, c.height / 2); x.fillText(text, c.width / 2, c.height / 2); // stroked: bold enough to read on a phone
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     for (const s of [1, -1]) {
       const face = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.96, h * 0.92), new THREE.MeshBasicMaterial({ map: tex }));
