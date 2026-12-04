@@ -1,5 +1,5 @@
 // Halal dev check (3D): render frames in headless Chrome and assert that every head is still plain after the whole
-// frame is drawn (three.js scene + captions + symbols): Stick's head disc stays ink (kind 'ink'), Dot's ink or her own teal hood (kind 'hood'), and
+// frame is drawn (three.js scene + captions + symbols): Stick's head disc stays ink (kind 'ink'), Dot's ink or his own teal hood (kind 'hood'), and
 // Ember's body, which is his head, stays plain orange (kind 'orange': orange shades or shadow only), i.e. no prop,
 // butterfly, leaf, sign, symbol or caption ever shows on a head. film.js publishes HEAD_DISCS each frame.
 // Times: every 0.1 s, plus every frame where props pass near heads (the sign and sail 31.9-37 s, the stack,
@@ -30,7 +30,7 @@ const html = fs.readFileSync('index.html', 'utf8').replace('</body>', `<pre id="
         if ((i - r) ** 2 + (j - r) ** 2 > r * r) continue;
         const o = (j * n + i) * 4; tot++;
         const R = px[o], G = px[o + 1], B = px[o + 2];
-        const ink = Math.max(R, G, B) <= 95, teal = G > R + 40 && B > R + 25; // 'hood': Dot's head may show her own teal hood
+        const ink = Math.max(R, G, B) <= 95, teal = G > R + 40 && B > R + 25; // 'hood': Dot's head may show his own teal hood
         if (d.kind === 'orange' ? !(Math.max(R, G, B) < 70 || (R > G && G >= B && R - B > 40)) : !(ink || (d.kind === 'hood' && teal))) bad++;
       }
       seen.n++;

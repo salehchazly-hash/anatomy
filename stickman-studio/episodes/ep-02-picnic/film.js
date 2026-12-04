@@ -715,7 +715,7 @@
       renderGL(t, ctx.canvas.width, ctx.canvas.height);
       ctx.drawImage(R.canvas, 0, 0, W, H);
       const sd = disc(R.stick.head, R.stick.headR), dd = disc(R.dot.head, R.dot.headR), ed = disc(R.ember.body, 0.15);
-      const heads = [{ who: 'stick', kind: 'ink', ...sd }, { who: 'dot', kind: 'hood', ...dd }]; // Dot's own open hood may show round her head
+      const heads = [{ who: 'stick', kind: 'ink', ...sd }, { who: 'dot', kind: 'hood', ...dd }]; // Dot's own open hood may show round his head
       if (!R.emberHidden) heads.push({ who: 'ember', kind: 'orange', ...ed, r: ed.r * 0.6 / 0.8 });
       globalThis.HEAD_DISCS = heads.filter((h) => h.front).map((h) => ({ who: h.who, kind: h.kind, c: h.c, r: h.kind === 'orange' ? h.r : 0.8 * h.r }));
       if (t < ev.endCard) for (const s of SYMBOLS) if (inn(t, s.t[0], s.t[1])) symbolAt(ctx, s.kind, s.who === 'stick' ? sd : ed, heads.filter((h) => h.who !== s.who), s.t[0], t);
