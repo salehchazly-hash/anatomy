@@ -27,7 +27,7 @@ first frame, no title card.
 | # | time | beat | what happens |
 |---|---|---|---|
 | 1 | 0–10 s | Hook + want | The apple rolls to Stick's foot. Narrator sets it up. Stick puts the apple on the basket and looks up the hill; Dot waves, tiny, from under the tree. |
-| 2 | 10–26 s | Roll 1 (short) | "Easy." Ember hops onto the lid for a ride. Stick climbs a third of the way, steps on a pebble, and the basket rolls a short way into the bush, with Ember on it. Ember pops out with a leaf on its head. |
+| 2 | 10–26 s | Roll 1 (short) | "Easy." Ember hops onto the lid for a ride. Stick climbs a third of the way, steps on a pebble, and the basket rolls a short way into the bush, with Ember on it. Ember pops out with a leaf caught on its leg. |
 | 3 | 26–44 s | Roll 2 (faster, further) | Stick stacks the blanket and bottle on top too: "One trip." He climbs three quarters of the way. Dot holds up a sign: "Need a hand?" Stick waves: "Got it!" A gust opens the blanket like a sail and spins him round. The basket rolls fast, bounces off rocks, passes the bush, and stops at the stream's edge with a spinning Ember on top. |
 | 4 | 44–62 s | Roll 3 (all the way) | Everything balanced at once, very slowly. Stick reaches the last step under the tree. A butterfly lands on the apple at the top of the stack, and the stack sways and falls. The basket tumbles the whole hill, flies off a rock, and lands upright on the stepping stone. Stick slides down on his back and ends flat at the bottom. A leaf drifts onto his chest. |
 | 5 | 62–74 s | Turn | Dot walks all the way down, lifts the basket, and holds out one handle: "It has two handles." Stick sits up and takes the other: "One each?" |
@@ -60,7 +60,7 @@ About 45 spoken words in 100 s; everything else is acting. Times are when the li
 - 12.0 Climbing: footsteps in the grass, a steady rhythm. Ember bobs on the lid.
 - 16.0 SFX: a pebble crunches under Stick's foot. He wobbles, arms windmilling, and the basket bumps out of his arms.
 - 17.5 The basket rolls down the path: thud-thud-thud with grass swishes, Ember holding on. It ends in the bush with a big leafy rustle.
-- 21.0 Ember pops up out of the bush (soft pop), a leaf on its head, "?" beside it.
+- 21.0 Ember pops up out of the bush (soft pop), a leaf caught on its leg, "?" beside it.
 - 23.0 Stick jogs down (fast footsteps), lifts the basket out, brushes it off, and nods: still fine.
 
 ### Scene 3 — Roll 2 (26–44 s)
@@ -75,7 +75,7 @@ About 45 spoken words in 100 s; everything else is acting. Times are when the li
 - 42.5 Stick runs past the bush with the blanket flapping over his head like a cape, stops, and pulls it off.
 
 ### Scene 4 — Roll 3 (44–62 s)
-- 44.0 Stick is at the bottom again. He balances everything: the basket on his head, the blanket under one arm, the bottle under the other. Ember climbs on top holding the apple.
+- 44.0 Stick is at the bottom again. He holds the whole stack above his head in both hands, with the blanket strapped to his back and the bottle hung from his scarf. Ember climbs on top of the basket holding the apple.
 - 46.0 **STICK:** "Slow. And. Steady."
 - 47.0 A very slow climb: careful footsteps, one at a time, with the wind dropping to almost nothing. A sweat drop beside Stick's head.
 - 53.0 He reaches the last step, the tree root right below the tree. Dot reaches both hands out to help.
