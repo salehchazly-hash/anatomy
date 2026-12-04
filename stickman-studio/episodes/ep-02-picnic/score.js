@@ -78,7 +78,7 @@
     butterfly: [55.05, 55.25], butterflyLand: 55.25, sways: [55.55, 55.85, 56.15], tip: 56.4, roll3: [56.4, 58.4],
     launch: 57.4, air: [57.4, 58.4], land3: 58.4, slide: [56.9, 59.6], slideStop: 59.6, leaf: [60.3, 61.7], leafLand: 61.7, dotSigh: 60.8,
     // 5 turn
-    dotWalk: [62.0, 65.3], stoneStep: 65.5, basketLift: 66.0, twoHandles: 67.0, sitUp: 69.0, leafOff: 69.2,
+    dotWalk: [62.5, 65.3], stoneStep: 65.5, basketLift: 66.0, twoHandles: 67.0, sitUp: 69.0, leafOff: 69.2,
     oneEach: 70.5, nod: 71.8, takeHandle: 72.0, emberApple: 72.3,
     // 6 payoff
     climbTogether: [74.0, 78.6], blanketFlick: T(39, 2), bread: [80.6, 81.0], dates: [81.3, 82.1], pours: [82.3, 82.8, 83.3],
@@ -240,7 +240,7 @@
     { t: T(30), name: 'hillWide', note: 'the leaf drifts the length of the hill onto Stick; Dot sighs on top' },
     { t: 60.5, name: 'dotSighMedium', note: 'Dot sighs on top of the hill' },
     { t: 61.2, name: 'leafClose', note: 'the leaf settles on Stick' },
-    { t: T(31), name: 'pathMedium', note: 'Dot walks down the path, satchel bouncing' },
+    { t: 62.4, name: 'pathMedium', note: 'Dot walks down the path, satchel bouncing' },
     { t: T(33), name: 'streamTwoShot', move: [T(33), T(37)], note: 'ground level: Stick lying in the foreground, Dot on the stone holding out a handle; slow push in' },
     { t: T(37), name: 'craneUp', move: [T(37), T(39)], note: 'rises alongside them as they climb, valley opening below' },
     { t: T(39), name: 'picnicMedium', note: 'blanket flicked out under the tree' },
