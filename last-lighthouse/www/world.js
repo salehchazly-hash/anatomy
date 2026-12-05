@@ -502,6 +502,8 @@ export function makeBoat() {
   const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, L * 0.92), new THREE.MeshStandardMaterial({ map: TEX.wood, color: '#6a6458' })); for (const s of [-1, 1]) { const r = rail.clone(); r.position.set(s * B / 2 * 0.97, D - 0.68, 0.3); g.add(r); }
   const deckM = new THREE.MeshStandardMaterial({ map: TEX.wood, color: '#7d7b72', roughness: 0.45 });
   const deck = new THREE.Mesh(new THREE.BoxGeometry(B * 0.9, 0.08, L * 0.72), deckM); deck.position.set(0, 0.35, 0.7); deck.receiveShadow = true; g.add(deck);
+  const fd = [], fi = []; for (let i = 0; i <= 12; i++) { const a = i * (nv + 1), b = a + nv; fd.push(pos[a * 3], pos[a * 3 + 1] - 0.03, pos[a * 3 + 2], pos[b * 3], pos[b * 3 + 1] - 0.03, pos[b * 3 + 2]); if (i < 12) fi.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fd, 3)); fg.setIndex(fi); fg.computeVertexNormals(); const fore = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: '#4a4a44', roughness: 0.6, side: THREE.DoubleSide })); fore.receiveShadow = true; g.add(fore); // foredeck: keeps the sea out of the bow
   // wheelhouse
   const whM = new THREE.MeshStandardMaterial({ map: TEX.hull, color: '#c8d0c8', roughness: 0.55, metalness: 0.3 });
   const wh = new THREE.Group(); wh.position.set(0, 0.39, 0.2); g.add(wh);
@@ -514,7 +516,7 @@ export function makeBoat() {
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.03, 8, 24), new THREE.MeshStandardMaterial({ map: TEX.wood, color: '#6b5034' })); wheel.position.set(0, 1.05, -0.62); wheel.rotation.x = -0.35; wh.add(wheel);
   const radio = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, 0.25), new THREE.MeshStandardMaterial({ map: TEX.radio, roughness: 0.6 })); radio.position.set(0.6, 1.1, -0.65); wh.add(radio);
   const cabinLamp = new THREE.PointLight('#ffad55', 3, 6, 1.6); cabinLamp.position.set(0, 1.6, 0); wh.add(cabinLamp);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd59a' })); bulb.position.set(0, 1.72, 0); wh.add(bulb);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd59a' })); bulb.position.set(0, 1.72, -0.55); wh.add(bulb);
   // stern fuel drums + rope coil
   const drumM = new THREE.MeshStandardMaterial({ map: TEX.drum, roughness: 0.55, metalness: 0.5 });
   for (let i = 0; i < 4; i++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 18), drumM); d.position.set(-0.75 + i * 0.5, 0.82, 3.3); d.castShadow = true; g.add(d); }

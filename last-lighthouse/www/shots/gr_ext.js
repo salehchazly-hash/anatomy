@@ -125,14 +125,14 @@ mount({ update(t) {
     st.hemi.intensity = lerp(0.42, 0.25, off);
     cm(t, 250.7, 260.1, P(30, 12, 40), P(24, 14, 32), P(0, 24, 0), P(0, 25, 0), 36);
   } else if (sub === 'depart') { // 274.4-284 tracking to wide: the boat leaves the dark rock, steering north
-    K.root.visible = false; on = 0;
+    K.root.visible = false; on = 0; w.cot.winM.emissiveIntensity = 0; w.cot.light.intensity = 0;
     const k = clamp01((t - 274.0) / 11), B = w.boat.group; const a = lerp(0, 1.4, k);
     B.position.set(lerp(5.5, -38, ease2(k)), B.position.y, 30.5 + Math.sin(a) * 16 - k * 6); B.rotation.y = lerp(0.04, 1.2, ease2(k));
     w.boat.cabinLamp.intensity = 4;
     const bp = B.position, near = ease2(clamp01((t - 277.5) / 6.5));
     cam.position.set(bp.x + lerp(7, 40, near), lerp(2.8, 26, near), bp.z + lerp(4, 60, near)); cam.lookAt(lerp(bp.x, -10, near), lerp(1.8, 10, near), lerp(bp.z, 0, near)); cam.fov = 40; cam.updateProjectionMatrix();
   } else if (sub === 'darkrock') { // 284-289.6 worlds do not end when the lights go out: the dark tower behind
-    K.root.visible = false; on = 0; w.cot.winM.emissiveIntensity = 0; w.cot.light.intensity = 0; w.boat.group.visible = false;
+    K.root.visible = false; on = 0; w.cot.winM.emissiveIntensity = 0; w.cot.light.intensity = 0; w.cot.smoke.visible = false; w.boat.group.visible = false;
     cm(t, 283.7, 289.9, P(-110, 3, 120), P(-120, 3.5, 135), P(0, 15, 0), P(0, 15, 0), 30);
   }
   lh.set(on, 0, 0); lh.lens.rotation.y = lh.beams.rotation.y = rot; w.sea.userData.u.lampOn.value = on;

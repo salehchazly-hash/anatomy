@@ -92,7 +92,7 @@ mount({ update(t) {
       pose(M, { lean: -0.05 * lift, headPitch: lerp(-0.1, -0.35, lift), eye: { open: 1.05, lid: 0.1, tilt: sub === 'lift' ? 0.1 * clamp01((t - 586) / 1) : 0.12 } }); holdLamp(lift);
       if (sub === 'laugh') { const lg = clamp01((t - 594) / 0.6) * clamp01((601 - t) / 1.5), sh = Math.sin(t * 13) * lg; pose(K, { lean: -0.08 * lg + sh * 0.02, headPitch: 0.3 - 0.45 * lg, bob: sh * 0.012, eye: { open: 0.9, lid: 0.45 * lg, tilt: 0.25 * lg }, armL: { sx: 0.05, sz: 0.18 + sh * 0.03, ex: -0.3 }, armR: { sx: 0.05, sz: 0.18 - sh * 0.03, ex: -0.3 } }); }
       else pose(K, { lean: 0.12, headPitch: 0.45, eye: { open: 1, lid: 0.1 } });
-      const G = gh(0.8, -0.2); if (sub === 'lift') cm(t, 577.9, 589.1, P(-1.7, G + 1.0, 1.5), P(-1.4, G + 0.95, 1.2), P(0.8, G + 0.85, 0), P(0.8, G + 0.95, 0), 38);
+      const G = gh(0.8, -0.2); if (sub === 'lift') w.sea.position.y = -0.4; if (sub === 'lift') cm(t, 577.9, 589.1, P(-1.7, G + 1.0, 1.5), P(-1.4, G + 0.95, 1.2), P(0.8, G + 0.85, 0), P(0.8, G + 0.95, 0), 38);
       else if (sub === 'laugh') cm(t, 588.5, 600.3, P(-0.8, G + 1.5, 1.8), P(-0.5, G + 1.6, 2.6), P(1.0, G + 1.4, 0.3), P(0.8, G + 1.2, 0.0), 38);
       else cm(t, 599.7, 609.7, P(-4, 2.2, 6), P(-10, 9, 22), P(0.8, 0.8, -0.1), P(0, 2, -6), 40);
     }
@@ -110,7 +110,7 @@ mount({ update(t) {
     } else if (sub === 'answer' || sub === 'sosFar') { // far south a light answers; three long, three short, three long
       const a = sub === 'answer' ? clamp01((t - 705.0) / 1.6) : 0; south.userData.set(sub === 'sosFar' ? 0.1 + 0.9 * sos(t, 708.2, 1, 0.4) : a * (0.75 + 0.25 * Math.sin(t * 2)));
       pose(K, { lean: 0.02, headPitch: -0.02, eye: { open: lerp(1, 1.18, a), lid: 0 } }); rot = sub === 'answer' ? rot : 0.4 * (708 - LIT) + 2.6;
-      if (sub === 'answer') cm(t, 693.3, 708.2, P(TP.x - 0.2, TP.y + TH + 2.0, TP.z - 0.6), P(TP.x - 0.1, TP.y + TH + 1.9, TP.z - 0.2), P(30, 4, 400), P(50, 5, 800), 40);
+      if (sub === 'answer') cm(t, 693.3, 708.2, P(TP.x - 0.15, TP.y + TH + 1.85, TP.z - 0.05), P(TP.x - 0.05, TP.y + TH + 1.8, TP.z + 0.25), P(30, 4, 400), P(50, 5, 800), 40);
       else cm(t, 707.6, 712.3, P(TP.x + 2.4, TP.y + TH + 1.5, TP.z + 4.6), P(TP.x + 2.2, TP.y + TH + 1.45, TP.z + 4.8), P(55, 6, 800), P(58, 6, 800), 30);
     } else if (sub === 'faces') { // look at Mara: she is already smiling
       south.userData.set(0.8); pose(M, { headPitch: -0.12, headYaw: 0.25, eye: { open: 1.0, lid: 0.15, tilt: 0.28 } }); holdLamp(0); pose(K, { headYaw: -0.55, headPitch: 0.3, eye: { open: 1.05, lid: 0.05 } });
