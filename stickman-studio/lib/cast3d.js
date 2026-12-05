@@ -12,7 +12,7 @@ export function makeCast(THREE) {
   const PAL = { ink: '#1B1B1B', paper: '#F4ECDF', orange: '#E8792B', teal: '#2A9D8F', sand: '#EAD2A0', wetSand: '#D7B77D', sea: '#3FA79A', seaFar: '#8CCFC3', foam: '#FFFFFF' };
 
   // 3-step toon ramp shared by every material
-  const ramp = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
+  const ramp = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat); // the shadow step lighter, so shade is coloured, not black
   ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
   ramp.needsUpdate = true;
   const mats = new Map();
@@ -232,5 +232,5 @@ export function makeCast(THREE) {
   const leafGeo = new THREE.SphereGeometry(1, 10, 6);
   const leaf = (color = '#5E9E3C') => { const m = part(leafGeo, color, { outline: 0, shadow: false }); m.scale.set(0.07, 0.012, 0.04); return m; };
 
-  return { PAL, toon, part, outlineMat, stick, dot, ember, basket, sign, butterfly, leaf };
+  return { PAL, ramp, toon, part, outlineMat, stick, dot, ember, basket, sign, butterfly, leaf };
 }

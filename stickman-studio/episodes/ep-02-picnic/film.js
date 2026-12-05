@@ -53,6 +53,8 @@
   const TREE = [-1.7, groundY(-1.7, -31.3), -31.3];
   const DOT_TOP = P(LM.dot, 2.2), DOT_TOP2 = P(-0.03, 1.6); // from the hilltop-camera cut (56 s) he stands on the other side, never in front of Stick
   const PIC = [1.0, groundY(1.0, -32.3), -32.3]; // the picnic blanket under the tree
+  const SKY = { top: '#79B4E3', mid: '#A9D0EE', horizon: '#E3EEF0' }; // a real sky for 3D (the user's request overrides the paper sky)
+  const PIXEL_RATIO = 1.5;
   const SEAT = 1.15; // Stick at -x, Dot at +x: a body width apart, feet never meet
   const BASKET_PIC = [PIC[0], PIC[1], PIC[2] + 0.95];
   const rockOf = (name) => S.rocks.filter((r) => r.roll === name);
@@ -96,10 +98,14 @@
 
   // ================= poses =================
   const walkLegs = (ph, a = 0.4) => [0, PI].map((o) => ({ fwd: a * Math.sin(ph + o), bend: 0.12 + a * 1.4 * Math.max(0, Math.sin(ph + o - 1.3)), spread: 0.05 }));
-  const walkArms = (ph, a = 0.4) => [0, PI].map((o) => ({ raise: 0.12, fwd: -a * 0.8 * Math.sin(ph + o), bend: 0.3 }));
+  const walkArms = (ph, a = 0.4) => [0, PI].map((o) => ({ raise: 0.12, fwd: -a * 0.8 * Math.sin(ph + o), bend: 0.3 + 0.25 * Math.max(0, Math.sin(ph + o - 0.7)) })); // the forearm lags the swing
+  // trapezoid speed: eases in over rin and out over rout of the move (0 = full speed at that end)
+  const rampEase = (u, a, b) => { const v = 1 / (1 - a / 2 - b / 2); if (u < a) return (v * u * u) / (2 * a); if (u <= 1 - b) return v * (a / 2 + u - a); return 1 - (v * (1 - u) * (1 - u)) / (2 * b); };
   const CARRY = [{ raise: 0.3, fwd: 0.6, bend: 0.45 }, { raise: 0.3, fwd: 0.6, bend: 0.45 }];
   const ON_HEAD = [{ raise: 2.55, fwd: 0.25, bend: 0.35, twist: 0.4 }, { raise: 2.55, fwd: 0.25, bend: 0.35, twist: 0.4 }];
   const SIT_LEGS = [{ fwd: 1.45, bend: 0.12, spread: 0.12 }, { fwd: 1.45, bend: 0.12, spread: 0.12 }];
+  const PICNIC_LEGS = [{ fwd: 1.95, bend: 2.0, spread: 0.32 }, { fwd: 1.95, bend: 2.0, spread: 0.32 }]; // sitting on the blanket, knees up and relaxed
+  const sitPose = (sit) => ({ legs: PICNIC_LEGS.map((q) => ({ ...q, fwd: q.fwd * sit, bend: q.bend * sit })), lift: -0.1 * sit });
   const LIE = { legs: [{ fwd: 0.95, bend: 1.3, spread: 0.12 }, { fwd: 0.95, bend: 1.3, spread: 0.12 }], /* knees up: his feet stay on the bank, out of the stream */ lean: -1.52, arms: [{ raise: 1.35, fwd: 0, bend: 0.1 }, { raise: 1.35, fwd: 0, bend: 0.1 }] };
   const WAVE = (t, t0) => ({ raise: 1.45 + 0.08 * Math.sin((t - t0) * 9), fwd: 0.2, twist: 1.55, bend: 1.35 + 0.45 * Math.sin((t - t0) * 9) });
   const FOLD = [{ raise: 0.3, fwd: 0.55, twist: -1.25, bend: 2.0 }, { raise: 0.3, fwd: 0.45, twist: -1.25, bend: 2.1 }];
@@ -117,7 +123,7 @@
     const up = (h) => heading(h) + PI, down = (h) => heading(h);
     const b = talk(t, 'stick');
     let h = SH.foot, l = -0.1, yaw, pitch = 0, p = {}, carry = 'arms';
-    const walk = (t0, t1, h0, h1, face = 'up', a = 0.4) => { h = lerp(h0, h1, seg(t, t0, t1)); yaw = face === 'up' ? up(h) : down(h); if (t > t0 && t < t1) { const ph = walkPhase(h); p.legs = walkLegs(ph, a); } };
+    const walk = (t0, t1, h0, h1, face = 'up', a = 0.4, rin = 0.15, rout = 0.15) => { h = lerp(h0, h1, rampEase(seg(t, t0, t1), rin, rout)); yaw = face === 'up' ? up(h) : down(h); if (t > t0 && t < t1) { const ph = walkPhase(h), g = Math.min(rin ? seg(t, t0, t0 + 0.25) : 1, rout ? 1 - seg(t, t1 - 0.25, t1) : 1); p.legs = walkLegs(ph, a * (0.4 + 0.6 * g)); p.bob = -0.035 * g * (1 - Math.cos(2 * ph)) / 2; p.lean = (p.lean || 0) + 0.06 * g * Math.min(1, a / 0.4); } }; // eased starts and stops, a bounce in every step
     if (t < ev.pebble) { // hook + roll 1 climb
       if (t < ev.climb1[0]) { h = SH.foot; yaw = up(h); }
       else walk(ev.climb1[0], ev.climb1[1], SH.foot, SH.pebble);
@@ -130,7 +136,7 @@
       const w = seg(t, ev.wobble[0], ev.wobble[0] + 0.1) * (1 - seg(t, 17.3, 17.8));
       const ph = (t - ev.pebble) * 14;
       if (w > 0) {
-        p.arms = t < ev.drop1 ? CARRY.map((a, i) => ({ ...a, fwd: a.fwd + 0.35 * Math.sin(ph + i * PI) })) : [0, 1].map((i) => ({ raise: 1.5, fwd: 2.4 * Math.sin(ph + i * PI), bend: 0.2 }));
+        p.arms = t < ev.drop1 ? CARRY.map((a, i) => ({ ...a, fwd: a.fwd + 0.35 * Math.sin(ph + i * PI) })) : [0, 1].map((i) => ({ raise: 1.3 + 0.9 * Math.sin(ph + i * PI), fwd: 1.1 + 1.1 * Math.cos(ph + i * PI), bend: 0.5 + 0.35 * Math.sin(ph * 2 + i) })); /* windmilling circles, elbows loose */
         p.legs = [{ fwd: 0.05, bend: 0.05 }, { fwd: 0.7 * w, bend: 1.1 * w }];
         p.lean = 0.18 * Math.sin(ph * 0.5) * w; p.tilt = 0.15 * Math.sin(ph * 0.7) * w;
       } else { yaw = lerp(up(h), down(h), smooth(seg(t, 17.6, 18.4))); p.arms = [{ raise: 0.6, fwd: 0.6, bend: 0.4 }, { raise: 0.6, fwd: 0.6, bend: 0.4 }]; p.lean = 0.1; }
@@ -148,14 +154,14 @@
       p.arms = CARRY; p.lean = -0.15; p.legs = [{ fwd: 0.2, bend: 0.2 }, { fwd: -0.2, bend: 0.1 }];
       carry = t < ev.drop2 - 0.25 ? 'arms' : null;
     } else if (t < ev.balanced) { // runs after it, blanket flying behind like a cape (never over his head)
-      if (t < ev.run2[0]) walk(ev.drop2, ev.run2[0], SH.top2, LM.bush - 0.02, 'down', 0.7);
-      else walk(ev.run2[0], ev.run2[1], LM.bush - 0.02, 0.95, 'down', 0.7);
+      if (t < ev.run2[0]) walk(ev.drop2, ev.run2[0], SH.top2, LM.bush - 0.02, 'down', 0.7, 0.15, 0);
+      else walk(ev.run2[0], ev.run2[1], LM.bush - 0.02, 0.95, 'down', 0.7, 0, 0.15);
       if (t >= ev.run2[1]) { h = 0.95; yaw = down(h); p.legs = undefined; }
       p.arms = t < ev.run2[1] ? walkArms(walkPhase(h), 0.8) : [{ raise: 0.9, fwd: 0.6, bend: 0.4 }, { raise: 0.3, fwd: 0, bend: 0.2 }];
       carry = null;
     } else if (t < ev.tip) { // roll 3: everything at once, very slowly
-      if (t < 50) walk(ev.climb3[0], 50, SH.bottom, 0.9, 'up', 0.25);
-      else if (t < ev.climb3[1]) walk(50, ev.climb3[1], 0.15, LM.lastStep, 'up', 0.25);
+      if (t < 50) walk(ev.climb3[0], 50, SH.bottom, 0.9, 'up', 0.25, 0.15, 0);
+      else if (t < ev.climb3[1]) walk(50, ev.climb3[1], 0.15, LM.lastStep, 'up', 0.25, 0, 0.15);
       else { h = LM.lastStep; yaw = up(h); p.lift = 0.06 * seg(t, ev.lastStep, ev.lastStep + 0.3); } // tiptoe on the root
       if (t < ev.climb3[0]) { h = SH.bottom; yaw = up(h); }
       p.arms = ON_HEAD; carry = 'head';
@@ -185,7 +191,7 @@
       carry = null;
     } else if (t < ev.endCard) { // the picnic: sitting on the blanket
       const sit = smooth(seg(t, 79.4, 79.9));
-      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * sit })), arms: [REST_SIT, REST_SIT] };
+      p = { ...sitPose(sit), arms: [REST_SIT, REST_SIT] };
       if (inn(t, ev.dates[0] - 0.2, ev.dates[1])) p.arms[1] = { raise: 0.15, fwd: 1.0 + 0.15 * Math.sin((t - ev.dates[0]) * 31), bend: 0.3 }; /* counts dates out */
       if (inn(t, ev.appleToEmber - 0.6, ev.appleToEmber + 0.2)) p.arms[0] = { raise: 0.35, fwd: 1.1, bend: 0.2 };
       if (inn(t, ev.bismillahStick - 0.3, ev.bismillahStick + 1.4)) p.arms[1] = { raise: 0.2, fwd: 0.9, bend: 0.9 }; // right hand
@@ -218,22 +224,22 @@
       const sigh = smooth(seg(t, ev.dotSigh, ev.dotSigh + 0.8));
       if (sigh > 0) { p.arms = [{ raise: 0.03, fwd: 0.05, bend: 0.05 }, { raise: 0.03, fwd: 0.05, bend: 0.05 }]; p.lean = 0.34 * sigh; p.bob = -0.07 * sigh; p.nod = 0.3 * sigh; }
     } else if (t < ev.stoneStep) {
-      const u = seg(t, ev.dotWalk[0], ev.dotWalk[1]), h = lerp(-0.03, 0.995, u), bank = P(0.995, DOT_STONE[0] - pathX(0.995) + 1.3); /* walks down wide of Stick's head */
+      const u = seg(t, ev.dotWalk[0], ev.dotWalk[1]), h = lerp(-0.03, 0.995, rampEase(u, 0.1, 0.1)), bank = P(0.995, DOT_STONE[0] - pathX(0.995) + 1.3); /* walks down wide of Stick's head */
       w = P(h, lerp(1.6, DOT_STONE[0] - pathX(0.995) + 1.3, u)); yaw = heading(h);
       if (t > ev.dotWalk[1]) { const v = seg(t, ev.dotWalk[1], ev.stoneStep); w = bank.map((q, i) => lerp(q, DOT_STONE[i], v) + (i === 1 ? 0.25 * bump(t, ev.dotWalk[1], ev.stoneStep) : 0)); } // the step onto the stone
-      if (t < ev.dotWalk[1]) { p.legs = walkLegs(walkPhase(h), 0.45); p.arms = walkArms(walkPhase(h)); } else p.arms = [{ raise: 0.1 }, { raise: 0.1 }];
+      if (t < ev.dotWalk[1]) { p.legs = walkLegs(walkPhase(h), 0.45); p.arms = walkArms(walkPhase(h)); p.bob = -0.035 * (1 - Math.cos(2 * walkPhase(h))) / 2; p.lean = 0.06; } else p.arms = [{ raise: 0.1 }, { raise: 0.1 }];
     } else if (t < ev.climbTogether[0]) { // on the stepping stone, one handle held out to Stick
       w = DOT_STONE; yaw = Math.atan2(STICK_REST[0] - w[0], STICK_REST[2] - w[2]); // facing Stick on the bank
       p.arms = [{ raise: 0.1, fwd: 0 }, t >= ev.basketLift ? { raise: 0.12, fwd: lerp(0.4, 0.7, smooth(seg(t, ev.basketLift, ev.twoHandles))), bend: 0.08 } : { raise: 0.2, fwd: 0.4 }];
       p.nod = 0.35 * bump(t, ev.nod - 0.2, ev.nod + 0.4);
     } else if (t < 78) {
-      const h = lerp(SH.foot, 0.06, seg(t, ev.climbTogether[0], ev.climbTogether[1]));
+      const h = lerp(SH.foot, 0.06, rampEase(seg(t, ev.climbTogether[0], ev.climbTogether[1]), 0.15, 0.15));
       w = P(h, 0.45); yaw = heading(h) + PI;
       if (t < ev.climbTogether[1]) p.legs = walkLegs(walkPhase(h), 0.4); // the same phase as Stick: in step
       p.arms = [walkArms(walkPhase(h))[0], { raise: 0.05, fwd: 0, bend: 0.1 }];
     } else if (t < ev.endCard) {
       const sit = smooth(seg(t, 79.4, 79.9));
-      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * sit })), arms: [REST_SIT, REST_SIT] };
+      p = { ...sitPose(sit), arms: [REST_SIT, REST_SIT] };
       if (inn(t, ev.blanketFlick - 0.4, ev.blanketFlick + 0.15)) p.arms = [{ raise: 0.3, fwd: 1.6 - 1.2 * seg(t, ev.blanketFlick - 0.4, ev.blanketFlick), bend: 0.2 }, { raise: 0.3, fwd: 1.6 - 1.2 * seg(t, ev.blanketFlick - 0.4, ev.blanketFlick), bend: 0.2 }];
       if (inn(t, ev.bread[0] - 0.3, ev.bread[1] + 0.2)) p.arms = [{ raise: 0.3, fwd: 1.0, bend: 0.8 + 0.3 * Math.sin(t * 20) }, { raise: 0.3, fwd: 1.0, bend: 0.8 }];
       if (inn(t, ev.pours[0] - 0.15, ev.pours[2] + 0.5)) p.arms[1] = { raise: 0.4, fwd: 1.15, bend: 0.4 };
@@ -255,25 +261,56 @@
     const Cast = makeCast(THREE), PAL = Cast.PAL;
     const canvas = document.createElement('canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(1);
+    renderer.setPixelRatio(PIXEL_RATIO); // rendered larger, drawn down onto the 2D canvas: finer edges
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(PAL.paper);
-    scene.fog = new THREE.Fog(PAL.paper, 45, 150);
-    const camera = new THREE.PerspectiveCamera(35, W / H, 0.05, 400);
-    scene.add(new THREE.HemisphereLight(0xffffff, '#8DC05A', 1.4));
-    const sun = new THREE.DirectionalLight('#FFF6E6', 2.3); // warm mid-morning sun from the side
+    scene.background = new THREE.Color(SKY.horizon);
+    scene.fog = new THREE.Fog(SKY.horizon, 55, 330); // haze toward the horizon colour
+    const camera = new THREE.PerspectiveCamera(35, W / H, 0.05, 900);
+    scene.add(new THREE.HemisphereLight('#D4E7F7', '#7FB356', 1.55)); // sky light from above, grass bounce from below: shadows stay soft green, not black
+    const sun = new THREE.DirectionalLight('#FFEBC9', 2.2); // warm mid-morning sun from the side
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 60 });
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
     scene.add(sun, sun.target);
 
+    // sky: a gradient dome (soft blue overhead, pale at the horizon) that travels with the camera
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { top: { value: new THREE.Color(SKY.top) }, mid: { value: new THREE.Color(SKY.mid) }, low: { value: new THREE.Color(SKY.horizon) } },
+      vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 vP; void main() { float h = normalize(vP).y; vec3 c = h < 0.0 ? low : mix(mix(low, mid, smoothstep(0.0, 0.18, h)), top, smoothstep(0.18, 0.75, h)); gl_FragColor = vec4(c, 1.0); }',
+    }));
+    sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
+    // clouds: soft white puffs of merged spheres at several depths (plain white, light blue-grey shading only, nothing that could read as a face)
+    const cloudMat = new THREE.MeshToonMaterial({ color: '#FFFFFF', emissive: '#AFC3D6', emissiveIntensity: 0.62, gradientMap: Cast.ramp, fog: false });
+    const crnd = U.mulberry32(911), clouds = [];
+    for (let i = 0; i < 22; i++) {
+      const c = new THREE.Group(), n = 5 + Math.floor(crnd() * 4), w = 20 + crnd() * 18;
+      for (let j = 0; j < n; j++) { const r = w * (0.22 + 0.16 * crnd()) * (1 - Math.abs(j / (n - 1) - 0.5)); const m = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r, w * 0.14), 16, 10), cloudMat); m.position.set((j / (n - 1) - 0.5) * w * 1.6, r * 0.35 * crnd(), (crnd() - 0.5) * w * 0.5); c.add(m); }
+      { const base = new THREE.Mesh(new THREE.SphereGeometry(w * 0.5, 16, 8), cloudMat); base.scale.set(1.9, 0.32, 0.8); base.position.y = -w * 0.08; c.add(base); }
+      const a = crnd() * 2 * PI, rad = 160 + crnd() * 260;
+      c.userData = { x: Math.cos(a) * rad, y: 40 + crnd() * 60, z: -15 + Math.sin(a) * rad, v: 0.35 + crnd() * 0.5 };
+      c.scale.y = 0.75; scene.add(c); clouds.push(c);
+    }
+    // ground beyond the modelled land, out to the horizon (four flat skirts around the height field, under the haze)
+    for (const [w, d, x, z] of [[1700, 800, 0, -460], [1700, 800, 0, 490], [800, 152, -470, 15], [800, 152, 470, 15]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), Cast.toon('#8DC05A')); m.rotation.x = -PI / 2; m.position.set(x, -0.02, z); scene.add(m); }
+    // far hills all round in hazy blue-green, nearer ones greener
+    { const hr = U.mulberry32(77);
+      for (let i = 0; i < 26; i++) { const a = (i / 26) * 2 * PI + hr() * 0.2, far = i % 2, rad = far ? 260 + hr() * 80 : 150 + hr() * 50; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), Cast.toon(far ? '#9DBFAE' : '#8FBF84'));
+        m.scale.set(45 + 40 * hr(), (far ? 22 : 12) + 14 * hr(), 30 + 20 * hr()); m.position.set(Math.cos(a) * rad, -3, -15 + Math.sin(a) * rad); m.rotation.y = -a; scene.add(m); } }
     // ground: the hill, the valley and the stream bed, one height field
     const g = new THREE.PlaneGeometry(140, 150, 280, 300); g.rotateX(-PI / 2); g.translate(0, 0, 15);
     const pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) pos.setY(i, groundY(pos.getX(i), pos.getZ(i)));
     g.computeVertexNormals();
-    const ground = new THREE.Mesh(g, Cast.toon('#8DC05A')); ground.receiveShadow = true; scene.add(ground);
+    { // gentle colour variation: lighter and yellower patches, darker hollows (seeded, smooth noise)
+      const col = new Float32Array(pos.count * 3), base = new THREE.Color('#8DC05A'), warm = new THREE.Color('#A9C95E'), cool = new THREE.Color('#78B257'), c = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), n = Math.sin(x * 0.21 + z * 0.13) * 0.5 + Math.sin(x * 0.07 - z * 0.19 + 1.3) * 0.35 + Math.sin(x * 0.5 + z * 0.43) * 0.15;
+        c.copy(base).lerp(n > 0 ? warm : cool, Math.min(1, Math.abs(n) * 0.9)); col.set([c.r, c.g, c.b], i * 3); }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
+    const ground = new THREE.Mesh(g, Cast.toon('#FFFFFF', { vertexColors: true })); ground.receiveShadow = true; scene.add(ground);
     // the zigzag path
     {
       const n = 220, pts = [], idx = [];
@@ -294,19 +331,45 @@
     for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), Cast.toon(i % 2 ? '#A9CF86' : '#9CC77A')); m.scale.set(30 + 20 * rnd(), 7 + 6 * rnd(), 18); m.position.set(-110 + i * 45 + 10 * rnd(), -2, 95 + 25 * rnd()); scene.add(m); }
     // grass tufts (seeded), off the path and out of the stream
     {
-      const N = 1400, tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.05, 0.28, 4), Cast.toon('#5E9E3C'), N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      const N = 5200, tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.05, 0.28, 4), Cast.toon('#FFFFFF'), N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), tc = new THREE.Color();
       let k = 0;
       while (k < N) {
-        const x = (rnd() * 2 - 1) * 24, z = -44 + rnd() * 70;
+        const near = k < 3400, hh = rnd(), x = near ? pathX(hh) + (rnd() * 2 - 1) * 7 : (rnd() * 2 - 1) * 26, z = near ? pathZ(hh) + (rnd() - 0.5) * 3 : -44 + rnd() * 74; // denser along the path, where the cameras are
         const hz = (z + LEN) / LEN;
         if (hz > -0.02 && hz < 1.05 && Math.abs(x - pathX(hz)) < 1.0) continue;
         if (z > STREAM[0] - 0.3 && z < STREAM[1] + 0.2) continue;
         const s = 0.6 + 0.8 * rnd();
         m4.compose(new THREE.Vector3(x, groundY(x, z) + 0.1 * s, z), q.setFromEuler(e.set((rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.5)), new THREE.Vector3(s, s, s));
+        tuft.setColorAt(k, tc.set(rnd() < 0.5 ? '#5E9E3C' : rnd() < 0.6 ? '#6DAA45' : '#4F8F37'));
         tuft.setMatrixAt(k++, m4);
       }
       tuft.receiveShadow = true; scene.add(tuft);
+      // flowers: little white and yellow dots in the grass (plain spheres, scattered singly)
+      const NF = 900, fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 6), Cast.toon('#FFFFFF'), NF);
+      let f = 0;
+      while (f < NF) {
+        const hh = rnd(), x = pathX(hh) + (rnd() * 2 - 1) * 12, z = pathZ(hh) + (rnd() - 0.5) * 4, hz = (z + LEN) / LEN;
+        if (hz > -0.02 && hz < 1.05 && Math.abs(x - pathX(hz)) < 0.9) continue;
+        if (z > STREAM[0] - 0.4 && z < STREAM[1] + 0.3) continue;
+        if (Math.hypot(x - PIC[0], z - PIC[2]) < 1.6) continue;
+        m4.makeTranslation(x, groundY(x, z) + 0.06, z); fl.setMatrixAt(f, m4); fl.setColorAt(f++, tc.set(rnd() < 0.55 ? '#FFFFFF' : '#F6D04D'));
+      }
+      scene.add(fl);
     }
+    // more trees and bushes in the middle and far distance (well off the path and the stream, never between a camera and the action)
+    { const tr = U.mulberry32(4242), canopy = ['#4F8A3B', '#5A9443', '#477F35'];
+      for (let i = 0, made = 0; made < 46 && i < 2000; i++) {
+        const x = (tr() * 2 - 1) * 66, z = -58 + tr() * 145, hz = (z + LEN) / LEN;
+        if (Math.abs(x) < 14 && z > -50 && z < 12) continue; // the hill face and the near bank, where the action is
+        if (z > STREAM[0] - 2 && z < STREAM[1] + 2) continue;
+        if (Math.hypot(x - TREE[0], z - TREE[2]) < 12) continue;
+        void hz; made++;
+        const big = tr() < 0.6, grp = new THREE.Group(), y = groundY(x, z), sc = 0.8 + 0.7 * tr();
+        if (big) { const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.24, 2.6, 8), Cast.toon('#8E6444')); tk.position.y = 1.3; grp.add(tk);
+          for (const [cx, cy, cz, r] of [[0, 3.0, 0, 1.3], [0.8, 2.6, 0.2, 0.95], [-0.7, 2.7, -0.2, 1.0]]) { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), Cast.toon(canopy[Math.floor(tr() * 3)])); c.position.set(cx, cy, cz); grp.add(c); } }
+        else for (const [cx, cy, cz, r] of [[0, 0.4, 0, 0.55], [0.4, 0.3, 0.15, 0.4], [-0.35, 0.3, 0.1, 0.42]]) { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), Cast.toon(canopy[Math.floor(tr() * 3)])); c.position.set(cx, cy, cz); grp.add(c); }
+        grp.position.set(x, y, z); grp.scale.setScalar(sc); grp.rotation.y = tr() * 6.3; grp.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(grp);
+      } }
     // the tree, with a root across the last step
     const tree = new THREE.Group(); tree.position.set(...TREE); scene.add(tree);
     const trunk = Cast.part(new THREE.CylinderGeometry(0.18, 0.28, 3.2, 12), '#8E6444'); trunk.position.y = 1.6; tree.add(trunk);
@@ -364,7 +427,7 @@
     { let i = 0; const c = new THREE.Color(); for (const b of BURSTS) for (const q of b.parts) bits.setColorAt(i++, c.set(q.c)); }
     scene.add(bits);
 
-    return { THREE, Cast, renderer, canvas, scene, camera, sun, stick, dot, ember, basket, apple, bottle, folded, cloth, clothGeo, clothRest, tether, cords, sign1, sign2, fly, leafA, leafE, loaf, pieces, dates, cups, napkins, bits, BURSTS,
+    return { THREE, Cast, renderer, canvas, scene, camera, sun, sky, clouds, stick, dot, ember, basket, apple, bottle, folded, cloth, clothGeo, clothRest, tether, cords, sign1, sign2, fly, leafA, leafE, loaf, pieces, dates, cups, napkins, bits, BURSTS,
       v: new THREE.Vector3(), v2: new THREE.Vector3(), m4: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler() };
   }
 
@@ -388,6 +451,7 @@
       const o = rolling(rolls.roll2, { fall: 1.2 });
       o.pitch = lerp(o.pitch, upright(o.pitch), smooth(seg(t, ev.teeter[0] - 0.4, ev.settle2)));
       o.pitch += 0.22 * Math.sin((t - ev.teeter[0]) * 22) * bump(t, ev.teeter[0], ev.settle2); // teeters at the edge, settles
+      if (t < ev.drop2 + 0.15) { const c0 = carried(R.stick, 0, 0.85, 0.6), u = smooth(seg(t, ev.drop2 - 0.25, ev.drop2 + 0.15)); o.p = c0.p.map((v, i) => lerp(v, o.p[i], u)); o.yaw = lerp(c0.yaw, o.yaw, u); o.pitch *= u; } // slips out of his arms instead of jumping to the path
       return o;
     }
     if (t < ev.tip) { const hd = R.stick.head.getWorldPosition(R.v2); return { p: [hd.x, hd.y + R.stick.headR + 0.2 + B.half, hd.z], yaw: R.stick.root.rotation.y, pitch: 0, roll: stackSway(t) }; }
@@ -395,6 +459,7 @@
       const o = rolling(rolls.roll3, { fall: 2.2 });
       if (t > ev.launch) { const a0 = rollAt(rolls.roll3, ev.launch, { radius: rad }).ang; o.pitch = lerp(a0, upright(a0 + 3 * PI), ease.outQuad(seg(t, ev.launch, ev.land3))); } // turns over in the air and lands upright
       if (t < rolls.roll3.bounces[0].t) { o.pitch = 1.2 * seg(t, ev.tip, rolls.roll3.bounces[0].t); const k = SIDE_TIP * (1 - seg(t, ev.tip, rolls.roll3.bounces[0].t)), y = R.stick.root.rotation.y; o.p = [o.p[0] + k * Math.cos(y), o.p[1], o.p[2] - k * Math.sin(y)]; } /* tips forwards off his head and to his side, clear of his head */
+      if (t < ev.tip + 0.3) { const hd = R.stick.head.getWorldPosition(R.v2), hp = [hd.x, hd.y + R.stick.headR + 0.2 + B.half, hd.z], v = seg(t, ev.tip, ev.tip + 0.3), u = v * v * (2 - v), uh = ease.outQuad(v); o.p = hp.map((q, i) => i === 1 ? lerp(q, o.p[i], v * v) + 0.3 * Math.sin(PI * v) : lerp(q, o.p[i], uh)); /* sideways first, then down: never across his head */ o.roll = lerp(stackSway(ev.tip), 0, u); } // slides off his head instead of jumping
       if (t >= ev.land3) { o.p = [STONE[0], STONE_TOP + B.half + 0.02, STONE[1]]; o.pitch = 0; }
       return o;
     }
@@ -405,7 +470,7 @@
       return { p: rest.map((v, i) => lerp(v, held[i], u)), yaw: lerp(heading(LM.steppingStone), Math.atan2(-dir[1], dir[0]), u), pitch: 0, roll: 0 };
     }
     if (t < 78) { // between them: a handle each, swinging a little
-      const s = R.stick.root.position, d = R.dot.root.position, sw = Math.sin(walkPhase(lerp(SH.foot, 0.06, seg(t, ev.climbTogether[0], ev.climbTogether[1]))));
+      const s = R.stick.root.position, d = R.dot.root.position, sw = Math.sin(walkPhase(lerp(SH.foot, 0.06, rampEase(seg(t, ev.climbTogether[0], ev.climbTogether[1]), 0.15, 0.15))));
       return { p: [(s.x + d.x) / 2, (s.y + d.y) / 2 + 0.58 + 0.03 * sw, (s.z + d.z) / 2], yaw: R.stick.root.rotation.y + PI / 2, pitch: 0.12 * sw * (t < ev.climbTogether[1] ? 1 : 0), roll: 0 };
     }
     if (t < ev.endCard) { const c = smooth(seg(t, ev.creep[0], ev.creep[1])); return { p: [BASKET_PIC[0], BASKET_PIC[1] + B.half, BASKET_PIC[2] + 0.22 * c], yaw: 0, pitch: 0.06 * bump(t, ev.creep[0], ev.grab), roll: 0 }; }
@@ -442,12 +507,12 @@
     else if (t < ev.stoneStep - 0.4) p = topOfBasket(0);
     else if (t < ev.stoneStep) p = hopArc(ev.stoneStep - 0.4, ev.stoneStep, [STONE[0], STONE_TOP + 0.42, STONE[1]], EMBER_BANK, 0.7);
     else if (t < ev.climbTogether[0]) { p = [...EMBER_BANK]; yaw = heading(1) + PI; if (t >= ev.emberApple) { const u = seg(t, ev.emberApple, ev.emberApple + 0.45); p[1] += 0.35 * 4 * u * (1 - u); pose.squash = t < ev.emberApple + 0.05 ? -0.35 : 0; } }
-    else if (t < 78) { const h = lerp(SH.foot + 0.012, 0.075, seg(t, ev.climbTogether[0], ev.climbTogether[1])); p = ground(h - 0.04, 0); yaw = heading(h) + PI; pose.lift = 0.04 * Math.abs(Math.sin(t * 9)); } // shoves the apple uphill
+    else if (t < 78) { const h = lerp(SH.foot + 0.012, 0.075, rampEase(seg(t, ev.climbTogether[0], ev.climbTogether[1]), 0.15, 0.15)); p = ground(h - 0.04, 0); yaw = heading(h) + PI; pose.lift = 0.04 * Math.abs(Math.sin(t * 9)); } // shoves the apple uphill
     else if (t < 90.3) { p = [PIC[0], PIC[1], PIC[2] - 0.75]; yaw = 0; if (inn(t, ev.appleToEmber, ev.appleToEmber + 0.4)) { const u = seg(t, ev.appleToEmber, ev.appleToEmber + 0.4); pose.lift = 0.3 * 4 * u * (1 - u); } }
     else if (t < ev.emberOn4) p = hopArc(90.3, ev.emberOn4, [PIC[0], PIC[1], PIC[2] - 0.75], topOfBasket(0), 0.6);
     else if (t < ev.emberSlide) { p = topOfBasket(0); pose.squash = landSq(ev.emberOn4); }
     else if (t < ev.emberStar) { // tumbles end over end down the whole hill
-      const a = rollAt(rolls.ember, t, { radius: 0.15, fall: 0, hopScale: 1 }); p = P(a.h, a.l); p[1] += a.y; yaw = heading(a.h); pitch = a.ang;
+      const a = rollAt(rolls.ember, t, { radius: 0.15, fall: 0, hopScale: 1 }); p = P(a.h, a.l); p[1] += a.y; yaw = heading(a.h); pitch = a.ang - rollAt(rolls.ember, ev.emberSlide, { radius: 0.15, fall: 0, hopScale: 1 }).ang; /* starts upright: no snap */
       if (t < ev.emberSlide + 0.25) { const top = topOfBasket(0); const u = smooth(seg(t, ev.emberSlide, ev.emberSlide + 0.25)); p = p.map((v, i) => lerp(top[i], v, u)); }
       if (t >= ev.tumble[1]) pitch = upright(pitch);
     } else if (t < rolls.ember.again.t0) { // pops up with a star, climbs two steps
@@ -458,6 +523,7 @@
       yaw = heading(0.97) + PI;
     } else if (t < ev.endCard) { const ag = rolls.ember.again, u = seg(t, ag.t0, ag.t1), h = lerp(ag.from, ag.to, u * u); p = P(h, emberLane(h)); yaw = heading(h); pitch = (arc(h) - arc(ag.from)) / 0.15; if (t >= ag.t1) pitch = upright(pitch); }
     else { p = [PIC[0], PIC[1], PIC[2] + 1.75]; yaw = 0; pose.lift = 0.15 * Math.abs(Math.sin(t * 6)); }
+    for (const h0 of [9.65, 22.2, ev.lift1, 29.2, ev.stoneStep - 0.4, 90.3, ev.emberStar, ev.emberClimb[0], ev.emberClimb[1]]) if (inn(t, h0 - 0.15, h0)) pose.squash = Math.max(pose.squash || 0, 0.8 * bump(t, h0 - 0.15, h0)); // a crouch before every hop
     return { p, yaw, pitch, roll, pose, hidden };
   }
 
@@ -589,6 +655,8 @@
     const c = cameraAt(t);
     R.camera.fov = c.fov; R.camera.aspect = W / H;
     R.camera.position.set(...c.pos); R.camera.lookAt(...c.look);
+    R.sky.position.copy(R.camera.position);
+    for (const cl of R.clouds) { const u = cl.userData; cl.position.set(u.x + u.v * t, u.y, u.z); } // a slow drift, a pure function of t
     R.camera.rotateX(jolt(t) * (c.jolt ?? 1));
     R.camera.updateProjectionMatrix();
     R.sun.target.position.set(...c.look); R.sun.position.set(c.look[0] - 14, c.look[1] + 22, c.look[2] + 9);
@@ -614,17 +682,24 @@
   const wp2 = (o) => o.getWorldPosition(new R.THREE.Vector3()).toArray();
   const loc = (root, x, y, z) => root.localToWorld(new R.THREE.Vector3(x, y, z)).toArray();
   const mix = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
+  // pushes a camera smoothly out of a sphere round a point: no snap when the point comes close
+  function keepClear(pos, q, r) {
+    const dv = [pos[0] - q.x, pos[1] - q.y, pos[2] - q.z], n = Math.max(1e-3, Math.hypot(...dv));
+    if (n >= r * 1.5) return pos;
+    const want = n < r ? r + (n - r) * 0 : n, soft = lerp(r * 1.1, n, smooth(seg(n, r, r * 1.5))); // eases into the sphere's edge
+    const k = Math.max(want, soft) / n; return [q.x + dv[0] * k, q.y + dv[1] * k, q.z + dv[2] * k];
+  }
   function shotAt(t) { let s = SHOTS[0]; for (const x of SHOTS) if (t >= x.t) s = x; return s; }
-  const SIDE = 1.6;
+  const SIDE = 2.4;
   function cameraAt(t) {
-    const s = shotAt(t), u = s.move ? seg(t, Math.max(s.t, s.move[0]), s.move[1]) : 0;
+    const s = shotAt(t), u = s.move ? smooth(seg(t, Math.max(s.t, s.move[0]), s.move[1])) : 0 /* every camera move eases in and out */;
     const st = R.stick.root, sp = wp(st), dp = wp(R.dot.root), bp = wp(R.basket.root);
     let c;
     switch (s.name) {
       case 'grassLevel': case 'tiltUpHill': {
         const feet = P(SH.foot, -0.1), pos = [feet[0] - 2.2, 0.35, feet[2] + 4.1]; // low, a step back: Stick whole, hands on the basket
-        const look0 = mix(add(feet, [0, 1.0, 0]), add(P(0.9, 0), [0, 0.45, 0]), 0.25), look1 = [TREE[0], TREE[1] + 3, TREE[2]];
-        c = { pos, look: s.name === 'grassLevel' ? look0 : mix(look0, look1, ease.inOutCubic(seg(t, 2.0, 5.4))), fov: 40 }; // the tilt reaches the tree before the cut
+        const look0 = mix(add(feet, [0, 1.0, 0]), add(P(0.9, 0), [0, 0.45, 0]), 0.25), look1 = mix([TREE[0], TREE[1] + 3, TREE[2]], add(feet, [0, 1.6, 0]), 0.5); /* the tilt keeps Stick in frame */
+        c = { pos, look: s.name === 'grassLevel' ? look0 : mix(look0, look1, ease.inOutCubic(seg(t, 2.0, 5.4))), fov: s.name === 'grassLevel' ? 40 : lerp(40, 50, ease.inOutCubic(seg(t, 2.0, 5.4))) }; // the tilt reaches the tree before the cut
         if (TALL) c.fov = 62;
         break;
       }
@@ -655,10 +730,12 @@
         const sd = Math.hypot(d[0], d[2]), side = [-d[2] / sd * SIDE, 0, d[0] / sd * SIDE]; // off to the side, so Stick running behind never fills the lens
         const pos = [bp[0] - d[0] * 3.2 + side[0], bp[1] + lerp(0.6, 2.0, smooth(seg(t, ev.drop2 - 0.2, ev.drop2 + 0.4))) - d[1] * 3.2, /* under the sail while it flies */ bp[2] - d[2] * 3.2 + side[2]];
         c = { pos, look: [bp[0] + d[0] * 2.5, bp[1] + d[1] * 2.5 + 0.1, bp[2] + d[2] * 2.5], fov: 50, jolt: 2 };
+        if (t >= ev.drop2) c.look = mix(c.look, R.stick.head.getWorldPosition(R.v2).toArray(), 0.22 * smooth(seg(t, ev.drop2, ev.drop2 + 0.8))); // Stick, running after it, stays whole in the frame
+        c.pos = keepClear(c.pos, R.stick.spine.getWorldPosition(R.v2), 3.2); // Stick running behind never comes near the lens
         if (TALL) c.fov = 72; break;
       }
       case 'streamMedium': c = { pos: add(P(1.0), [4.8, 1.7, 3.6]), look: add(P(0.93), [-0.6, 0.6, 0]), fov: 38 }; if (TALL) { c.pos = add(P(1.0), [3.0, 2.4, 6.0]); c.look = add(P(0.93), [-0.6, 0.9, 0]); c.fov = 66; } break;
-      case 'climbSide': c = { pos: add(sp, [6.5, 1.7, 1.2]), look: add(sp, [0, 1.6, -0.6]), fov: 36 }; if (TALL) { c.pos = add(sp, [5.5, 1.9, 2.0]); c.fov = 62; } break;
+      case 'climbSide': c = { pos: add(sp, [4.4, 1.2, 1.4]), look: add(sp, [0, 1.75, -0.4]), fov: 38 }; /* closer and lower: his head reads between his raised arms */ if (TALL) { c.pos = add(sp, [5.5, 1.9, 2.0]); c.fov = 62; } break;
       case 'climbLowBehind': {
         const k = TALL ? lerp(5.8, 3.8, u) : lerp(4.2, 3.0, u), px = sp[0] - 1.0 * k, pz = sp[2] + 0.05 * k; // low and to his left: his head and the stack against the sky, clear of the tree
         c = { pos: [px, groundY(px, pz) + 1.0, pz], look: add(TALL ? mix(sp, dp, 0.5) : sp, [0, 2.0, 0]), fov: TALL ? 68 : 40 };
@@ -668,17 +745,14 @@
         if (s.t < 80) { // over Dot's shoulder at the top, his reaching hands in the foreground; a long lens follows roll 3 down
           const a = rollAt(rolls.roll3, Math.min(t, ev.launch - 0.4), { radius: 0.22 }), w = smooth(seg(t, ev.tip + 0.2, ev.launch - 0.4)); /* the lens settles before the launch, so the launch and landing are the sharpest changes */
           const stack = add(P(LM.lastStep), [0, 1.7, 0]), ball = add(P(a.h, a.l), [0, 0.35, 0]);
-          c = { pos: loc(R.dot.root, -0.75, 1.05, -0.6), look: mix(stack, ball, w), fov: lerp(TALL ? 60 : 38, TALL ? 34 : 22, w) };
+          c = { pos: loc(R.dot.root, -2.4, 1.7, TALL ? -0.3 : 0.5), look: mix(stack, ball, w), fov: lerp(TALL ? 60 : 38, TALL ? 34 : 22, w) };
           // after the launch the lens opens out: the basket in the air and Stick sliding with his "!" in one frame (the thumbnail)
           const w2 = smooth(seg(t, ev.launch + 0.3, 57.95)), mid = mix(R.stick.spine.getWorldPosition(R.v2).toArray(), wp(R.basket.root), 0.6);
           c.look = mix(c.look, mid, w2); c.fov = lerp(c.fov, TALL ? 44 : 26, w2);
-          for (const o of [R.stick.head, R.stick.spine, R.stick.root]) { // never closer than 3.4 to Stick (the critic's floor is 1.5)
-            const q = o.getWorldPosition(R.v2), dv = [c.pos[0] - q.x, c.pos[1] - q.y, c.pos[2] - q.z], n = Math.hypot(...dv);
-            if (n < 3.4) c.pos = [q.x + (dv[0] / n) * 3.4, q.y + (dv[1] / n) * 3.4, q.z + (dv[2] / n) * 3.4];
-          }
+          c.pos = keepClear(c.pos, R.stick.spine.getWorldPosition(R.v2), 3.6); // never near Stick (the critic's floor is 1.5)
         } else if (t < ev.tumble[1] + 0.15) { // a chase cam on Ember's tumble
           const a = rollAt(rolls.ember, t, { radius: 0.15 }), d = chordDir(clamp(a.h, 0.04, 0.96)), sd = Math.hypot(d[0], d[2]);
-          const e = wp(R.ember.root), side = [(-d[2] / sd) * 0.9, 0, (d[0] / sd) * 0.9];
+          const e = add(wp2(R.ember.body), [0, -0.27, 0]) /* his middle, which never jumps */, side = [(-d[2] / sd) * 0.9, 0, (d[0] / sd) * 0.9];
           c = { pos: [e[0] - d[0] * 1.9 + side[0], e[1] + 1.3 - d[1] * 1.9, e[2] - d[2] * 1.9 + side[2]], look: [e[0] + d[0] * 0.5, e[1] + d[1] * 0.5 + 0.2, e[2] + d[2] * 0.5], fov: TALL ? 66 : 46 };
           { // on the hilltop the lens sits beside him, on the valley side (behind him there is only the far side of the hill), and swings in behind as he goes
             const w = smooth(seg(t, ev.emberSlide + 0.1, ev.emberSlide + 0.6)), d2 = chordDir(0.12), s2 = Math.hypot(d2[0], d2[2]);
@@ -693,7 +767,7 @@
         break;
       }
       case 'dotSighMedium': c = { pos: loc(R.dot.root, 0.7, 1.4, -3.6), look: loc(R.dot.root, 0, 1.15, 0), fov: TALL ? 58 : 36 }; break;
-      case 'leafClose': { const ch = R.stick.spine.localToWorld(new R.THREE.Vector3(0, 0.3, 0)).toArray(), hd = wp2(R.stick.head); c = { pos: add(ch, TALL ? [0.5, 2.2, 0.7] : [0.6, 1.3, 0.6]), look: TALL ? mix(ch, hd, 0.45) : add(ch, [0, 0.1, 0]), fov: TALL ? 64 : 36 }; break; } /* 9:16: centred between leaf and head, the whole head in frame */
+      case 'leafClose': { const ch = R.stick.spine.localToWorld(new R.THREE.Vector3(0, 0.3, 0)).toArray(), hd = wp2(R.stick.head); c = { pos: add(ch, TALL ? [1.4, 2.6, 1.6] : [1.9, 1.7, 1.5]), look: mix(ch, hd, 0.3), fov: TALL ? 58 : 38 }; break; } /* close enough for the leaf, wide enough to read him lying on the bank */ /* 9:16: centred between leaf and head, the whole head in frame */
       case 'craneToStream': { const v = ease.inOutCubic(seg(t, ev.land3 + 0.35, s.move[1])); /* holds for the landing */ c = { pos: mix([3, 7, -12], [4.5, 1.2, 6.0], v), look: mix(add(P(0.85), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v), fov: 40 }; if (TALL) { c.look = mix(add(P(0.95), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v); c.fov = 64; } break; }
       case 'pathMedium': { const q = dp; c = { pos: add(q, [4.2, 3.4, 3.8]), look: add(q, [0, 0.9, 0]), fov: 36 }; if (TALL) { c.pos = add(q, [4.6, 3.4, 4.4]); c.fov = 62; } break; } /* follows Dot down the path */
       case 'streamTwoShot': { // from the side, downstream: both of them and the stone, a slow push in
@@ -708,8 +782,8 @@
       case 'shareClose': /* 3/4 high from behind Dot */ c = { pos: add(PIC, [2.5, 2.7, -2.7]), look: add(PIC, [-0.3, 0.3, -0.15]), fov: 40 }; if (TALL) { c.pos = add(PIC, [3.0, 3.6, -2.4]); c.look = add(PIC, [0.15, 0.3, -0.1]); c.fov = 64; } break;
       case 'hilltopWide': c = { pos: [-3, 11.5, -40], look: [1, 1, 8], fov: 45 }; if (TALL) c.fov = 70; break;
       case 'basketMedium': c = { pos: add(BASKET_PIC, [2.4, 1.5, 2.6]), look: add(BASKET_PIC, [-0.5, 0.35, -0.6]), fov: 38 }; if (TALL) { c.pos = add(BASKET_PIC, [2.0, 1.9, 3.4]); c.fov = 62; } break;
-      case 'dotSign': c = { pos: loc(R.dot.root, -1.4, 1.9, 2.2), look: loc(R.dot.root, -0.5, 1.2, 0.2), fov: 40 }; if (TALL) { c.pos = loc(R.dot.root, -1.3, 2.1, 2.6); c.fov = 60; } break;
-      default: c = { pos: add(PIC, [0, 1.9, 6.4]), look: add(PIC, [0, 1.2, 1.0]), fov: 38 }; if (TALL) c.fov = 62; // endCard
+      case 'dotSign': c = { pos: loc(R.dot.root, -2.2, 1.8, 3.4), look: loc(R.dot.root, -0.6, 1.25, 0.2), fov: 40 }; if (TALL) { c.pos = loc(R.dot.root, -2.0, 2.0, 4.0); c.fov = 58; } break; /* a medium three-quarter shot: Dot whole, the sign beside him */
+      default: c = { pos: add(PIC, [0.6, 1.9, 6.4]), look: add(PIC, [0.9, 1.25, 1.0]), fov: 38 }; /* the tree off to the left, clear sky for the title */ if (TALL) c.fov = 62; // endCard
     }
     return c;
   }
