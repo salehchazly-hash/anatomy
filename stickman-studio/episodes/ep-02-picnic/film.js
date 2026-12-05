@@ -745,7 +745,7 @@
         if (s.t < 80) { // over Dot's shoulder at the top, his reaching hands in the foreground; a long lens follows roll 3 down
           const a = rollAt(rolls.roll3, Math.min(t, ev.launch - 0.4), { radius: 0.22 }), w = smooth(seg(t, ev.tip + 0.2, ev.launch - 0.4)); /* the lens settles before the launch, so the launch and landing are the sharpest changes */
           const stack = add(P(LM.lastStep), [0, 1.7, 0]), ball = add(P(a.h, a.l), [0, 0.35, 0]);
-          c = { pos: loc(R.dot.root, -2.4, 1.7, TALL ? -0.3 : 0.5), look: mix(stack, ball, w), fov: lerp(TALL ? 60 : 38, TALL ? 34 : 22, w) };
+          c = { pos: loc(R.dot.root, -2.4, 1.7, TALL ? -1.7 : 0.5), look: mix(stack, ball, w), fov: lerp(TALL ? 60 : 38, TALL ? 34 : 22, w) };
           // after the launch the lens opens out: the basket in the air and Stick sliding with his "!" in one frame (the thumbnail)
           const w2 = smooth(seg(t, ev.launch + 0.3, 57.95)), mid = mix(R.stick.spine.getWorldPosition(R.v2).toArray(), wp(R.basket.root), 0.6);
           c.look = mix(c.look, mid, w2); c.fov = lerp(c.fov, TALL ? 44 : 26, w2);
