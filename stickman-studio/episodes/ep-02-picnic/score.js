@@ -288,6 +288,7 @@
     endCard: ev.endCard,
   };
   const thumbnail = 55.5; // Stick holding the whole picnic overhead, Dot behind, blue sky
+  const poster = { focus: { zoom: 1.4, fx: 0.32, fy: 0.42 } }; // crop centred left of frame, so Stick and the stack sit in the right third and the title clears them
   const short = { start: T(5), end: 62.4 }; // 10–62.4 s: ends 0.7 s after leafLand (director)
   const endText = { t: ev.endCard, title: 'The Picnic' };
 
@@ -298,6 +299,6 @@
   const onWord = sfx.filter((e) => speaking(e.t));
   if (onWord.length) throw new Error('sfx on a spoken word: ' + onWord.map((e) => `${e.kind}@${e.t}`).join(', '));
 
-  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, hill, ev, rolls, rocks, VOICE, vo, subtitles, sfx, amb, birdCalls, shots, markers, short, thumbnail, endText };
+  const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, hill, ev, rolls, rocks, VOICE, vo, subtitles, sfx, amb, birdCalls, shots, markers, short, thumbnail, poster, endText };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
 })();
