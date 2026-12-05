@@ -5,7 +5,8 @@ VO = '/root/.claude/uploads/c8580830-a6f9-5185-81d0-cbbdafe64d64/3187f831-The_La
 shots = [l.split() for l in open(lst) if l.strip()]
 args = ['ffmpeg', '-v', 'error', '-y']
 for s in shots: args += ['-i', f'seg/{s[0]}.mp4']
-args += ['-ss', str(a), '-t', str(b - a), '-i', VO, '-i', sfx]
+import os; SCORE, SUBS = os.environ.get('SCORE'), os.environ.get('SUBS')  # optional library score and burned-in captions
+args += ['-ss', str(a), '-t', str(b - a), '-i', VO, '-i', sfx] + (['-i', SCORE] if SCORE else [])
 f, prev = [], '[0:v]'
 for i, s in enumerate(shots[1:], 1):  # 0.5s crossfades, each centred on the cut
     off = float(s[2]) - 0.25 - a; lab = f'[v{i}]'
@@ -14,6 +15,7 @@ nv = len(shots)
 f.append(f'[{nv}:a]aresample=48000,pan=stereo|c0=c0|c1=c0,volume=1.0,asplit[vo][key]')
 f.append(f'[{nv+1}:a]volume=0.32[bed]')
 f.append('[bed][key]sidechaincompress=threshold=0.04:ratio=4:attack=20:release=400[duck]')
-f.append('[vo][duck]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a]')
+if SUBS: f.append(f'{prev}ass={SUBS}:fontsdir=fonts[vsub]'); prev = '[vsub]'
+f.append(('[vo][duck]' + (f'[{nv+2}:a]amix=inputs=3' if SCORE else 'amix=inputs=2')) + ':normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a]')
 args += ['-filter_complex', ';'.join(f), '-map', prev, '-map', '[a]', '-c:v', 'libx264', '-b:v', '16M', '-maxrate', '20M', '-bufsize', '32M', '-tune', 'grain', '-preset', 'medium', '-r', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', str(b - a), out]
 subprocess.run(args, check=True)
