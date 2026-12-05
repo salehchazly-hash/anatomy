@@ -287,7 +287,7 @@
     heLikesIt: { t: ev.dotSign2, sync: 'av' },
     endCard: ev.endCard,
   };
-  const thumbnail = 57.85; // basket in the air with Ember, Stick sliding with "!"
+  const thumbnail = 55.5; // Stick holding the whole picnic overhead, Dot behind, blue sky
   const short = { start: T(5), end: 62.4 }; // 10–62.4 s: ends 0.7 s after leafLand (director)
   const endText = { t: ev.endCard, title: 'The Picnic' };
 
