@@ -709,8 +709,8 @@
         break;
       }
       case 'stickMedium': c = { pos: loc(st, 1.5, 2.2, 2.9), look: loc(st, 0, 1.45, 0.3), fov: 38 }; if (TALL) { c.pos = loc(st, 1.2, 2.0, 3.4); c.fov = 58; } break;
-      case 'hillWide': c = s.t < 30 ? { pos: [18, 6.5, 13], look: [0, 3.5, -14], fov: 40 } : { pos: [26, 6, -12], look: [0, 2.6, -14], fov: 40 };
-        if (TALL) c = s.t < 30 ? { pos: [9, 5, 14], look: [0, 4, -14], fov: 70 } : { pos: [16, 3, 4], look: [0, 1.6, -6], fov: 66 }; break;
+      case 'hillWide': c = s.t < 30 ? { pos: [18, 6.5, 13], look: [0, 3.5, -14], fov: 40 } : { pos: [26, 6, -12], look: [0.3, 2.4, -13.2], fov: 50 }; /* wide enough for Stick on the bank and the tree */
+        if (TALL) c = s.t < 30 ? { pos: [9, 5, 14], look: [0, 4, -14], fov: 70 } : { pos: [16, 3, 4], look: [1.4, 1.2, -2.5], fov: 72 }; break;
       case 'sideTrack': case 'sideTrackPan': {
         const frozen = s.name === 'sideTrackPan' ? wp(R.stick.root) : null;
         const anchor = s.name === 'sideTrackPan' ? P(SH.pebble, -0.1) : sp; // where Stick stands at 16 s: the same camera, now holding still
@@ -769,8 +769,8 @@
         break;
       }
       case 'dotSighMedium': c = { pos: loc(R.dot.root, 0.7, 1.4, -3.6), look: loc(R.dot.root, 0, 1.15, 0), fov: TALL ? 58 : 36 }; break;
-      case 'leafClose': { const st0 = R.stick.root; c = { pos: loc(st0, TALL ? 3.0 : 2.6, 1.0, TALL ? -0.45 : -0.25), look: loc(st0, 0, 0.3, TALL ? -0.45 : -0.25), fov: TALL ? 52 : 34 }; break; } /* low, square to his side: on his back on the bank, knees up, the leaf on his chest */
-      case 'craneToStream': { const v = ease.inOutCubic(seg(t, ev.land3 + 0.35, s.move[1] - 0.6)); /* low before he reaches the bank: he slides into a side-on frame */ /* holds for the landing */ c = { pos: mix([8.5, 4.5, -5], [4.5, 1.2, 6.0], v), look: mix(mix(add(P(0.85), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], 0.4), [STONE[0], 0.5, STONE[1]], v), fov: 40 }; /* from the side of his slide line, so he reads as sliding on his back */ if (TALL) { c.look = mix(c.look, mix([STONE[0], 0.5, STONE[1]], wp2(R.stick.spine), 0.6), smooth(seg(t, ev.land3 + 0.28, ev.land3 + 0.6))); c.fov = 70; } /* 9:16: the stone and Stick together */ break; }
+      case 'leafClose': { const st0 = R.stick.root; c = { pos: loc(st0, TALL ? 3.8 : 2.6, TALL ? 1.2 : 1.0, TALL ? -0.6 : -0.25), look: loc(st0, 0, 0.3, TALL ? -0.6 : -0.25), fov: TALL ? 56 : 34 }; break; } /* low, square to his side: on his back on the bank, knees up, the leaf on his chest */
+      case 'craneToStream': { const v = ease.inOutCubic(seg(t, ev.land3 + 0.35, s.move[1] - 0.6)); /* low before he reaches the bank: he slides into a side-on frame */ /* holds for the landing */ c = { pos: mix([8.5, 4.5, -5], [4.5, 1.2, 6.0], v), look: mix(mix(add(P(0.85), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], 0.4), [STONE[0], 0.5, STONE[1]], v), fov: 40 }; /* from the side of his slide line, so he reads as sliding on his back */ c.look = mix(c.look, mix([STONE[0], 0.5, STONE[1]], wp2(R.stick.spine), TALL ? 0.6 : 0.5), smooth(seg(t, ev.land3 + 0.28, ev.land3 + 0.6))); if (TALL) c.fov = 70; /* 9:16: the stone and Stick together */ break; }
       case 'pathMedium': { const q = dp; c = { pos: add(q, [4.2, 3.4, 3.8]), look: add(q, [0, 0.9, 0]), fov: 36 }; if (TALL) { c.pos = add(q, [4.6, 3.4, 4.4]); c.fov = 62; } break; } /* follows Dot down the path */
       case 'streamTwoShot': { // from the side, downstream: both of them and the stone, a slow push in
         const m = [(sp[0] + STONE[0]) / 2 + (TALL ? 0.4 : 0), 0, (sp[2] + STONE[1]) / 2], look = [m[0], 0.85, m[2]];
