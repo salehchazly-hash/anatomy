@@ -73,3 +73,14 @@ save('09_Layers/Layer_WarmDrone_loop.wav', st(N, brown(50, 400)) * lfo(N, 2, 0, 
 save('09_Layers/Layer_AirWind_loop.wav', st(N, band(300, 2500, 2), 1.0) * lfo(N, 3, 0, 0.25, 1) * lfo(N, 7, 2, 0.6, 1), -14)
 save('09_Layers/Layer_ResonanceThread_loop.wav', st(N, res(311, 0.006), 1.0) * lfo(N, 2, 0, 0.1, 1) + st(N, res(314, 0.006), 1.0) * lfo(N, 3, 2, 0, 0.8), -14)
 save('09_Layers/Layer_TensionPulse_loop.wav', st(N, band(35, 110), 0) * pulses(N, 8, 0.3), -10)
+# 10 Emotional hits: a soft felt-hammer touch with a long warm fade, like a piano note's shape but with no pitch (broad noise only)
+def hit(n, g, tail):  # one hit, n samples long
+    t = T(n)[:, None]; return (st(n, band(70, 380, 3), 0.2) * np.exp(-t / 0.22) * 1.6 + st(n, band(140, 900, 2), 0.9) * np.exp(-t / tail) * 0.8) * (1 - np.exp(-t / 0.006)) * g
+for k, lv in enumerate(LV):
+    save(f'10_Emotional_Hits/Hit_{lv}_oneshot.wav', fade(hit(int((5, 7, 9)[k] * SR), 1, 1.2 + 0.7 * k), 0.002, 1.5), PK[k] + 2)
+    # sparse loop: a hit, a quieter answer, then space; tails wrap round the end so it still loops cleanly
+    x = np.zeros((N, 2)); gap = (8, 8, 4)[k]
+    for b in range(int(LOOP / gap)):
+        for off, g in ((0.0, 1.0), (1.6, 0.45), (2.6, 0.25 * k)):
+            if g: h = hit(int(6 * SR), g * (0.8 + 0.2 * (b % 2)), 1.2 + 0.5 * k); i = int((b * gap + 0.5 + off) * SR); idx = (i + np.arange(len(h))) % N; np.add.at(x, idx, h)
+    save(f'10_Emotional_Hits/HitPattern_{lv}_loop.wav', x + st(N, brown(40, 250)) * 0.05, PK[k])
