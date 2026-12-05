@@ -102,11 +102,13 @@
   // trapezoid speed: eases in over rin and out over rout of the move (0 = full speed at that end)
   const rampEase = (u, a, b) => { const v = 1 / (1 - a / 2 - b / 2); if (u < a) return (v * u * u) / (2 * a); if (u <= 1 - b) return v * (a / 2 + u - a); return 1 - (v * (1 - u) * (1 - u)) / (2 * b); };
   const CARRY = [{ raise: 0.3, fwd: 0.6, bend: 0.45 }, { raise: 0.3, fwd: 0.6, bend: 0.45 }];
+  const SLED = [{ fwd: 1.62, bend: 0.05 }, { fwd: 1.58, bend: 0.1 }], SLED_LEAN = -1.35, SLED_ARMS = [{ raise: 2.6, fwd: 0, bend: 0.15 }, { raise: 2.6, fwd: 0, bend: 0.15 }]; // legs flat out on the grass: the hips sit on it, head propped up
+  const mixArms = (a, b, u) => a.map((q, i) => { const r = b[i], o = {}; for (const k of new Set([...Object.keys(q), ...Object.keys(r)])) o[k] = lerp(q[k] || 0, r[k] || 0, u); return o; });
   const ON_HEAD = [{ raise: 2.55, fwd: 0.25, bend: 0.35, twist: 0.4 }, { raise: 2.55, fwd: 0.25, bend: 0.35, twist: 0.4 }];
   const SIT_LEGS = [{ fwd: 1.45, bend: 0.12, spread: 0.12 }, { fwd: 1.45, bend: 0.12, spread: 0.12 }];
   const PICNIC_LEGS = [{ fwd: 1.95, bend: 2.0, spread: 0.32 }, { fwd: 1.95, bend: 2.0, spread: 0.32 }]; // sitting on the blanket, knees up and relaxed
   const sitPose = (sit) => ({ legs: PICNIC_LEGS.map((q) => ({ ...q, fwd: q.fwd * sit, bend: q.bend * sit })), lift: -0.1 * sit });
-  const LIE = { legs: [{ fwd: 0.95, bend: 1.3, spread: 0.12 }, { fwd: 0.95, bend: 1.3, spread: 0.12 }], /* knees up: his feet stay on the bank, out of the stream */ lean: -1.52, arms: [{ raise: 1.35, fwd: 0, bend: 0.1 }, { raise: 1.35, fwd: 0, bend: 0.1 }] };
+  const LIE = { legs: [{ fwd: 2.5, bend: 2.6, spread: 0.12 }, { fwd: 2.5, bend: 2.6, spread: 0.12 }], /* on his back, knees up: hips on the grass (the rig puts the hips at knee height), feet on the bank */ lean: -1.42, arms: [{ raise: 0.3, fwd: 0, bend: 0.1 }, { raise: 0.3, fwd: 0, bend: 0.1 }] /* arms flat along his sides: a clean side silhouette */ };
   const WAVE = (t, t0) => ({ raise: 1.45 + 0.08 * Math.sin((t - t0) * 9), fwd: 0.2, twist: 1.55, bend: 1.35 + 0.45 * Math.sin((t - t0) * 9) });
   const FOLD = [{ raise: 0.3, fwd: 0.55, twist: -1.25, bend: 2.0 }, { raise: 0.3, fwd: 0.45, twist: -1.25, bend: 2.1 }];
   const walkPhase = (h) => arc(h) / 0.42 * PI;
@@ -169,15 +171,17 @@
     } else if (t < ev.slide[0]) { // tips over backwards, turning to land feet-first downhill
       h = LM.lastStep; const u = ease.inQuad(seg(t, ev.tip, ev.slide[0]));
       yaw = lerp(up(h), down(h) + 2 * PI, u); pitch = slope(h) * u;
-      p = { legs: SIT_LEGS.map((q) => ({ ...q, fwd: q.fwd * u })), lean: LIE.lean * u, arms: [{ raise: 1.4, fwd: 0, bend: 0.3 }, { raise: 1.4, fwd: 0, bend: 0.3 }] };
+      const v = seg(t, ev.tip, ev.slide[0]), REACH = [{ raise: 2.35, fwd: 0.55, bend: 0.75, twist: 0.3 }, { raise: 0.95, fwd: 0.85, bend: 1.0 }]; /* one hand still up after the stack, the other out for balance */
+      p = { legs: SLED.map((q) => ({ fwd: q.fwd * u, bend: q.bend * u, spread: 0.15 })), lean: SLED_LEAN * u, lift: 0.04 * u, arms: v < 0.45 ? mixArms(ON_HEAD, REACH, smooth(v / 0.45)) : mixArms(REACH, SLED_ARMS, smooth((v - 0.45) / 0.55)) };
       carry = null;
     } else if (t < ev.sitUp) { // slides down on his back, then lies flat at the bottom
       h = lerp(LM.lastStep, SH.rest, ease.inOutQuad(seg(t, ev.slide[0], ev.slideStop))); l = lerp(-0.1, L_BANK, smooth(seg(t, ev.slide[0], ev.slideStop)));
-      yaw = down(h); pitch = slope(h); p = { ...LIE }; carry = null;
+      yaw = down(h); pitch = slope(h); carry = null;
+      { const k = smooth(seg(t, ev.slideStop - 0.2, ev.slideStop + 0.4)); p = { legs: LIE.legs.map((q, i) => ({ fwd: lerp(SLED[i].fwd, q.fwd, k), bend: lerp(SLED[i].bend, q.bend, k), spread: q.spread })), lean: lerp(SLED_LEAN, LIE.lean, k), lift: 0.04 * (1 - k), arms: mixArms(SLED_ARMS, LIE.arms, k) }; } /* slides feet-first on his back, legs out like a sled, then pulls his knees up */
     } else if (t < ev.takeHandle) { // sits up, head tilted at the handle
       h = SH.rest; l = L_BANK; yaw = down(h); pitch = slope(h);
       const u = smooth(seg(t, ev.sitUp, ev.sitUp + 0.6));
-      p = { legs: SIT_LEGS, lean: LIE.lean * (1 - u), arms: [{ raise: lerp(1.35, 0.3, u), fwd: 0.2 * u, bend: 0.3 }, { raise: lerp(1.35, 0.3, u), fwd: 0.2 * u, bend: 0.3 }] };
+      p = { legs: LIE.legs.map((q, i) => ({ fwd: lerp(q.fwd, SIT_LEGS[i].fwd, u), bend: lerp(q.bend, SIT_LEGS[i].bend, u), spread: lerp(q.spread, SIT_LEGS[i].spread, u) })), lean: LIE.lean * (1 - u), arms: mixArms(LIE.arms, [{ raise: 0.3, fwd: 0.2, bend: 0.3 }, { raise: 0.3, fwd: 0.2, bend: 0.3 }], u) };
       p.tilt = 0.22 * bump(t, ev.oneEach - 0.6, ev.oneEach + 1.2);
       if (t >= ev.oneEach) p.arms[1] = { raise: 0.25, fwd: lerp(0.3, 1.25, smooth(seg(t, ev.oneEach, ev.oneEach + 0.5))), bend: 0.1 }; // reaches for the other handle on "One each?"
       carry = null;
@@ -399,7 +403,7 @@
     const tether = Cast.part(new THREE.BoxGeometry(0.05, 1, 0.02), BLANKET_C, { outline: 0 }); scene.add(tether);
     const sign1 = Cast.sign('Need a hand?', { w: 1.15, h: 0.66 }), sign2 = Cast.sign('He likes it.', { w: 1.15, h: 0.66 }); scene.add(sign1.root, sign2.root);
     const fly = Cast.butterfly(); fly.root.scale.setScalar(2.3); scene.add(fly.root);
-    const leafA = Cast.leaf(), leafE = Cast.leaf(); leafE.scale.multiplyScalar(2.4); leafA.scale.multiplyScalar(1.5); scene.add(leafA, leafE);
+    const leafA = Cast.leaf(), leafE = Cast.leaf(); leafE.scale.multiplyScalar(2.4); leafA.scale.multiplyScalar(2.2); scene.add(leafA, leafE);
     const cords = [0, 1].map(() => { const m = Cast.part(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), '#8E6444', { outline: 0 }); m.visible = false; scene.add(m); return m; });
     // picnic: napkins, bread (a loaf, then three pieces), nine dates, three cups with water
     const picnic = new THREE.Group(); picnic.position.set(...PIC); scene.add(picnic);
@@ -698,7 +702,8 @@
     switch (s.name) {
       case 'grassLevel': case 'tiltUpHill': {
         const feet = P(SH.foot, -0.1), pos = [feet[0] - 2.2, 0.35, feet[2] + 4.1]; // low, a step back: Stick whole, hands on the basket
-        const look0 = mix(add(feet, [0, 1.0, 0]), add(P(0.9, 0), [0, 0.45, 0]), 0.25), look1 = mix([TREE[0], TREE[1] + 3, TREE[2]], add(feet, [0, 1.6, 0]), 0.5); /* the tilt keeps Stick in frame */
+        const look0 = mix(add(feet, [0, 1.0, 0]), add(P(0.9, 0), [0, 0.45, 0]), 0.25), look1 = mix([TREE[0], TREE[1] + 3, TREE[2]], add(feet, [0, 1.6, 0]), 0.66); /* the tilt keeps Stick in frame, clear of the edge */
+        if (TALL) { const h1 = mix([TREE[0], 0, TREE[2]], feet, 0.95); look1[0] = h1[0] + 0.35; look1[1] = feet[1] + 2.4; look1[2] = h1[2]; } /* 9:16: a straight tilt up him with the hill behind, not a pan off him */ /* 9:16: the tilt rises up him and stops on him, the hill behind */
         c = { pos, look: s.name === 'grassLevel' ? look0 : mix(look0, look1, ease.inOutCubic(seg(t, 2.0, 5.4))), fov: s.name === 'grassLevel' ? 40 : lerp(40, 50, ease.inOutCubic(seg(t, 2.0, 5.4))) }; // the tilt reaches the tree before the cut
         if (TALL) c.fov = 62;
         break;
@@ -742,13 +747,10 @@
         break;
       }
       case 'hilltopHigh': {
-        if (s.t < 80) { // over Dot's shoulder at the top, his reaching hands in the foreground; a long lens follows roll 3 down
-          const a = rollAt(rolls.roll3, Math.min(t, ev.launch - 0.4), { radius: 0.22 }), w = smooth(seg(t, ev.tip + 0.2, ev.launch - 0.4)); /* the lens settles before the launch, so the launch and landing are the sharpest changes */
-          const stack = add(P(LM.lastStep), [0, 1.7, 0]), ball = add(P(a.h, a.l), [0, 0.35, 0]);
-          c = { pos: loc(R.dot.root, -2.4, 1.7, TALL ? -1.7 : 0.5), look: mix(stack, ball, w), fov: lerp(TALL ? 60 : 38, TALL ? 34 : 22, w) };
-          // after the launch the lens opens out: the basket in the air and Stick sliding with his "!" in one frame (the thumbnail)
-          const w2 = smooth(seg(t, ev.launch + 0.3, 57.95)), mid = mix(R.stick.spine.getWorldPosition(R.v2).toArray(), wp(R.basket.root), 0.6);
-          c.look = mix(c.look, mid, w2); c.fov = lerp(c.fov, TALL ? 44 : 26, w2);
+        if (s.t < 80) {
+          // one still, wide frame square to the slope at the top: Dot whole beside him, then Stick sliding with his "!" and the basket flying, all inside it (the thumbnail)
+          const dh = chordDir(LM.lastStep - 0.05), top = P(LM.lastStep), sd = [dh[2], 0, -dh[0]], lo = P(0.55), R0 = TALL ? 7 : 12;
+          c = { pos: [top[0] + sd[0] * R0 - dh[0] * 4, top[1] + (TALL ? 5 : 7.5), top[2] + sd[2] * R0 - dh[2] * 4], look: mix(add(top, [0, 1.0, 0]), add(lo, [0, 0.9, 0]), TALL ? 0.35 : 0.45), fov: TALL ? 64 : 32 };
           c.pos = keepClear(c.pos, R.stick.spine.getWorldPosition(R.v2), 3.6); // never near Stick (the critic's floor is 1.5)
         } else if (t < ev.tumble[1] + 0.15) { // a chase cam on Ember's tumble
           const a = rollAt(rolls.ember, t, { radius: 0.15 }), d = chordDir(clamp(a.h, 0.04, 0.96)), sd = Math.hypot(d[0], d[2]);
@@ -767,8 +769,8 @@
         break;
       }
       case 'dotSighMedium': c = { pos: loc(R.dot.root, 0.7, 1.4, -3.6), look: loc(R.dot.root, 0, 1.15, 0), fov: TALL ? 58 : 36 }; break;
-      case 'leafClose': { const ch = R.stick.spine.localToWorld(new R.THREE.Vector3(0, 0.3, 0)).toArray(), hd = wp2(R.stick.head); c = { pos: add(ch, TALL ? [1.4, 2.6, 1.6] : [1.9, 1.7, 1.5]), look: mix(ch, hd, 0.3), fov: TALL ? 58 : 38 }; break; } /* close enough for the leaf, wide enough to read him lying on the bank */ /* 9:16: centred between leaf and head, the whole head in frame */
-      case 'craneToStream': { const v = ease.inOutCubic(seg(t, ev.land3 + 0.35, s.move[1])); /* holds for the landing */ c = { pos: mix([3, 7, -12], [4.5, 1.2, 6.0], v), look: mix(add(P(0.85), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v), fov: 40 }; if (TALL) { c.look = mix(add(P(0.95), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], v); c.fov = 64; } break; }
+      case 'leafClose': { const st0 = R.stick.root; c = { pos: loc(st0, TALL ? 3.0 : 2.6, 1.0, TALL ? -0.45 : -0.25), look: loc(st0, 0, 0.3, TALL ? -0.45 : -0.25), fov: TALL ? 52 : 34 }; break; } /* low, square to his side: on his back on the bank, knees up, the leaf on his chest */
+      case 'craneToStream': { const v = ease.inOutCubic(seg(t, ev.land3 + 0.35, s.move[1] - 0.6)); /* low before he reaches the bank: he slides into a side-on frame */ /* holds for the landing */ c = { pos: mix([8.5, 4.5, -5], [4.5, 1.2, 6.0], v), look: mix(mix(add(P(0.85), [0, 0.5, 0]), [STONE[0], 0.5, STONE[1]], 0.4), [STONE[0], 0.5, STONE[1]], v), fov: 40 }; /* from the side of his slide line, so he reads as sliding on his back */ if (TALL) { c.look = mix(c.look, mix([STONE[0], 0.5, STONE[1]], wp2(R.stick.spine), 0.6), smooth(seg(t, ev.land3 + 0.28, ev.land3 + 0.6))); c.fov = 70; } /* 9:16: the stone and Stick together */ break; }
       case 'pathMedium': { const q = dp; c = { pos: add(q, [4.2, 3.4, 3.8]), look: add(q, [0, 0.9, 0]), fov: 36 }; if (TALL) { c.pos = add(q, [4.6, 3.4, 4.4]); c.fov = 62; } break; } /* follows Dot down the path */
       case 'streamTwoShot': { // from the side, downstream: both of them and the stone, a slow push in
         const m = [(sp[0] + STONE[0]) / 2 + (TALL ? 0.4 : 0), 0, (sp[2] + STONE[1]) / 2], look = [m[0], 0.85, m[2]];
