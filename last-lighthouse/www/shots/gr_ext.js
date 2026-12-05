@@ -88,7 +88,7 @@ mount({ update(t) {
     K.root.position.set(0.95, ROOM, 1.1); K.root.rotation.y = Math.PI + 0.7; stand({ lean: 0.12, headPitch: 0.05, eye: { open: 1, lid: 0.1 } });
     const ring = new THREE.Vector3(Math.cos(-rot) * 0.88, lh.topY - 0.9, Math.sin(-rot) * 0.88);
     reachArm(K, 'R', P(0.45, lh.topY - 0.95, 0.75)); reachArm(K, 'L', P(0.75, lh.topY - 0.95, 0.35));
-    on = t < 109.9 ? 0.55 : 1;
+    on = lerp(0.55, 1, clamp01((t - 109.84) / 0.25)); // the flash ramps up; a one-frame step read as a flicker
     cm(t, 104.3, 111.6, P(2.6, DECK + 1.6, 2.5), P(2.2, DECK + 1.35, 3.0), P(0, lh.topY - 0.2, 0), P(0.2, lh.topY - 0.3, 0), 44);
   } else if (sub === 'sos') { // 111.3-120.9 three long, three short, three long, toward the dark mainland
     rot = Math.PI / 2; K.root.position.set(0.9, ROOM, 1.05); K.root.rotation.y = Math.PI + 0.7; stand({ lean: 0.1 }); reachArm(K, 'R', P(0.45, lh.topY - 0.95, 0.75));
@@ -101,9 +101,9 @@ mount({ update(t) {
   } else if (sub === 'caseWash') { // 125.6-131.6 a gift: a shortwave in a sealed case, military green, on the stones
     const c = P(9.5, 0, 21.5); c.y = gy(c.x, c.z) + 0.02; extra.radio.position.copy(c); extra.radio.rotation.set(0.12, 0.6, 0.05);
     const walk = clamp01((t - 126.2) / 3.0), kp = P(9.0, 0, 17.0).lerp(P(9.2, 0, 20.6), walk); K.root.position.set(kp.x, gy(kp.x, kp.z), kp.z); K.root.rotation.y = 0.1;
-    if (walk < 1) pose(K, walkPose(t * 4.5, 1, { lean: 0.15, headPitch: 0.35 }));
-    else { const k = ease2(clamp01((t - 129.3) / 1.1)); pose(K, { bob: -0.35 * k, lean: 0.2 + 0.4 * k, headPitch: 0.5, legL: { hx: -0.9 * k, kx: 1.5 * k }, legR: { hx: -0.2 * k, kx: 1.2 * k }, eye: { open: 1.1, lid: 0 } }); reachArm(K, 'L', c.clone().add(P(-0.15, 0.25, 0))); reachArm(K, 'R', c.clone().add(P(0.15, 0.25, 0))); }
-    cm(t, 125.3, 131.9, P(12.5, c.y + 0.6, 24.5), P(11.6, c.y + 1.0, 23.2), P(9.5, c.y + 0.2, 21), P(9.2, c.y + 0.5, 20.4), 40);
+    if (walk < 1) pose(K, walkPose(t * 4.5, Math.min(1, (1 - walk) * 5), { lean: 0.15 + 0.05 * walk, headPitch: 0.35 + 0.15 * walk }));
+    else { const k = ease2(clamp01((t - 129.3) / 1.1)); pose(K, { bob: -0.35 * k, lean: 0.2 + 0.4 * k, headPitch: 0.5, legL: { hx: -0.9 * k, kx: 1.5 * k }, legR: { hx: -0.2 * k, kx: 1.2 * k }, eye: { open: 1.1, lid: 0 } }); const hp = K.root.position; reachArm(K, 'L', P(hp.x - 0.28, hp.y + 0.8, hp.z).lerp(c.clone().add(P(-0.15, 0.25, 0)), k)); reachArm(K, 'R', P(hp.x + 0.28, hp.y + 0.8, hp.z).lerp(c.clone().add(P(0.15, 0.25, 0)), k)); }
+    cm(t, 125.3, 131.9, P(13.2, c.y + 1.0, 25.6), P(12.2, c.y + 1.2, 24.2), P(9.3, c.y + 1.2, 20.0), P(9.2, c.y + 0.7, 20.6), 44);
   } else if (sub === 'lightning') { // 156-160.5 counting seconds between the flash and the thunder
     K.root.position.set(0, ROOM, 1.42); K.root.rotation.y = 0; stand({ headPitch: -0.15 }); rot = lensFree(t, 0);
     const fl = Math.max(Math.exp(-Math.max(0, t - 156.7) * 7) * (t > 156.7), Math.exp(-Math.max(0, t - 158.2) * 9) * (t > 158.2) * 0.7);

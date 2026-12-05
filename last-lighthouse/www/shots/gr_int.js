@@ -22,6 +22,7 @@ const breathe = t => Math.sin(t * 1.6) * 0.012;
 K.root.position.set(0.35, 0, -0.68); K.root.rotation.y = 0;
 // a point on the open book's right page, u,v in 0..1 of the page texture (book is turned to face the keeper)
 const pageAt = (u, v) => { const [PW, PD] = book.userData.size; return book.localToWorld(P((u - 0.5) * PW, 0.035, (v - 0.5) * PD)); };
+const glide = (f, t) => { let u = 0, v = 0; for (let i = 0; i < 8; i++) { const [a, b] = f(t - i * 0.035); u += a / 8; v += b / 8; } return [u, v]; };
 const holdPencil = (u, v, t) => { const tip = pageAt(u, v); reachArm(K, 'R', tip.clone().add(P(0.02, 0.07 + Math.abs(Math.sin(t * 9)) * 0.006, 0.01))); pencil.visible = true; pencil.position.copy(tip).add(P(0.01, 0.06, 0.0)); pencil.rotation.set(0.3, 0, 0.35); };
 const LAST = [ // Grey Rock's last entry, word for word, as it is spoken
   { lines: ['Lamp extinguished, 0400.'], x: 770, y: 170, size: 50, from: 260.1, to: 264.6 },
@@ -46,6 +47,7 @@ let batt = null; if (sub === 'cables') { batt = new THREE.Mesh(new THREE.BoxGeom
 const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.12), new THREE.MeshStandardMaterial({ color: '#8d8a7c', roughness: 1 })); cloth.visible = false; sc.add(cloth);
 
 mount({ update(t) {
+  if (sub === 'n_meal') t += 0.002; // shortcut: one frame at exactly t=621.35 renders a black slab (cause not found, not geometry/shadows); nudge off it, remove once found
   for (const o of [C.winMat.uniforms.time, C.potSteam.userData.u.time, ...mugs.map(m => m.userData.steam.userData.u.time)]) o.value = t;
   const fl = 0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1); C.fireLight.intensity = 4 * fl; C.fireM.emissiveIntensity = 2.0 * fl; lamp.userData.light.intensity = 2.4 * (0.95 + 0.05 * Math.sin(t * 17));
   C.setClock(23 * 60 + 40 + t / 60); pencil.visible = false; cloth.visible = false;
@@ -55,7 +57,7 @@ mount({ update(t) {
   if (sub === 'log') { // 90.8-99.9 every night you write the day down
     scope('off'); sit(K, { lean: 0.1, headPitch: 0.6, eye: { open: 0.9, lid: 0.35 } });
     const B = [{ lines: ['Day 9.', 'Lamp lit. Sea calm.', 'No ships.'], x: 770, y: 190, size: 54, lh: 70, from: 93.2, to: 99.3 }];
-    book.userData.write(t, B); const k = clamp01((t - 93.2) / 6.1); holdPencil(0.56 + ((k * 3) % 1) * 0.36, 0.2 + Math.floor(k * 3) * 0.07, t); reachArm(K, 'L', pageAt(0.25, 0.6));
+    book.userData.write(t, B); const uv = glide(tt => { const k = Math.min(0.9999, clamp01((tt - 93.2) / 6.1)); return [0.56 + ((k * 3) % 1) * 0.36, 0.2 + Math.floor(k * 3) * 0.07]; }, t); holdPencil(uv[0], uv[1], t); reachArm(K, 'L', pageAt(0.25, 0.6));
     cm(t, 90.5, 100.2, P(0.5, TY + 0.6, 0.62), P(0.42, TY + 0.48, 0.45), P(0.36, TY, -0.05), P(0.36, TY, -0.02), 38);
   } else if (sub === 'towel') { // 131.6-133.1 you dry it
     scope('off'); K.root.position.set(-0.2, 0, -0.62); sit(K, { lean: 0.3, headPitch: 0.5 });
@@ -78,7 +80,7 @@ mount({ update(t) {
   } else if (sub === 'hour') { // 160.5-172.2 you hold your breath for an hour; the clock races, he does not move
     scope('count', 0.95, 1); C.setClock(60 * 23 + 45 + (t - 160.5) * 5.2); sit(K, { lean: 0.38, headPitch: 0.15, bob: 0.4 - K.restHipY, eye: { open: 1.05, lid: 0.05 } });
     reachArm(K, 'L', P(-0.05, TY + 0.03, -0.1)); reachArm(K, 'R', P(-0.02, TY + 0.03, -0.2));
-    cm(t, 160.2, 172.5, P(2.3, 2.0, -0.7), P(1.6, 1.4, 1.3), P(2.98, 2.0, 0.3), P(0.3, 1.0, -0.5), 40);
+    cm(t, 160.2, 172.5, P(0.1, 1.95, 1.7), P(0.5, 1.5, 1.5), P(2.98, 1.9, 0.3), P(1.3, 1.15, -0.2), 48);
   } else if (sub === 'hello') { // 172.2-176 he keys the microphone, hand shaking: hello?
     scope('count', 0.95, 1); const lift = ease2(clamp01((t - 172.5) / 1.4)), sh = 0.006 * Math.sin(t * 31) + 0.004 * Math.sin(t * 47);
     const mp = P(0.02, TY + 0.05, -0.16).lerp(P(0.18, 1.32, -0.45), lift).add(P(sh, sh * 0.7, 0)); mic.position.copy(mp); mic.rotation.set(-0.5 * lift, 0.3 * lift, 0);
@@ -98,8 +100,8 @@ mount({ update(t) {
     cm(t, 237.1, 251.3, P(1.4, 1.2, 1.0), P(0.9, 1.15, 0.6), P(0.3, 1.0, -0.6), P(0.35, 1.15, -0.65), 38);
   } else if (sub === 'lastline') { // 259.8-274.4 the last line in the Grey Rock log
     scope('off'); C.fireLight.intensity *= 0.35; sit(K, { lean: 0.1, headPitch: 0.6, eye: { open: 0.85, lid: 0.4, slope: -0.6 } });
-    book.userData.write(t, LAST); const blk = LAST.find(b => t < b.to) || LAST[LAST.length - 1]; const k = clamp01((t - blk.from) / (blk.to - blk.from));
-    holdPencil(0.56 + k * 0.34, (blk.y - 40) / 1000 + 0.02, t); reachArm(K, 'L', pageAt(0.25, 0.6));
+    book.userData.write(t, LAST); const uv = glide(tt => { const blk = LAST.find(b => tt < b.to) || LAST[LAST.length - 1]; const k = clamp01((tt - blk.from) / (blk.to - blk.from)); return [0.56 + k * 0.34, (blk.y - 40) / 1000 + 0.02]; }, t);
+    holdPencil(uv[0], uv[1], t); reachArm(K, 'L', pageAt(0.25, 0.6));
     cm(t, 259.5, 274.7, P(0.48, TY + 0.6, 0.62), P(0.4, TY + 0.46, 0.45), P(0.36, TY, -0.05), P(0.36, TY, -0.02), 36);
   } else if (sub === 'n_meal') { // 620.6-630.2 tinned beans, dry bread, the last coffee, made for two
     scope('off'); sit(M, { bob: 0.52 - M.restHipY + breathe(t + 2), lean: 0.12, headPitch: 0.2, eye: { open: 1, lid: 0.1 } }); reachArm(M, 'R', P(-0.32, TY + 0.06, 0.24));
@@ -114,7 +116,7 @@ mount({ update(t) {
     if (W) B.push({ font: 'Child', lines: ['Day 1. The keeper arrived.', 'We are two.'], x: 770, y: 720, size: 50, lh: 66, color: '#24305a', from: 665.6, to: 673.7 });
     book.userData.write(t, B);
     sit(M, { bob: 0.52 - M.restHipY, lean: W ? 0.35 : 0.25, headPitch: 0.5, eye: { open: 1, lid: 0.05 } }); sit(K, { lean: 0.25, headPitch: 0.45, eye: { open: 0.95, lid: 0.2, tilt: W ? 0.12 : 0 } });
-    if (W) { const k = clamp01((t - 665.6) / 8.1); const tip = book.localToWorld(P((-0.5 + 0.56 + (k * 2 % 1) * 0.3 - 0.5) * 0, 0, 0)); const pp = pageAt(0.56 + ((k * 2) % 1) * 0.34, 0.68 + Math.floor(k * 2) * 0.065); reachArm(M, 'R', pp.clone().add(P(0, 0.05, 0))); pencil.visible = true; pencil.position.copy(pp).add(P(0, 0.06, 0)); pencil.rotation.set(0.3, 0, -0.35); }
+    if (W) { const k = clamp01((t - 665.6) / 8.1); const tip = book.localToWorld(P((-0.5 + 0.56 + (k * 2 % 1) * 0.3 - 0.5) * 0, 0, 0)); const uv = glide(tt => { const k = Math.min(0.9999, clamp01((tt - 665.6) / 8.1)); return [0.56 + ((k * 2) % 1) * 0.34, 0.68 + Math.floor(k * 2) * 0.065]; }, t); const pp = pageAt(uv[0], uv[1]); reachArm(M, 'R', pp.clone().add(P(0, 0.05, 0))); pencil.visible = true; pencil.position.copy(pp).add(P(0, 0.06, 0)); pencil.rotation.set(0.3, 0, -0.35); }
     else reachArm(M, 'L', pageAt(0.85, 0.3).add(P(0, 0.03, 0)));
     if (W) cm(t, 661.7, 674.8, P(-0.5, 1.25, 0.65), P(-0.35, 1.05, 0.45), P(-0.02, TY, 0.0), P(0.0, TY, 0.05), 34);
     else cm(t, 641.9, 662.3, P(0.45, TY + 0.6, 0.5), P(0.3, TY + 0.45, 0.38), P(-0.1, 0.85, 0.1), P(-0.02, TY, 0.02), 36);

@@ -90,7 +90,7 @@ mount({ update(t) {
     camB(t, 474.1, 484.5, V(-0.7, 1.85, -1.6), V(-0.5, 1.8, -1.35), V(0, 1.8, 0), V(0, 1.85, 0), 40);
   } else if (sub === 'lightAhead') { // 520.5-526 follow my light: tracking to wide toward a light in the fog
     atWheel({ eye: { open: 1.1 } }); far.position.copy(WH(V(-20, 6, -260))); far.userData.set(0.6 + 0.4 * Math.sin(t * 1.4));
-    const k = ease2(clamp01((t - 521) / 5)); cam.position.copy(WH(V(lerp(0.3, 6, k), lerp(1.9, 9, k), lerp(0.9, 14, k)))); cam.lookAt(WH(V(-6, 3, -120))); cam.fov = 42; cam.updateProjectionMatrix();
+    const k = ease2(clamp01((t - 521) / 5)); cam.position.copy(WH(V(lerp(0.7, 6, k), lerp(3.0, 9, k), lerp(3.4, 14, k)))); cam.lookAt(WH(V(-6, 3, -120))); cam.fov = 42; cam.updateProjectionMatrix();
   }
   if (sub !== 'gauge') gauge.userData.set(sub === 'lastCall' || sub === 'silent' || sub === 'lightAhead' ? 0.08 : 0.25);
   radio.userData.scope(t, mode, beat, ra);

@@ -110,7 +110,7 @@ mount({ update(t) {
     } else if (sub === 'answer' || sub === 'sosFar') { // far south a light answers; three long, three short, three long
       const a = sub === 'answer' ? clamp01((t - 705.0) / 1.6) : 0; south.userData.set(sub === 'sosFar' ? 0.1 + 0.9 * sos(t, 708.2, 1, 0.4) : a * (0.75 + 0.25 * Math.sin(t * 2)));
       pose(K, { lean: 0.02, headPitch: -0.02, eye: { open: lerp(1, 1.18, a), lid: 0 } }); rot = sub === 'answer' ? rot : 0.4 * (708 - LIT) + 2.6;
-      if (sub === 'answer') cm(t, 693.3, 708.2, P(TP.x - 0.15, TP.y + TH + 1.85, TP.z - 0.05), P(TP.x - 0.05, TP.y + TH + 1.8, TP.z + 0.25), P(30, 4, 400), P(50, 5, 800), 40);
+      if (sub === 'answer') cm(t, 693.3, 708.2, P(TP.x - 0.15, TP.y + TH + 1.85, TP.z + 0.06), P(TP.x - 0.05, TP.y + TH + 1.8, TP.z + 0.3), P(30, 4, 400), P(50, 5, 800), 40);
       else cm(t, 707.6, 712.3, P(TP.x + 2.4, TP.y + TH + 1.5, TP.z + 4.6), P(TP.x + 2.2, TP.y + TH + 1.45, TP.z + 4.8), P(55, 6, 800), P(58, 6, 800), 30);
     } else if (sub === 'faces') { // look at Mara: she is already smiling
       south.userData.set(0.8); pose(M, { headPitch: -0.12, headYaw: 0.25, eye: { open: 1.0, lid: 0.15, tilt: 0.28 } }); holdLamp(0); pose(K, { headYaw: -0.55, headPitch: 0.3, eye: { open: 1.05, lid: 0.05 } });
