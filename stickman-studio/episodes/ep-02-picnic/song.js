@@ -122,7 +122,7 @@ const PEAK = {
   dateTap: 0.15, cupPour: 0.15, cupSet: 0.3, lidSlide: 0.2,
 };
 
-const fx = new Bus(N);
+const fx = new Bus(N), hits = new Bus(N); // hits: the av sync hits, never ducked
 // sync hits (score markers with sync 'av') open with an instant 2 ms full-band noise click, so `verify`
 // finds their onset exactly on the event; other short hits within 0.25 s of one drop to 30 % (so a bounce's body can't swell inside verify's ±150 ms window)
 const avT = Object.values(sc.markers).filter((m) => m && m.sync === 'av').map((m) => m.t);
@@ -137,7 +137,7 @@ for (const e of sfx) {
   const pan = e.who === 'ember' ? 0.15 : e.who === 'dot' ? -0.2 : 0;
   const b = norm(make(e), peak);
   if (isAv) add(b, norm(hit(0.002, {}, 0.00002, 0.012), PEAK[e.kind] * 1.3));
-  fx.addMono(b, e.t, 1, pan);
+  (isAv ? hits : fx).addMono(b, e.t, 1, pan);
 }
 
 // ---------- ambience: wind, grass, stream, birds (levels from score.amb, ducked under voices) ----------
@@ -175,16 +175,16 @@ const wind = new Bus(N), grass = new Bus(N), stream = new Bus(N), birds = new Bu
 }
 
 // ---------- voices (Kokoro, male bible voices from the score) ----------
-const VO = Voice.speak(vo.map((l) => ({ at: l.at, text: l.text, voice: l.voice, who: l.who, display: l.display })), { out, engine: 'kokoro', length: DURATION });
+const VO = Voice.speak(vo.map((l) => ({ at: l.at, text: l.text, voice: l.voice, who: l.who, display: l.display, rate: l.rate })), { out, engine: 'kokoro', length: DURATION });
 if (VO.engine !== 'kokoro') throw new Error(`voice engine is ${VO.engine}, not kokoro: activate ~/.kokoro-venv`);
 // self-check: no hit lands on a spoken word (score.js owns timing; report, don't move)
 for (const e of sfx) for (const l of VO.lines) if (e.t > l.t + 0.05 && e.t < l.end - 0.05) console.warn(`sfx ${e.kind} @${e.t} lands inside "${l.text}" (${l.t}–${l.end})`);
 
 // ---------- mix ----------
-MIX.duck([wind, grass, stream, birds], VO.bus, { depth: 0.5, release: 0.4 }); // ~ -6 dB while someone talks
-MIX.duck([fx], VO.bus, { depth: 0.6, release: 0.3 });
-const stems = { fx, voice: VO.bus, wind, grass, stream, birds }; // fx first: mixdown takes its length (N)
-const GAIN = { voice: 1, wind: 1.0, grass: 0.3, stream: 0.6, birds: 1.0, fx: 0.6 };
+MIX.duck([wind, grass, stream, birds], VO.bus, { depth: 0.45, release: 0.4 }); // ~ -5 dB while someone talks
+MIX.duck([fx], VO.bus, { depth: 0.45, release: 0.3 }); // the av hits sit on their own bus and are not ducked (score keeps them 0.3 s clear of speech)
+const stems = { fx, hits, voice: VO.bus, wind, grass, stream, birds }; // fx first: mixdown takes its length (N)
+const GAIN = { hits: 0.6, voice: 1, wind: 1.0, grass: 0.3, stream: 0.6, birds: 1.0, fx: 0.6 };
 const master = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(master, 22);
 MIX.fadeOut(master, DURATION - 1.5, DURATION);
