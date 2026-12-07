@@ -111,6 +111,53 @@ About 45 spoken words in 100 s; everything else is acting. Times are when the li
 - 96.5 Dot, on the hilltop, holds up a sign: "He likes it." (paper rustle)
 - 97.0–100.0 End card: Stick and Dot wave, 3 s, with wind and birds under it.
 
+## Narration v2 (fast)
+
+Replaces the `vo` list in section 4 (same picture, same `ev` times; Stick's and Dot's lines stay on
+their `ev` slots). Format: `time | voice | rate | text`, time in seconds, rate in Kokoro words per
+minute. Each line ends before the next one starts (length = words / (rate/60) + 0.3 s), and no line
+runs within 0.3 s of an `av` marker (0.2, 10.0, 16.0, 20.2, 21.0, 32.0, 35.3, 38.4, 57.4, 58.4, 72.3,
+79.0, 91.2, 96.5), so the hits land in a breath. The two silences that stay on purpose: Dot's sign
+(32.0–33.5, the viewer reads it) and the pause after both "Bismillah." lines (85.6–87.0).
+Captions: word by word. 221 words in 97 s (137 wpm overall, about 180 wpm while speaking).
+
+```
+0.5 | bm_george | 215 | How many times can one picnic roll down one hill?
+3.7 | bm_george | 215 | Stick had lunch for everyone, one big basket, and one big plan.
+8.0 | am_michael | 190 | Lunch is coming!
+11.0 | am_michael | 175 | Easy.
+11.8 | bm_george | 215 | Up he went, Ember riding on top. What could go wrong?
+16.4 | bm_george | 215 | Crunch! A wobble. And down rolled the basket, Ember and all.
+21.4 | bm_george | 215 | Into the bush! Out popped Ember, wearing a leaf. Down ran Stick.
+25.2 | bm_george | 215 | Basket? Fine. Add more!
+27.0 | am_michael | 200 | Two trips? No. One trip.
+29.0 | bm_george | 215 | Blanket, bottle, Ember. Higher, and higher, and higher.
+33.5 | am_michael | 190 | Got it!
+35.7 | bm_george | 215 | Whoosh! A sail. A spin. A drop.
+38.8 | bm_george | 215 | Faster this time. Rock, rock, past the bush, and...
+41.7 | bm_george | 215 | Stopped, right at the water's edge. Give up? Never.
+44.6 | bm_george | 215 | Everything, at once.
+46.0 | am_michael | 160 | Slow. And. Steady.
+47.6 | bm_george | 215 | One step. Two steps. Three steps. Slow, and steady, and sweaty.
+51.1 | bm_george | 215 | The tree. The top. So close...
+53.9 | am_michael | 190 | Made i—
+55.5 | bm_george | 200 | One butterfly.
+56.5 | bm_george | 215 | Uh-oh.
+58.8 | bm_george | 215 | Basket on the stone, Ember on the basket, Stick on his back.
+62.6 | bm_george | 215 | Down came Dot, all the way down. He lifted the basket, and said...
+67.0 | bm_lewis | 165 | It has two handles.
+68.9 | bm_george | 215 | Stick sat up.
+70.5 | am_michael | 200 | One each?
+72.7 | bm_george | 215 | One handle each. In step, side by side. And Ember? Pushing the apple, all the way up.
+79.4 | bm_george | 215 | Blanket down. Bread in three. Dates in three. Water in three.
+82.8 | bm_george | 215 | The apple? Ember's.
+84.0 | am_michael | 165 | Bismillah.
+84.9 | bm_lewis | 160 | Bismillah.
+87.0 | bm_george | 185 | A heavy load is lighter when it's shared.
+91.5 | bm_george | 215 | Caught, together! But Ember slid off, and rolled all the way down.
+95.2 | bm_george | 215 | Then... again!
+```
+
 ## 5. Shot notes (3D)
 
 Coordinates: X runs across the hill, Y is up, and +Z points from the hill toward the camera's

@@ -11,7 +11,7 @@ Write `episodes/<ep>/script.md` with:
 2. **Hook** — what happens in the first 3 seconds (a question, a gag, motion; never a title card).
 3. **Beat sheet** — scenes with target times. Shape: hook → want → escalation (the same problem
    three times, each bigger) → turn → payoff → button gag (a last laugh after the ending).
-4. **Dialogue** — `CHARACTER: line` with timing. ~2.5 words/s, short lines, every line either
+4. **Dialogue** — `CHARACTER: line` with timing. Fast and near-continuous (see bible/voices.md "Narration pace"), short punchy lines, every line either
    moves the plot or lands a joke. Stickmen act: favour a visual gag over a spoken one.
 5. **Shot notes** — per scene: framing, key pose, one sync gimmick (action landing exactly on a sound effect).
 6. **The Short** — a 20–55 s stretch that works alone (it has its own hook and punchline), with

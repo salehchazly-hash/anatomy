@@ -25,7 +25,7 @@ height, clothing colour and props.
   ("!", "?", a heart is NOT used — use a star) and natural sounds (pitter-patter feet, a soft pop).
 
 ## Narrator
-- Off-screen storybook voice; opens ("Once, on a…") and closes episodes, often with a short
+- Off-screen brisk, playful storyteller; opens with a hook question and narrates almost nonstop, and closes episodes, often with a short
   lesson in one line. Never explains a joke.
 
 ## Running gags log
