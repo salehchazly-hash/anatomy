@@ -82,7 +82,7 @@
     oneEach: 70.5, nod: 71.8, takeHandle: 72.0, emberApple: 72.3,
     // 6 payoff
     climbTogether: [74.0, 78.6], blanketFlick: T(39, 2), bread: [80.6, 81.0], dates: [81.3, 82.1], pours: [82.3, 82.8, 83.3],
-    appleToEmber: 83.7, bismillahStick: 84.0, bismillahDot: 84.9, eat: [85.8, 86.4], lesson: 87.0,
+    appleToEmber: 83.7, bismillahStick: 84.1, bismillahDot: 84.97, eat: [85.8, 86.4], lesson: 87.0,
     // 7 button
     emberOn4: 90.6, creep: [90.7, 91.15], grab: 91.2, emberSlide: 92.5, tumble: [92.7, 94.7], emberStar: 95.0,
     emberClimb: [95.3, 95.6], rollAgain: [95.9, 96.35], dotSign2: 96.5, endCard: T(48, 2),
@@ -110,24 +110,46 @@
   // where the rocks are along the hill (the picture places them so the clacks line up)
   const rocks = Object.values(rolls).flatMap((r) => r.bounces.filter((b) => b.kind === 'rockClack').map((b) => ({ roll: r.name, h: b.h, t: b.t })));
 
-  // ---------- voice (male only, bible voices; ~2.5 words/s, never overlapping) ----------
+  // ---------- voice (male only, bible voices; script.md "Narration v2 (fast)": rate in Kokoro words per minute) ----------
   const VOICE = { stick: 'am_michael', dot: 'bm_lewis', narrator: 'bm_george' };
-  const line = (at, who, text, display) => ({ at, text, voice: VOICE[who], who, ...(display ? { display } : {}) });
+  const line = (at, who, rate, text, display) => ({ at, text, voice: VOICE[who], who, rate, ...(display ? { display } : {}) });
   const vo = [
-    line(2.5, 'narrator', 'Once, on a green hill, Stick carried lunch for everyone.'),
-    line(8.0, 'stick', 'Lunch is coming!'),
-    line(ev.easy1, 'stick', 'Easy.'),
-    line(ev.oneTrip, 'stick', 'Two trips? No. One trip.'),
-    line(ev.gotIt, 'stick', 'Got it!'),
-    line(ev.slowSteady, 'stick', 'Slow. And. Steady.'),
-    line(ev.madeIt, 'stick', 'Made i', 'Made i—'),
-    line(ev.twoHandles, 'dot', 'It has two handles.'),
-    line(ev.oneEach, 'stick', 'One each?'),
-    line(ev.bismillahStick, 'stick', 'Bismillah.'), // said together in the script; staggered so lines never overlap
-    line(ev.bismillahDot, 'dot', 'Bismillah.'),
-    line(ev.lesson, 'narrator', "A heavy load is lighter when it's shared."),
+    line(0.5, 'narrator', 215, 'How many times can one picnic roll down one hill?'),
+    line(3.7, 'narrator', 215, 'Stick had lunch for everyone, one big basket, and one big plan.'),
+    line(8.0, 'stick', 190, 'Lunch is coming!'),
+    line(ev.easy1, 'stick', 175, 'Easy.'),
+    line(11.8, 'narrator', 215, 'Up he went, Ember riding on top. What could go wrong?'),
+    line(16.4, 'narrator', 215, 'Crunch! A wobble. And down rolled the basket, Ember and all.'),
+    line(21.4, 'narrator', 215, 'Into the bush! Out popped Ember, wearing a leaf. Down ran Stick.'),
+    line(25.2, 'narrator', 215, 'Basket? Fine. Add more!'),
+    line(ev.oneTrip, 'stick', 200, 'Two trips? No. One trip.'),
+    line(29.0, 'narrator', 215, 'Blanket, bottle, Ember. Higher, and higher, and higher.'),
+    line(ev.gotIt, 'stick', 190, 'Got it!'),
+    line(35.7, 'narrator', 215, 'Whoosh! A sail. A spin. A drop.'),
+    line(38.8, 'narrator', 215, 'Faster this time. Rock, rock, past the bush, and...'),
+    line(41.7, 'narrator', 215, "Stopped, right at the water's edge. Give up? Never."),
+    line(44.6, 'narrator', 215, 'Everything, at once.'),
+    line(ev.slowSteady, 'stick', 160, 'Slow. And. Steady.'),
+    line(47.6, 'narrator', 215, 'One step. Two steps. Three steps. Slow, and steady, and sweaty.'),
+    line(51.5, 'narrator', 215, 'The tree. The top. So close...'),
+    line(ev.madeIt, 'stick', 190, 'Made i', 'Made i—'),
+    line(55.0, 'narrator', 200, 'One butterfly.'),
+    line(56.3, 'narrator', 215, 'Uh-oh.'),
+    line(58.8, 'narrator', 215, 'Basket on the stone, Ember on the basket, Stick on his back.'),
+    line(62.6, 'narrator', 215, 'Down came Dot, all the way down. He lifted the basket, and said...'),
+    line(ev.twoHandles, 'dot', 165, 'It has two handles.'),
+    line(68.9, 'narrator', 215, 'Stick sat up.'),
+    line(ev.oneEach, 'stick', 200, 'One each?'),
+    line(72.7, 'narrator', 215, 'One handle each. In step, side by side. And Ember? Pushing the apple, all the way up.'),
+    line(79.3, 'narrator', 215, 'Blanket down. Bread in three. Dates in three. Water in three.'),
+    line(82.85, 'narrator', 215, "The apple? Ember's."),
+    line(ev.bismillahStick, 'stick', 165, 'Bismillah.'), // said together in the script; staggered so lines never overlap
+    line(ev.bismillahDot, 'dot', 160, 'Bismillah.'),
+    line(ev.lesson, 'narrator', 185, "A heavy load is lighter when it's shared."),
+    line(91.5, 'narrator', 215, 'Caught, together! But Ember slid off, and rolled all the way down.'),
+    line(95.2, 'narrator', 215, 'Then... again!'),
   ];
-  const voEnd = (l) => l.at + Math.max(0.7, l.text.split(/\s+/).length / 2.5 + 0.3);
+  const voEnd = (l) => l.at + l.text.split(/\s+/).length / (l.rate / 60) + 0.3;
   const speaking = (t) => vo.some((l) => t >= l.at - 0.05 && t <= voEnd(l));
   const subtitles = vo.map((l) => ({ t: l.at, end: voEnd(l), text: l.display || l.text, who: l.who }));
 
@@ -292,12 +314,13 @@
   const short = { start: T(5), end: 62.4 }; // 10–62.4 s: ends 0.7 s after leafLand (director)
   const endText = { t: ev.endCard, title: 'The Picnic' };
 
-  // self-check: lines never overlap, nothing outside the film, no sfx on a spoken word, first hit >= 0.2 s
+  // self-check: lines never overlap, nothing outside the film, av hits clear of speech, first hit >= 0.2 s
   vo.forEach((l, i) => { if (vo[i + 1] && voEnd(l) > vo[i + 1].at) throw new Error(`vo overlap: "${l.text}" runs into "${vo[i + 1].text}"`); });
   for (const [k, v] of Object.entries(markers)) { const t = typeof v === 'number' ? v : v.t; if (!(t >= 0 && t < DURATION)) throw new Error(`marker ${k} out of range`); }
   if (sfx.some((e) => !(e.t >= 0.2 && e.t < DURATION))) throw new Error('sfx event out of range (first hit must be >= 0.2 s)');
-  const onWord = sfx.filter((e) => speaking(e.t));
-  if (onWord.length) throw new Error('sfx on a spoken word: ' + onWord.map((e) => `${e.kind}@${e.t}`).join(', '));
+  // v2 narration runs over the action on purpose: only the sharp av hits must land in a breath (>= 0.3 s from speech)
+  const avOnWord = Object.entries(markers).filter(([, v]) => v.sync === 'av' && vo.some((l) => v.t > l.at - 0.3 && v.t < voEnd(l) + 0.3));
+  if (avOnWord.length) throw new Error('av hit within 0.3 s of speech: ' + avOnWord.map(([k, v]) => `${k}@${v.t}`).join(', '));
 
   const SCORE = { FPS, FORMAT, W, H, SAFE, WIDE, DURATION, clock, T, BEAT, S, hill, ev, rolls, rocks, VOICE, vo, subtitles, sfx, amb, birdCalls, shots, markers, short, thumbnail, poster, endText };
   if (node) module.exports = SCORE; else globalThis.SCORE = SCORE;
