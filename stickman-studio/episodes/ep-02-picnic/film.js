@@ -850,6 +850,27 @@
       for (const t of [ev.land3 + 0.1, 80.6, 36]) renderGL(t, ctx.canvas.width, ctx.canvas.height); // compile every shader before the first real frame
     },
     draw(ctx, t) {
+      // captions: one band (top or bottom) per caption line, chosen so it stays clear of the heads (and, in 16:9, the basket)
+      // at the line's start, middle and end within this shot, so the words never jump mid-line
+      const cs = TALL ? Math.round(W * 0.062) : Math.round(H * 0.052 * 1.35);
+      const yTop = G.SAFE.y + cs * 1.4, yBot = G.SAFE.y + G.SAFE.h - cs * (TALL ? 1.2 : 0.8);
+      const inBand = (d, y) => d.front && d.c[1] + d.r > y - cs * 1.3 && d.c[1] - d.r < y + cs * 0.5 && d.c[0] > G.SAFE.x && d.c[0] < G.SAFE.x + G.SAFE.w;
+      const yDef = TALL || shotAt(t).name === 'climbLowBehind' ? yTop : yBot, yOth = yDef === yTop ? yBot : yTop; // 16:9 climbLowBehind: over the sky, not the blanket
+      const cap = t < ev.endCard ? CAPS.find((c) => t >= c.t && t < c.end) : null;
+      let band = null;
+      if (cap) {
+        const ok = { def: true, oth: true }, sh = shotAt(t);
+        const nx = SHOTS.find((x) => x.t > sh.t), a = Math.max(cap.t, sh.t), z = Math.min(cap.end, nx ? nx.t : Infinity) - 0.05; // the part of the line inside this shot
+        const n = Math.max(1, Math.ceil((z - a) / 0.1)); for (let k = 0; k <= n; k++) { const x = a + (z - a) * k / n; // every 0.1 s
+          update(x); R.camera.updateMatrixWorld();
+          const o = [disc(R.stick.head, R.stick.headR), disc(R.dot.head, R.dot.headR)];
+          if (!R.emberHidden) { const e = disc(R.ember.body, 0.15); o.push({ ...e, r: e.r * 0.6 / 0.8 }); }
+          if (!TALL && R.basket.root.visible) o.push(disc(R.basket.root, 0.45));
+          if (o.some((d) => inBand(d, yDef))) ok.def = false;
+          if (o.some((d) => inBand(d, yOth))) ok.oth = false;
+        }
+        band = ok.def ? yDef : ok.oth ? yOth : null;
+      }
       renderGL(t, ctx.canvas.width, ctx.canvas.height);
       ctx.drawImage(R.canvas, 0, 0, W, H);
       const sd = disc(R.stick.head, R.stick.headR), dd = disc(R.dot.head, R.dot.headR), ed = disc(R.ember.body, 0.15);
@@ -857,12 +878,9 @@
       if (!R.emberHidden) heads.push({ who: 'ember', kind: 'orange', ...ed, r: ed.r * 0.6 / 0.8 });
       globalThis.HEAD_DISCS = heads.filter((h) => h.front).map((h) => ({ who: h.who, kind: h.kind, c: h.c, r: h.kind === 'orange' ? h.r : 0.8 * h.r }));
       if (t < ev.endCard) for (const s of SYMBOLS) if (inn(t, s.t[0], s.t[1])) symbolAt(ctx, s.kind, s.who === 'stick' ? sd : ed, heads.filter((h) => h.who !== s.who), s.t[0], t);
-      // captions
-      const cs = TALL ? Math.round(W * 0.062) : Math.round(H * 0.052 * 1.35);
-      const yTop = G.SAFE.y + cs * 1.4, yBot = G.SAFE.y + G.SAFE.h - cs * (TALL ? 1.2 : 0.8);
-      const clash = (y) => heads.some((d) => d.front && d.c[1] + d.r > y - cs * 1.3 && d.c[1] - d.r < y + cs * 0.5 && d.c[0] > G.SAFE.x && d.c[0] < G.SAFE.x + G.SAFE.w);
-      let cy = TALL || shotAt(t).name === 'climbLowBehind' ? yTop : yBot; // 16:9 climbLowBehind: over the sky, not the blanket
-      if (clash(cy)) { const o = cy === yTop ? yBot : yTop; if (!clash(o)) cy = o; else if (heads.some((d) => d.who !== 'ember' && d.front && d.c[1] + d.r > cy - cs * 1.3 && d.c[1] - d.r < cy + cs * 0.5)) cy = o; } // never put words across a head (Stick's or Dot's before Ember's)
+      const clash = (y) => heads.some((d) => inBand(d, y));
+      let cy = band ?? yDef;
+      if (band === null || clash(cy)) { cy = yDef; if (clash(cy)) { if (!clash(yOth)) cy = yOth; else if (heads.some((d) => d.who !== 'ember' && inBand(d, cy))) cy = yOth; } } // no band clear for the whole line: per frame, and never across a head (Stick's or Dot's before Ember's)
       Subs.draw(ctx, t, CAPS, { style: 'pop', size: cs, y: cy });
       if (t >= ev.endCard) { // end card titles, in the sky above them
         const k = ease.outCubic(seg(t, ev.endCard, ev.endCard + 0.4)), sc = Math.min(W, H) / 1080, ty = G.SAFE.y + (TALL ? 260 : 120) * sc;
