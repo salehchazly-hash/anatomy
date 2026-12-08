@@ -13,7 +13,7 @@ def luma(p):  # mean brightness 0-255, sampled once a second
     return float(np.frombuffer(r, np.uint8).mean()) if r else 255.0
 f = []
 for i, s in enumerate(shots):  # dark shots get a midtone lift so they read on a phone; black stays black
-    g = min(1.6, max(1.0, (38 / max(luma(f'seg/{s[0]}.mp4'), 1)) ** 0.5)); f.append(f'[{i}:v]eq=gamma={g:.2f}[g{i}]'); print(s[0], round(g, 2), end='; ')
+    g = min(1.6, max(1.0, (38 / max(luma(f'seg/{s[0]}.mp4'), 1)) ** 0.5)); k = (g - 1) / 0.6; f.append(f"[{i}:v]curves=all='0/0 0.06/{0.06 + 0.01 * k:.3f} 0.2/{0.2 + 0.16 * k:.3f} 0.5/{0.5 + 0.2 * k:.3f} 1/1'[g{i}]")  # a curve, not gamma: gamma turned blacks to grey haze; print(s[0], round(g, 2), end='; ')
 prev = '[g0]'
 for i, s in enumerate(shots[1:], 1):  # 0.5s crossfades, each centred on the cut
     off = float(s[2]) - 0.25 - a; lab = f'[v{i}]'
