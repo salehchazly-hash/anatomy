@@ -48,7 +48,7 @@ mount({ update(t) {
     pose(K, { lean: 0.05, headPitch: 0.08, eye: { open: 1, lid: sub === 'lastCall' ? 0.25 : 0.1 } }); reachArm(K, 'L', WH(V(0.2, 1.5, -0.38))); reachArm(K, 'R', WH(mp.clone().add(V(0.0, -0.06, 0))));
     if (sub === 'lastCall') { cards.push({ text: 'FUEL: 1 DAY', a: cardA(t, 497.0, 501.0), x: 0.5, y: 0.84, size: 62, spacing: 14 }); ra = lerp(1, 0.55, clamp01((t - 497) / 10)); }
     if (sub === 'mic') camB(t, 298.1, 307.9, V(0.7, 1.95, -0.9), V(0.55, 1.9, -0.75), V(0, 1.8, 0.05), V(0.05, 1.85, 0.05), 40);
-    else camB(t, s0 - 0.3, s0 + 12.2, V(-1.4, 2.0, -1.3), V(-1.1, 1.95, -0.85), V(0.05, 1.8, 0), V(0.1, 1.8, 0), 40);
+    else camB(t, s0 - 0.3, s0 + 12.2, V(-0.75, 2.0, -1.7), V(-0.55, 1.95, -1.35), V(0.05, 1.8, 0), V(0.1, 1.8, 0), 40);
   } else if (sub === 'night') { // 307.6-316.8 the first night at sea; DAY 215
     atWheel(); cards.push(dayCard('DAY 215', t, 312.6, 315.8)); w.boat.cabinLamp.intensity = 1.5;
     camB(t, 307.3, 317.1, V(26, 6, 30), V(34, 12, 42), V(0, 1.5, -2), V(0, 2, -8), 36);

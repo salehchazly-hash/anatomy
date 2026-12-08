@@ -15,7 +15,7 @@ const K = makeFigure('keeper', { rim: { color: new THREE.Color('#5fd6cc'), stren
 const lamp = makeLantern(1); lamp.position.set(0.52, TY + 0.21, 0.22); sc.add(lamp);
 const radio = makeShortwave(); radio.position.set(-0.22, TY, 0.08); radio.rotation.y = Math.PI; sc.add(radio);
 const mic = makeMic(); mic.position.set(0.02, TY + 0.05, -0.16); sc.add(mic); sc.add(cord(P(-0.1, TY + 0.1, -0.08), P(0.02, TY + 0.01, -0.16), 0.02));
-const book = makeLogbook({ seed: north ? 8 : 5 }); book.position.set(0.36, TY, -0.02); // faces the camera across the table sc.add(book);
+const book = makeLogbook({ seed: north ? 8 : 5 }); book.position.set(0.36, TY, -0.02); sc.add(book); // faces the camera across the table
 const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.15, 6), new THREE.MeshStandardMaterial({ color: '#c99a3c' })); sc.add(pencil); pencil.visible = false;
 const sit = (f, x = {}) => pose(f, Object.assign({ bob: 0.4 - f.restHipY, legL: { hx: -1.45, kx: 1.3, ax: 0.2 }, legR: { hx: -1.45, kx: 1.3, ax: 0.2 }, armL: { sx: -0.6, sz: 0.1, ex: -0.9 }, armR: { sx: -0.6, sz: 0.1, ex: -0.9 } }, x));
 const breathe = t => Math.sin(t * 1.6) * 0.012;
@@ -36,7 +36,7 @@ if (north) { // Mara's station: same stone kitchen, her father's radios dead on 
   radio.visible = mic.visible = false; lamp.position.set(-0.55, TY + 0.21, -0.1);
   mugs = [makeMug('#2f4a63'), makeMug('#c9b48f')]; mugs[0].position.set(0.25, TY, -0.25); mugs[1].position.set(-0.3, TY, 0.22); sc.add(...mugs);
   const plateM = new THREE.MeshStandardMaterial({ color: '#d9d3c4', roughness: 0.4 }), beanM = new THREE.MeshStandardMaterial({ color: '#8a3b1e', roughness: 0.5 }), breadM = new THREE.MeshStandardMaterial({ color: '#b78a52', roughness: 0.9 });
-  for (const [x, z] of [[0.05, -0.22], [-0.12, 0.2]]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.015, 24), plateM); pl.position.set(x, TY + 0.008, z); sc.add(pl); const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 8, 0, 6.3, 0, 1.2), beanM); b.scale.y = 0.35; b.position.set(x + 0.02, TY + 0.016, z); sc.add(b); const br = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, 0.05), breadM); br.position.set(x - 0.05, TY + 0.03, z + 0.03); br.rotation.y = 0.4; sc.add(br); }
+  for (const [x, z] of (sub === 'n_his' || sub === 'n_writes') ? [[0.5, -0.32], [-0.55, 0.42]] : [[0.05, -0.22], [-0.12, 0.2]]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.015, 24), plateM); pl.position.set(x, TY + 0.008, z); sc.add(pl); const b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 8, 0, 6.3, 0, 1.2), beanM); b.scale.y = 0.35; b.position.set(x + 0.02, TY + 0.016, z); sc.add(b); const br = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, 0.05), breadM); br.position.set(x - 0.05, TY + 0.03, z + 0.03); br.rotation.y = 0.4; sc.add(br); }
   if (sub !== 'n_meal') { book.position.set(-0.02, TY, 0.08); book.rotation.y = 0; }
 }
 const fbook = north && sub === 'n_father' ? makeLogbook({ seed: 21, cover: '#1f2a3a', paper: '#d8caa6' }) : null;
@@ -89,7 +89,7 @@ mount({ update(t) {
   } else if (sub === 'name') { // 176-179.2 DAY 100: her name is Mara
     scope('count', 1.1, 1); cards.push(dayCard('DAY 100', t, 176.3, 179.0)); sit(K, { lean: 0.2, headPitch: 0.1, headRoll: 0.06, eye: { open: 1, lid: 0.15, tilt: 0.1 } });
     reachArm(K, 'R', P(0.02, TY + 0.1, -0.16));
-    cm(t, 175.7, 179.5, P(-1.0, 1.4, 1.5), P(-0.8, 1.35, 1.3), P(0.1, 0.95, -0.3), P(0.12, 0.95, -0.35), 36);
+    cm(t, 175.7, 179.5, P(-1.0, 1.85, 1.5), P(-0.8, 1.8, 1.3), P(0.1, 1.1, -0.3), P(0.12, 1.1, -0.35), 36);
   } else if (sub === 'slate') { // 217.8-222.8 you read her the logbook
     scope('count', 1.2, 0.9); book.position.set(0.25, 1.15, -0.32); book.rotation.set(-1.2, Math.PI, 0); book.userData.write(t, [{ lines: ['Day 99.', 'Wind north-west.', 'Lamp lit.'], x: 770, y: 190, size: 54, lh: 70, from: 0, to: 1 }]);
     sit(K, { lean: 0.05, headPitch: 0.35, eye: { open: 0.95, lid: 0.25 } }); reachArm(K, 'L', P(0.42, 1.12, -0.28)); reachArm(K, 'R', P(0.08, 1.12, -0.3));
@@ -118,7 +118,7 @@ mount({ update(t) {
     sit(M, { bob: 0.52 - M.restHipY, lean: W ? 0.35 : 0.25, headPitch: 0.5, eye: { open: 1, lid: 0.05 } }); sit(K, { lean: 0.25, headPitch: 0.45, eye: { open: 0.95, lid: 0.2, tilt: W ? 0.12 : 0 } });
     if (W) { const k = clamp01((t - 665.6) / 8.1); const tip = book.localToWorld(P((-0.5 + 0.56 + (k * 2 % 1) * 0.3 - 0.5) * 0, 0, 0)); const uv = glide(tt => { const k = Math.min(0.9999, clamp01((tt - 665.6) / 8.1)); return [0.56 + ((k * 2) % 1) * 0.34, 0.68 + Math.floor(k * 2) * 0.065]; }, t); const pp = pageAt(uv[0], uv[1]); reachArm(M, 'R', pp.clone().add(P(0, 0.05, 0))); pencil.visible = true; pencil.position.copy(pp).add(P(0, 0.06, 0)); pencil.rotation.set(0.3, 0, -0.35); }
     else reachArm(M, 'L', pageAt(0.85, 0.3).add(P(0, 0.03, 0)));
-    if (W) cm(t, 661.7, 674.8, P(-0.5, 1.25, 0.65), P(-0.35, 1.05, 0.45), P(-0.02, TY, 0.0), P(0.0, TY, 0.05), 34);
+    if (W) cm(t, 661.7, 674.8, P(0.15, 1.45, 0.7), P(-0.2, 1.1, 0.5), P(-0.02, TY, 0.0), P(0.0, TY, 0.05), 34);
     else cm(t, 641.9, 662.3, P(0.45, TY + 0.6, 0.5), P(0.3, TY + 0.45, 0.38), P(-0.1, 0.85, 0.1), P(-0.02, TY, 0.02), 36);
   }
   hud.set(cards); st.render(t);

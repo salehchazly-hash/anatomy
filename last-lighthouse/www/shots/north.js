@@ -74,7 +74,7 @@ mount({ update(t) {
     cards.push(dayCard('DAY 225', t, 526.3, 529.7)); M.root.visible = mlamp.visible = false;
     st.scene.fog.density = lerp(0.06, 0.008, ease2(clamp01((t - 531.6) / 3.2)));
     const k = clamp01((t - 526) / 8); groundAt(K, lerp(2.5, 1.4, k), lerp(4.5, 0.6, k)); K.root.rotation.y = Math.PI - 0.1; pose(K, walkPose(t * 3.2, k < 1 ? 0.8 : 0, { lean: 0.2, headPitch: lerp(0.4, -0.05, ease2(clamp01((t - 532) / 2))), eye: { open: 0.85, lid: 0.3 } }));
-    cm(t, 525.7, 537.3, P(2.6, 0.9, 2.6), P(4.2, 2.4, 5.0), P(1.6, 0.4, 1.0), P(-1.5, 1.8, -5), 42);
+    cm(t, 525.7, 537.3, P(4.0, 0.9, 2.6), P(4.2, 2.4, 5.0), P(1.6, 0.4, 1.0), P(-1.5, 1.8, -5), 42);
   } else if (['maraFar', 'maraClose', 'walk', 'lift', 'laugh', 'wide'].includes(sub)) {
     groundAt(K, 1.2, 0.4); K.root.rotation.y = Math.PI - 0.35; pose(K, { lean: 0.05, eye: { open: 1, lid: 0.1 } });
     if (sub === 'maraFar' || sub === 'maraClose') { M.root.position.set(ROCK.x, ROCKTOP, ROCK.z); M.root.rotation.y = 0.55; pose(M, { headPitch: 0.05, eye: { open: 1.05, lid: 0.05 } }); holdLamp(0);
@@ -114,7 +114,7 @@ mount({ update(t) {
       else cm(t, 707.6, 712.3, P(TP.x + 2.4, TP.y + TH + 1.5, TP.z + 4.6), P(TP.x + 2.2, TP.y + TH + 1.45, TP.z + 4.8), P(55, 6, 800), P(58, 6, 800), 30);
     } else if (sub === 'faces') { // look at Mara: she is already smiling
       south.userData.set(0.8); pose(M, { headPitch: -0.12, headYaw: 0.25, eye: { open: 1.0, lid: 0.15, tilt: 0.28 } }); holdLamp(0); pose(K, { headYaw: -0.55, headPitch: 0.3, eye: { open: 1.05, lid: 0.05 } });
-      cm(t, 711.7, 721.1, P(TP.x - 0.3, TP.y + TH + 1.1, TP.z + 3.2), P(TP.x - 0.1, TP.y + TH + 1.15, TP.z + 2.9), P(TP.x - 0.2, TP.y + TH + 0.9, TP.z + 1.2), P(TP.x - 0.1, TP.y + TH + 1.0, TP.z + 1.2), 38);
+      cm(t, 711.7, 721.1, P(TP.x - 0.3, TP.y + TH + 1.5, TP.z + 4.3), P(TP.x - 0.1, TP.y + TH + 1.5, TP.z + 3.9), P(TP.x - 0.2, TP.y + TH + 1.25, TP.z + 1.2), P(TP.x - 0.1, TP.y + TH + 1.3, TP.z + 1.2), 38);
     } else { // the chain of lights, then the final pull back into the dark
       south.userData.set(0.8); if (sub === 'final') chain.forEach(l => l.scale.setScalar(70)); chain.forEach((l, i) => l.userData.set(clamp01((t - 724.5 - i * 1.15) / 0.8) * (0.7 + 0.3 * Math.sin(t * 1.7 + i))));
       if (sub === 'chain') cm(t, 720.5, 736.9, P(TP.x + 6, TP.y + TH + 5, TP.z - 4), P(TP.x + 40, TP.y + 60, TP.z - 60), P(TP.x, TP.y + TH, TP.z + 20), P(-200, 0, 900), 46);

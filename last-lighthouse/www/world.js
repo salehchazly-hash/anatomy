@@ -305,7 +305,7 @@ export function makeSea(o = {}) {
         vec3 n=normalize(vN+vec3(vn(np)-0.5,0.,vn(np+7.3)-0.5)*0.22 + vec3(vn(vW.xz*2.0-time)-.5,0.,vn(vW.xz*2.0+time+3.)-.5)*0.12*(1.0+rain));
         vec3 V=normalize(cameraPosition-vW);
         float fr=min(pow(1.0-max(dot(n,V),0.0),4.0)*0.8+0.04, 0.5);
-        float hh=clamp(vH/(1.2*max(amp,1.1))*0.5+0.5,0.,1.); // calm seas keep low crest contrast
+        float hh=clamp(vH/(1.2*max(amp,1.1))*0.5+0.5+(fbm2(vW.xz*0.06+vec2(time*0.02,3.))-0.5)*0.55,0.,1.); // calm seas keep low crest contrast; noise breaks the regular wave trains into patches
         vec3 col=mix(deep, crest, smoothstep(0.35,1.0,hh));
         col=mix(col, skyC*0.72, fr);
         // foam: crests + streaks + shoreline
@@ -516,7 +516,7 @@ export function makeBoat() {
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.03, 8, 24), new THREE.MeshStandardMaterial({ map: TEX.wood, color: '#6b5034' })); wheel.position.set(0, 1.05, -0.62); wheel.rotation.x = -0.35; wh.add(wheel);
   const radio = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, 0.25), new THREE.MeshStandardMaterial({ map: TEX.radio, roughness: 0.6 })); radio.position.set(0.6, 1.1, -0.65); wh.add(radio);
   const cabinLamp = new THREE.PointLight('#ffad55', 3, 6, 1.6); cabinLamp.position.set(0, 1.6, 0); wh.add(cabinLamp);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd59a' })); bulb.position.set(0, 1.72, -0.55); wh.add(bulb);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd59a' })); bulb.position.set(0.6, 1.72, -0.55); wh.add(bulb);
   // stern fuel drums + rope coil
   const drumM = new THREE.MeshStandardMaterial({ map: TEX.drum, roughness: 0.55, metalness: 0.5 });
   for (let i = 0; i < 4; i++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 18), drumM); d.position.set(-0.75 + i * 0.5, 0.82, 3.3); d.castShadow = true; g.add(d); }

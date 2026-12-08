@@ -7,10 +7,17 @@ args = ['ffmpeg', '-v', 'error', '-y']
 for s in shots: args += ['-i', f'seg/{s[0]}.mp4']
 import os; SCORE, SUBS = os.environ.get('SCORE'), os.environ.get('SUBS')  # optional library score and burned-in captions
 args += ['-ss', str(a), '-t', str(b - a), '-i', VO, '-i', sfx] + (['-i', SCORE] if SCORE else [])
-f, prev = [], '[0:v]'
+def luma(p):  # mean brightness 0-255, sampled once a second
+    import numpy as np
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vf', 'fps=1,scale=64:36', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout
+    return float(np.frombuffer(r, np.uint8).mean()) if r else 255.0
+f = []
+for i, s in enumerate(shots):  # dark shots get a midtone lift so they read on a phone; black stays black
+    g = min(1.6, max(1.0, (38 / max(luma(f'seg/{s[0]}.mp4'), 1)) ** 0.5)); f.append(f'[{i}:v]eq=gamma={g:.2f}[g{i}]'); print(s[0], round(g, 2), end='; ')
+prev = '[g0]'
 for i, s in enumerate(shots[1:], 1):  # 0.5s crossfades, each centred on the cut
     off = float(s[2]) - 0.25 - a; lab = f'[v{i}]'
-    f.append(f'{prev}[{i}:v]xfade=transition=fade:duration=0.5:offset={off:.3f}{lab}'); prev = lab
+    f.append(f'{prev}[g{i}]xfade=transition=fade:duration=0.5:offset={off:.3f}{lab}'); prev = lab
 nv = len(shots)
 f.append(f'[{nv}:a]aresample=48000,pan=stereo|c0=c0|c1=c0,volume=1.0,asplit[vo][key]')
 f.append(f'[{nv+1}:a]volume=0.32[bed]')
