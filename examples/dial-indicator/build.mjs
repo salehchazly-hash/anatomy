@@ -3,6 +3,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
 import { kitScript } from "../../scripts/inline-kit.mjs";
+import { followOf, springOf } from "../../kit/tune.mjs";
+
+const GLIDE = followOf({ settle: 1.1 });
+const TIP = springOf({ settle: 0.3, bounce: 0.08 });
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const theme = process.argv.includes("--light") ? "light" : "dark";
@@ -223,10 +227,10 @@ function tick(now) {
   last = now;
   const calm = still.matches;
   if (touring) { clock += dt; target = tourAt(clock); }
-  x = calm ? target : x + (target - x) * (1 - Math.exp(-dt / 0.28));
+  x = calm ? target : x + (target - x) * (1 - Math.exp(-dt / ${GLIDE.seconds}));
   if (Math.abs(target - x) < 0.01) x = target;
   const want = heightUnder(x);
-  const stiff = 420, drag = calm ? 2 * Math.sqrt(420) : 26;
+  const stiff = ${TIP.stiffness}, drag = calm ? 2 * Math.sqrt(stiff) : ${TIP.damping};
   for (let i = 0; i < 4; i++) { tip.rate += ((want - tip.at) * stiff - tip.rate * drag) * dt / 4; tip.at += tip.rate * dt / 4; }
   if (Math.abs(want - tip.at) < 0.005 && Math.abs(tip.rate) < 0.005) { tip.at = want; tip.rate = 0; }
   draw();

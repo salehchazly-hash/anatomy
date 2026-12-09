@@ -13,6 +13,7 @@ All notable changes to Anatomy are recorded here. The format follows [Keep a Cha
 
 ### Changed
 
+- `examples/dial-indicator/` takes its motion constants from `kit/tune.mjs`: the carriage glide is `followOf({ settle: 1.1 })` and the plunger is `springOf({ settle: 0.3, bounce: 0.08 })`, replacing the hand-set 0.28 s, 420 and 26. Both built pages change by those two lines.
 - A Figure no longer quotes a time to the user. The 30–90 minute estimate was often far longer than the build itself ([#41](https://github.com/wheresryan22/anatomy/issues/41)).
 
 ### Fixed
