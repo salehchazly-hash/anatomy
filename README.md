@@ -272,6 +272,7 @@ anatomy/
 │   ├── tube.mjs              pipes, tubes and cables
 │   ├── audit.mjs             the geometry audit
 │   ├── gl.mjs                the WebGL layer for shaders inside the drawing
+│   ├── tune.mjs              motion settings from intent (settle time, bounce, fall)
 │   ├── turn.mjs              the 3D runtime (beta)
 │   ├── turn-build.mjs        the 3D builder
 │   ├── turn-audit.mjs        the 3D orbit audit

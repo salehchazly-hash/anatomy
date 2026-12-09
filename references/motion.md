@@ -12,6 +12,25 @@ A figure is alive when its mechanism moves the way the real thing would: a carri
 - **Idle tour.** When nobody is interacting, play a scripted loop after about 1.4 s that shows the point of the figure. Pause it on hover, focus or press, and resume about 3.6 s after the last interaction. The tour drives the same targets the user would.
 - **Readout updates live** from the same model, in true units and short: `block 2 · reads 14.0 px`, `120.0 × 32.0 · lean 10.6 px`. Read it from where the parts are, not from the target: the Raptor says `taking apart` or `closing up` while any spring is moving or pending, and only then `apart · 11 assemblies` or `1,630 kg · cold`. Take a phase word and the number beside it from the same instant of the same source: a blind-test bench printed `end of stroke · relief 85 bar` (the word from the model, the number from a gauge needle lagging 0.25 s behind it) although its relief valve cracks at 92, and `idle · 44 bar` just after retracting.
 
+## Settings from intent
+Don't tune constants by eye. Say what the motion should do and let `kit/tune.mjs` work out the numbers the kit's own helpers take (`node scripts/tune.mjs <kind> --name value …` prints them as JSON; the same functions import into a build):
+
+| Kind | You say | You get, for |
+|---|---|---|
+| `springOf` | `settle` (seconds to within 2%), `bounce` (overshoot as a share of the move, 0 for none) | `{ stiffness, damping }` for `spring` / `springTo` |
+| `followOf` | `settle` | `{ seconds }` for `follow` |
+| `settleOf` | `settle` | `{ seconds }` for the critically damped `settle` |
+| `explodeOf` | `count` of assemblies, `total` seconds, optional `bounce`, `stagger` | the `SPRING = { stagger, stiffness, damping, substeps }` of an exploded view |
+| `dropOf` | `height`, `fall` (seconds to land), `bounce` (speed kept per landing) | `{ gravity, restitution, bounces: [{ at, height }], seconds }` for a free body's clip |
+| `burstOf` | `life` seconds, optional `rise` | `{ rise, fall }` for `burst` |
+| `sparksOf` | `reach`, `life`, optional `drop` | `{ speed, gravity, life, rise, fall }` for a spark emitter |
+
+```sh
+node scripts/tune.mjs spring --settle 0.5 --bounce 0.05
+node scripts/tune.mjs explode --count 12 --total 1
+```
+Lengths come back in the units you gave (world units in, world units per second out). The generated numbers set the feel only: an exploded view still needs its stagger order and the audit.
+
 ## Pointer
 - Map the pointer to world space with the screen vector of an axis. Use `axisVector(P, [1, 0, 0])` for motion along x, or map the figure's width fraction onto the part's travel range. The range mapping is simpler and feels better when the travel is short.
 - Hover previews and press commits. On touch there is no hover, so make a tap act and keep `touch-action: pan-y` so the page still scrolls.
