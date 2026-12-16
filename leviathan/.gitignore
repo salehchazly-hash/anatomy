@@ -5,3 +5,6 @@ out/
 *.mp4
 *.wav
 *.png
+check/
+*.log
+*.ass*

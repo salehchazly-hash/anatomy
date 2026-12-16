@@ -6,7 +6,7 @@
   film.py stills chN [frac] [ids...]   one still per shot, tiled into labelled sheets in chN/stills/
   film.py mix chN          sound bed + crossfades + mix -> chN/chN.mp4 (clean master, no captions)
 """
-import sys, os, re, json, subprocess, pathlib, hashlib
+import math, sys, os, re, json, subprocess, pathlib, hashlib
 import numpy as np, soundfile as sf
 HERE = pathlib.Path(__file__).parent; os.chdir(HERE)
 TOOLS = pathlib.Path('/root/.claude/plugins/synced/b095c1b7-6a5b-447f-92e6-728df9a68d64_9a51ebc2-e74c-418f-8d93-e5d437821e3e/film-tools/skills/film-tools/scripts')
@@ -97,8 +97,8 @@ def mix(ch):
     for r in rows: args += ['-i', f'{ch}/seg/{r[0]}.mp4']
     args += ['-i', f'{ch}/narration.wav', '-i', f'{ch}/bed.wav']
     for i, r in enumerate(rows):  # dark shots get a midtone lift so they read on a phone; black stays black
-        g = min(1.6, max(1.0, (38 / max(luma(f'{ch}/seg/{r[0]}.mp4'), 1)) ** 0.5)); k = (g - 1) / 0.6
-        f.append(f"[{i}:v]curves=all='0/0 0.06/{0.06 + 0.01 * k:.3f} 0.2/{0.2 + 0.16 * k:.3f} 0.5/{0.5 + 0.2 * k:.3f} 1/1'[g{i}]")
+        m = luma(f'{ch}/seg/{r[0]}.mp4'); g = min(2.0, max(1.0, math.log(max(m, 2) / 255) / math.log(46 / 255)))  # gamma that brings the shot's mean to about 46 of 255
+        f.append(f"[{i}:v]eq=gamma={g:.3f}[g{i}]")
     prev = '[g0]'
     for i, r in enumerate(rows[1:], 1):  # 0.5 s crossfades centred on each cut
         f.append(f'{prev}[g{i}]xfade=transition=fade:duration=0.5:offset={float(r[2]) - 0.25:.3f}[v{i}]'); prev = f'[v{i}]'
