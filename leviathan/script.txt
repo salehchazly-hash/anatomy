@@ -1,0 +1,113 @@
+# The Leviathan: shot list. One line per shot:  id | tags | least seconds | what we see | narration (exactly as read aloud)
+# The scene number starts the id. Scenes 1-5 are chapter 1, 6-9 chapter 2, 10-12 chapter 3, 13-16 chapter 4.
+# tags: the sound bed (shore ruin nest ship engine top still) and "warm" for lamp-lit or sunlit shots (warm caption style).
+1a | shore | 5 | Black. A steel hatch drops into grey surf. |
+1b | shore | 6 | Six small figures run up a beach in fog, low and fast. | The rule is four hundred breaths.
+1c | shore | 6 | Close on Zayd's eyes. His hand taps each breath against the rope on his shoulder. | Stay on land longer than that, and they come. Zayd is at ninety.
+1d | shore | 6 | Far up the beach the sand begins to shiver, grain by grain. | The place he has to reach is three hundred away.
+2a | shore | 8 | Out in the fog the Leviathan slides past the coast: a hill of dark steel, one row of lit windows near the top. | The Leviathan has not stopped in forty years. Not for storms. Not for the sick.
+2b | shore | 6 | Harith, tall, hooked pole in hand, points the runners inland and does not run himself. | Not for six runners from the bottom deck.
+2c | shore | 8 | A second hatch stands open far along the hull, a rope trailing from it in the water. | It drops them at one headland and takes back whoever reaches the next.
+2d | shore | 5 | Zayd looks back over his shoulder at the ship. | Tonight, one of them is going to try to stop it.
+3a | ruin | 6 | A ruin with a faded cross on the wall. Shelves, dust. Zayd comes in with his lamp. |
+3b | ruin warm | 6 | He opens a steel case: twelve glass vials in a row, amber in his lamp. | Twelve vials. The ship's whole winter.
+3c | ruin warm | 6 | He lifts one to the light. | One of them is the difference between his sister and a fever.
+3d | ship warm | 4 | A quick warm cut: Maryam on a mat in the dark, eyes half shut, a tin cup beside her. |
+3e | ruin warm | 5 | He looks over his shoulder. Nobody. His hand closes on the vial. | Nobody is counting but him.
+3f | ruin warm | 7 | He sets it back in its slot, counts along the row with one finger, and locks the case. | So he counts. Twelve.
+3g | ruin | 5 | In the doorway, unseen, Harith has been standing the whole time. He says nothing. |
+4a | shore | 6 | The count on Zayd's rope hand passes four hundred. Nothing on the dunes. The runners sprint anyway. | At four hundred, nothing. At six hundred, nothing.
+4b | shore | 8 | The sand lifts behind them like a wave: many-legged shapes, each with two pale eyes, pouring down the beach. | They come at nine hundred, and there are fewer than the stories say.
+4c | ruin | 5 | Harith's leg goes through a rotten floor up to the thigh. |
+4d | shore | 6 | The other runners do not look back. | But the order is simple. You leave the fallen.
+4e | shore | 7 | Zayd is ten steps from the rope. He stops. He looks at the rope, at the ship sliding on, at the ruin. | Harith has given that order to Zayd's people for years.
+4f | ruin | 7 | He runs back, throws his coil around a beam, hauls. |
+4g | ruin | 4 | The floor gives way under both of them, and they drop into the dark. |
+5a | nest | 7 | A hollow under the ruin: a nest. Hundreds of shells, empty, split and dry. |
+5b | nest | 7 | Growing up through them toward a crack of daylight, one stalk, green. Zayd stares. | He has never seen that colour on anything alive.
+5c | nest | 5 | A small bird lands on it and flies. |
+5d | nest | 5 | He snaps the stalk and pushes it into his rope coil. |
+5e | shore | 7 | Out, Harith's arm over his shoulder, into the surf as the hatch slides by. Zayd's hand closes on the rope's last metre. |
+5f | shore | 4 | The hatch shuts on the swarm. |
+5g | ship warm | 7 | Inside, dripping, Harith looks at the rope coil, where one green leaf shows. He looks away. |
+6a | top warm | 8 | Top deck: real windows, low sun on the water, tall figures at a table of bright fish. The camera is sinking. | The Leviathan is sorted by depth. Sunlight at the top.
+6b | ship | 5 | Middle decks: figures carrying trays upward. | Then the ones who serve it.
+6c | ship | 5 | Enforcer decks: poles in racks. | Then the ones who guard it.
+6d | engine warm | 6 | Engine decks: heat, a great turning shaft, keepers who do not look up. | Then the ones who turn the engines and never leave them.
+6e | ship | 9 | Cold, dark, water on the floor: the ballast decks, thousands packed between ribs of steel. | And at the bottom, where the hull floods first, sixty thousand people who eat what the top deck will not touch.
+6f | ship | 5 | A bowl: a spined fish, grey, a woman cutting the poison sac out with great care. |
+6g | ship warm | 8 | On the wall, a row of eight lamps. Six are lit. As Zayd passes, one goes out. | Eight lamps on every deck. When the last goes dark, the ship dives.
+7a | ship | 6 | Maryam on her mat, small, eyes dull with fever, the tin cup empty beside her. Zayd kneels and wets a cloth. | She is seven.
+7b | ship | 7 | Checking over his shoulder, he draws the stalk from his rope. It is the only colour on the deck. | She has never seen the sky, or a leaf, or a colour like this.
+7c | ship | 7 | Her eyes open properly for the first time. She touches the seed head. A few seeds fall into her tin cup. | He cannot give her the thing she needs. So he gives her the thing he found.
+7d | ship | 6 | She closes her hand over the cup and holds it against her chest. | Keep them dry, he tells her.
+8a | top warm | 6 | The top deck. Warm light through a real window. The Captain, tallest figure in the film, a brass key on a chain. |
+8b | top warm | 6 | The steel case is set before him: he counts twelve and nods. Harith stands at the door, leg bound. |
+8c | top warm | 8 | Another enforcer gestures: downward, then a hand rising from the floor like something growing. | The Captain is told that a runner went into a nest and came out carrying something. He does not ask what.
+8d | top warm | 8 | He unlocks a drawer with the brass key. Inside, a glass jar packed tight with dry stalks. He looks tired. | He has a jar of them. Eleven years of them.
+8e | top warm | 8 | He closes the drawer and points down, through the floor. Two enforcers leave. Harith watches them go. | He gives two orders. Seal the bottom decks before the dive. And bring him the runner.
+9a | ship | 8 | The ballast deck. Zayd holds the stalk up to a ring of tired figures. Eyes turn away. | Nobody on the bottom deck believes in green. Believing things is how you lose your place in the food line.
+9b | ship | 8 | An old woman pushes through, takes the stalk, rubs a seed between her fingers and holds it to her eyes. | But one woman is old enough to remember. She says one word. Bread.
+9c | ship warm | 4 | The wall lamps: four. |
+9d | ship | 5 | At the far end of the deck a hatch wheel turns and two poles come through. |
+9e | ship | 8 | Zayd sees them. He looks up: the ceiling, the pipes, the decks above. | If bread is growing out there, then the land is coming back. And only one deck on this ship can stop the engines.
+9f | ship | 6 | He puts his rope over his shoulder and goes into the flooded dark between the ribs, toward a ladder nobody uses. |
+10a | engine warm | 6 | Zayd comes up through a floor grating into heat and noise: the great shaft turning. |
+10b | engine warm | 6 | Keepers close around him with tools. Safiya, broad, a wrench as long as her arm, walks through them. | Safiya has kept these engines turning for forty years. She has never been off this deck.
+10c | engine warm | 6 | He holds out the stalk. She takes it, turns it over, smells it. |
+10d | engine warm | 7 | Behind her, a tall iron lever, chained and rusted where it meets the floor. She looks at it. | She can stop the ship with one lever. She knows what happens if she does.
+10e | engine warm | 7 | She looks at the floor, at what lies below it. | A still ship calls the swarm, and sixty thousand people are underneath her feet.
+10f | engine warm | 6 | She asks him something. | So she asks him one thing. Are they gone?
+10g | engine warm | 6 | Close on Zayd. He hesitates. | He could say yes. One word, and she would believe him.
+10h | shore | 3 | A cut to what he saw: the swarm lifting off the dunes. |
+10i | engine warm | 8 | He answers with his hands: one nest, empty. And then, slowly, the other hand: a swarm, alive. | He tells her what he saw. One nest, empty. One swarm, alive.
+10j | engine warm | 8 | Safiya's eyes close. She gives the stalk back. | It is not enough for her. One green thing, she says, against everyone I have ever kept alive.
+10k | engine warm | 7 | She points up, at the hatch in the ceiling. On the wall, three lamps. | The Captain keeps the log. Bring me his word, and I will pull it.
+11a | ship | 6 | A service corridor in the middle decks, figures with trays pressing themselves to the walls. Zayd climbing fast. |
+11b | ship | 6 | A hooked pole comes across his chest from a side door. Four enforcers. The last, limping, is Harith; his pole stays down. | He was going up anyway.
+11c | ship | 6 | They turn Zayd around and march him, not down, but up. | He had hoped to arrive with his hands free.
+11d | ship warm | 8 | A door opens ahead and light comes through it, yellow and warm, and falls across Zayd's face. He stops. They have to push him. | This is the first sunlight he has ever stood in.
+12a | top warm | 7 | The Captain's room. The window fills one wall: sea, low sun, a dark line of coast. The Captain sends the enforcers out; only Harith stays, at the door. |
+12b | top warm | 8 | The Captain sets the jar on the table between them, takes Zayd's stalk gently and adds it to the jar. | The Captain does not lie to him. Yes. The land is coming back. He has known for eleven years.
+12c | top warm | 9 | He opens a long book: rows of marks, year after year, and beside every year one small drawn shape with many legs. He taps the last one. | And every year, the log says the same. Green things. Empty nests. And one swarm, still alive.
+12d | top warm | 9 | He points out of the window at the coast, then down through the floor, and closes his hand. | Would you open the doors, he asks, on almost? I have kept a hundred thousand people breathing. You would bet them on a stalk of grass.
+12e | top warm | 4 | Close on Zayd. | Zayd has no answer to that.
+12f | top warm | 9 | The Captain, with the wall lamps behind him: two lit. | Then the Captain tells him the rest. At the last lamp, the ship dives for the deep crossing. The bottom decks are sealed first. They always flood a little.
+12g | top warm | 9 | He draws a small figure at child height and raises it, up, to the level of the window. He sets a single vial on the table. | But your sister need not be there. She can live up here. A window. A doctor. This vial.
+12h | top warm | 7 | The vial close, the last two lamps beyond it. One lamp goes out. | All it costs is that you saw nothing. One child, out of sixty thousand.
+12i | top warm | 7 | Zayd looks at the vial for a long time. | He knows exactly what the vial is worth. He counted twelve of them this morning.
+12j | top warm | 6 | He pushes the vial back across the table. | He pushes it back.
+12k | top warm | 5 | The Captain's eyes do not change. He lifts one hand, and Harith's pole comes down across Zayd's chest. |
+13a | ship | 7 | A narrow chart room, locked. Zayd sits against the wall, rope in his lap, his thumb finding the place where the stalk was. Through a grille: the last lamp, guttering. |
+13b | ship | 7 | The bottom deck: enforcers spinning the hatch wheel shut. |
+13c | ship | 6 | Maryam on her mat holding the tin cup to her chest as water creeps across the floor toward her. |
+13d | ship | 8 | Outside the chart room door, Harith, alone, on guard. He is looking at his own bound leg, and at his hands. | Harith counted twelve vials on the shore. He counted them again at the hatch. He was sure one would be missing.
+13e | ship | 9 | He opens his hands and counts along his fingers, slowly: the same gesture Zayd made over the case. | He has been an enforcer for twenty years and he has never once been wrong about what a hungry man will do.
+13f | ship | 8 | He sets his pole against the wall, carefully, as if it were someone else's, and turns the key. | And then the same man came back for him. Harith has been counting ever since.
+14a | top warm | 7 | The Captain's room. A rack of brass speaking tubes, capped. The Captain stands in front of them. Harith walks in beside Zayd with no pole. |
+14b | top warm | 5 | The other enforcers look at Harith, then at their own poles, and do not move. | The Captain could stop him. He does a colder thing.
+14c | top warm | 8 | The Captain steps aside and uncaps the tubes himself, every one. | Tell them, he says. All of it. See how many thank you when the swarm comes.
+14d | top warm | 6 | Zayd stands before the tubes. | So Zayd tells them. Every deck at once. He does not make it better than it is.
+14e | ship | 5 | Tray carriers stopping on a stair. | There is bread growing on the shore.
+14f | ship | 5 | Enforcers with their hands on a hatch wheel; the old woman. | The nests are empty.
+14g | ship | 5 | Maryam, listening. | And one swarm is still alive. I have seen it.
+14h | engine warm | 6 | Safiya, head tilted to the brass. | It is fewer than we were told. That is everything I know.
+14i | top warm | 6 | He steps back from the brass. | Then he steps back from the brass, because the choice was never his.
+14j | top warm | 5 | Harith lifts the jar from the table and tips it into the engine-deck tube. |
+14k | engine warm | 6 | Far below, eleven years of dry stalks rain out of a pipe and scatter across the iron floor at Safiya's feet. |
+15a | engine warm | 7 | Safiya picks one up, an old one, brown. She looks at the keepers. She looks at the floor. | She asked for the Captain's word. She got a runner's. It was worth more.
+15b | engine warm | 5 | She walks to the lever, sets her wrench to the rusted chain, and breaks it. |
+15c | engine warm | 6 | Both hands on the iron. She pulls. |
+15d | engine warm | 8 | The great shaft slows. Slows. Stops. The sound that has been under every second of the film is gone. |
+15e | still | 5 | On every deck, figures look up at the same moment. | For the first time in forty years the Leviathan is still.
+15f | still warm | 5 | On the bottom deck, the enforcers' hands come off the hatch wheel. The last lamp burns on. |
+15g | still | 7 | The hull lies still off the shore. From the dunes: a faint, dry, many-footed movement. | Which means, for the first time in forty years, they can hear it coming.
+16a | still warm | 6 | The top hatch, open, dawn. |
+16b | still warm | 6 | The swarm pours down the beach toward the still ship. |
+16c | still warm | 8 | It reaches the wet sand. The first wave of the tide runs over the front rank, and the rank breaks and scrambles back. | Forty years ago they came in millions and made bridges of themselves. This morning they are a few hundred, and the tide is enough.
+16d | still warm | 6 | Behind them, the dunes are green to the horizon. |
+16e | still warm | 7 | Hatches open down the whole length of the hull, and figures climb out into sunlight they have never stood in. |
+16f | still warm | 7 | Harith carries Maryam. Safiya steps onto the hull and stops, one hand on the rail, looking at the sky. |
+16g | still warm | 6 | A hand sets a vial in Maryam's tin cup, among the seeds. | The first crate out of the stores holds twelve vials. Then eleven.
+16h | still warm | 5 | At his window, alone, the Captain watches. | The ship has stopped. The shore is not theirs yet.
+16i | still warm | 9 | Maryam at the rail, the cup held out toward the shore, the dark stripe of the swarm still standing between her and the green. Fade to black. | But for the first time in forty years, every deck is looking at the same thing.

@@ -1,0 +1,7 @@
+node_modules/
+seg/
+vo/
+out/
+*.mp4
+*.wav
+*.png

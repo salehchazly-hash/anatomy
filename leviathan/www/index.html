@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}#c{width:1920px;height:1080px;display:block}#ov{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;font-family:Georgia,serif}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><canvas id="c" width="1920" height="1080"></canvas><div id="ov"></div>
+<script type="module">
+const shot = new URLSearchParams(location.search).get('shot');
+import('/www/shots/' + shot + '.js').catch(e => { window.ERR = String(e.stack || e); });
+window.addEventListener('error', e => window.ERR = String(e.message));
+</script></body></html>
