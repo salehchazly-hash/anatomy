@@ -1,0 +1,4 @@
+ch1/ch1.mp4 | The Shore | ch1/transcript.json
+ch2/ch2.mp4 | The Ship | ch2/transcript.json
+ch3/ch3.mp4 | The Stalk | ch3/transcript.json
+ch4/ch4.mp4 | The Hatch | ch4/transcript.json
