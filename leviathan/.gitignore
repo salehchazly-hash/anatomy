@@ -9,3 +9,4 @@ check/
 *.log
 *.ass*
 stills/
+!www/shots/
