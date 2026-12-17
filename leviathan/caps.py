@@ -3,7 +3,7 @@
   caps.py film.transcript.json out.ass [--vertical]"""
 import sys, json, subprocess, glob, re
 tr, out, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
-tool = glob.glob('/root/.claude/plugins/synced/*/film-tools/skills/film-tools/scripts/captions.py')[0]
+tool = glob.glob('/root/.claude/plugins/synced/*/film-tools*/skills/film-tools/scripts/captions.py')[0]
 for flag in ([], ['--warm']): subprocess.run([sys.executable, tool, tr, out + ('.warm' if flag else '.cold'), *flag, *extra], check=True)
 start = {}; t = 0.0  # chapter starts in film time, from each chapter's list
 for c in (1, 2, 3, 4): start[c] = t; t += float(open(f'ch{c}/list.txt').read().split()[-1])
