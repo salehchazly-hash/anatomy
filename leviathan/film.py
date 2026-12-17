@@ -83,7 +83,7 @@ def stills(ch, frac='0.5', *ids):
         part = [(f, r[0]) for f, r in zip(fs[n:n + 12], rows[n:n + 12]) if os.path.exists(f)]; args = ['ffmpeg', '-v', 'error', '-y']
         for f, _ in part: args += ['-i', f]
         fc = ';'.join(f"[{i}:v]scale=640:360,drawtext=text='{i_}':x=10:y=8:fontsize=28:fontcolor=white:box=1:boxcolor=black@0.6[s{i}]" for i, (_, i_) in enumerate(part))
-        fc += ';' + ''.join(f'[s{i}]' for i in range(len(part))) + f"xstack=inputs={len(part)}:layout=" + '|'.join(f'{(i % 4) * 640}_{(i // 4) * 360}' for i in range(len(part))) + ':fill=black' if len(part) > 1 else fc.replace('[s0]', '')
+        fc = fc + ';' + ''.join(f'[s{i}]' for i in range(len(part))) + f"xstack=inputs={len(part)}:layout=" + '|'.join(f'{(i % 4) * 640}_{(i // 4) * 360}' for i in range(len(part))) + ':fill=black' if len(part) > 1 else fc.replace('[s0]', '')
         out = f'{ch}/stills/sheet-{frac}-{n // 12 + 1}.jpg'; subprocess.run(args + ['-filter_complex', fc, '-frames:v', '1', '-q:v', '3', out], check=True); print(out)
 
 def luma(p):
