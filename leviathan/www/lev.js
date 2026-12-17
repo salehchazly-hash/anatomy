@@ -58,8 +58,9 @@ export const face = (f, p) => { f.root.rotation.y = Math.atan2(p.x - f.root.posi
 // walk or run from a to b as k goes 0..1; feet follow ground(x,z) when given
 export function go(f, a, b, k, o = {}) {
   const d = b.clone().sub(a), L = Math.hypot(d.x, d.z), run = o.run; k = clamp01(k); f.root.position.lerpVectors(a, b, k); f.root.rotation.y = Math.atan2(d.x, d.z);
-  const ph = L * k / ((run ? 2.5 : 1.35) * f.S) * 6.2832 + (o.ph || 0), amt = k <= 0 || k >= 1 ? 0 : run ? 1.5 : 1, s = Math.sin(ph);
-  const pz = mix(walkPose(ph, amt, { lean: run ? 0.32 : 0.08 }), run && amt ? { armL: { sx: s * 0.95, ex: -1.45, sz: 0.16 }, armR: { sx: -s * 0.95, ex: -1.45, sz: 0.16 } } : {}, amt ? {} : P.stand(o.t || 0), o.pose || {}); pose(f, pz);
+  // grounded walk: the phase comes from the distance covered, one step per stride length, so feet touch and do not slide; a stop brings the feet together
+  const edge = Math.min(k, 1 - k), amt = (run ? 1.3 : 0.85) * ease(clamp01(edge / 0.07)), ph = L * k / (2 * f.legLen * f.S * Math.sin(0.42 * (run ? 1.3 : 0.85))) * Math.PI + (o.ph || 0), s = Math.sin(ph);
+  const pz = mix(walkPose(ph, amt, { lean: run ? 0.35 : 0.1, legLen: f.legLen }), run && amt ? { armL: { sx: s * 0.95, ex: -1.45, sz: 0.16 }, armR: { sx: -s * 0.95, ex: -1.45, sz: 0.16 } } : {}, amt ? {} : P.stand(o.t || 0), o.pose || {}); pose(f, pz);
   if (o.ground) f.root.position.y = o.ground(f.root.position.x, f.root.position.z);
   return pz; // re-pose with mix(pz, gaze(f, p)) to add a look
 }

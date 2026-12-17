@@ -192,11 +192,13 @@ export function pose(f, p) {
 }
 
 // walk cycle values for phase (radians). amt 0..1, heavy = slower stride
+// o.legLen (pass fig.legLen): hips drop as the legs spread, so both feet touch the ground at contact instead of floating
+export const walkSpeed = (fig, rate, amt = 1) => 2 * fig.legLen * Math.sin(0.42 * amt) * rate / Math.PI; // m/s that matches the stride at `rate` rad/s: no foot slide
 export function walkPose(phase, amt = 1, o = {}) {
   const s = Math.sin(phase), c = Math.cos(phase);
   const leg = (ph) => { const sp = Math.sin(ph), cp = Math.cos(ph); return { hx: -sp * 0.42 * amt, kx: Math.max(0, cp) * 0.75 * amt + 0.05, ax: (sp * 0.15 - Math.max(0, cp) * 0.25) * amt }; };
   return {
-    bob: (-Math.abs(c) * 0.035 + 0.01) * amt, hipRoll: s * 0.03 * amt, hipYaw: s * 0.06 * amt, twist: -s * 0.08 * amt,
+    bob: o.legLen ? -o.legLen * (1 - Math.cos(0.42 * amt)) * Math.abs(s) : (-Math.abs(c) * 0.035 + 0.01) * amt, hipRoll: s * 0.03 * amt, hipYaw: s * 0.06 * amt, twist: -s * 0.08 * amt,
     lean: (o.lean ?? 0.08), legL: leg(phase), legR: leg(phase + Math.PI),
     armL: o.armL || { sx: s * 0.35 * amt, ex: -0.25 - Math.max(0, s) * 0.3 * amt, sz: 0.14 }, armR: o.armR || { sx: -s * 0.35 * amt, ex: -0.25 - Math.max(0, -s) * 0.3 * amt, sz: 0.14 },
     headPitch: o.headPitch ?? 0.0, headYaw: o.headYaw ?? 0, eye: o.eye,

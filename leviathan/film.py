@@ -97,7 +97,7 @@ def mix(ch):
     for r in rows: args += ['-i', f'{ch}/seg/{r[0]}.mp4']
     args += ['-i', f'{ch}/narration.wav', '-i', f'{ch}/bed.wav']
     for i, r in enumerate(rows):  # dark shots get a midtone lift so they read on a phone; black stays black
-        m = luma(f'{ch}/seg/{r[0]}.mp4'); g = min(2.0, max(1.0, math.log(max(m, 2) / 255) / math.log(46 / 255)))  # gamma that brings the shot's mean to about 46 of 255
+        m = luma(f'{ch}/seg/{r[0]}.mp4'); g = min(1.35, max(1.0, math.log(max(m, 2) / 255) / math.log(40 / 255)))  # gamma that brings the shot's mean to about 46 of 255
         f.append(f"[{i}:v]eq=gamma={g:.3f}[g{i}]")
     prev = '[g0]'
     for i, r in enumerate(rows[1:], 1):  # 0.5 s crossfades centred on each cut
