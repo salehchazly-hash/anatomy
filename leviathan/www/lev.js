@@ -146,5 +146,7 @@ export const shake = (cam, t, a) => { cam.position.x += Math.sin(t * 47) * a; ca
 // play({ id: { set: () => S, init(S) -> state, update(S, u, k, state, t) } }); u = seconds into the shot, k = u / length
 export function play(shots) {
   const sh = shots[SUB]; if (!sh) throw new Error('no shot ' + SUB); const S = sh.set(); const X = (sh.init && sh.init(S)) || {};
+  // rusted metal walls take almost no light, so interiors glow faintly in their own colour: readable on a phone without lifting the picture afterwards
+  if (S.lift) S.sc.traverse(m => { const a = m.material; if (a && a.isMeshStandardMaterial && a.map && a.metalness > 0.1 && !a.userData.lift) { a.userData.lift = 1; a.emissive.set(S.lift); a.emissiveIntensity = S.liftK || 0.09; a.metalness = 0.1; } });
   mount({ update(t) { const u = t - T0; S.st.grade.uniforms.fade.value = 0; S.tick(t); sh.update(S, u, clamp01(u / D), X, t); S.st.render(t); } });
 }

@@ -100,7 +100,7 @@ export function buildNest(o = {}) {
 // ================= ship interiors =================
 // a steel hall along z, centred on the origin: ribs, pipes, optional water on the floor
 function hall(S, { w, h, len, rib = 2.5, tint = '#8a9a9c', water = 0, floorTint }) {
-  const sc = S.sc, wm = new THREE.MeshStandardMaterial({ map: tex(TEX.shed, len / 5, h / 3), color: tint, roughness: 0.6, metalness: 0.4 }), fm = new THREE.MeshStandardMaterial({ map: tex(TEX.tank, w / 3, len / 3), color: floorTint || tint, roughness: 0.5, metalness: 0.5 }), em = new THREE.MeshStandardMaterial({ map: tex(TEX.shed, w / 4, h / 3), color: tint, roughness: 0.6, metalness: 0.4 });
+  const sc = S.sc, wm = new THREE.MeshStandardMaterial({ map: tex(TEX.shed, len / 5, h / 3), color: tint, roughness: 0.6, metalness: 0.12 }), fm = new THREE.MeshStandardMaterial({ map: tex(TEX.tank, w / 3, len / 3), color: floorTint || tint, roughness: 0.5, metalness: 0.2 }), em = new THREE.MeshStandardMaterial({ map: tex(TEX.shed, w / 4, h / 3), color: tint, roughness: 0.6, metalness: 0.12 });
   sc.add(plane(w, len, fm, 0, 0, 0)); const ce = plane(w, len, wm, 0, h, 0); ce.rotation.x = Math.PI / 2; sc.add(ce);
   for (const s of [-1, 1]) { const wl = new THREE.Mesh(new THREE.PlaneGeometry(len, h), wm); wl.position.set(s * w / 2, h / 2, 0); wl.rotation.y = -s * Math.PI / 2; wl.receiveShadow = true; sc.add(wl); const e = new THREE.Mesh(new THREE.PlaneGeometry(w, h), em); e.position.set(0, h / 2, s * len / 2); e.rotation.y = s > 0 ? Math.PI : 0; sc.add(e); }
   const n = Math.floor(len / rib) + 1, post = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, h, 0.3), IRON, n * 2), beam = new THREE.InstancedMesh(new THREE.BoxGeometry(w, 0.3, 0.3), IRON, n), A = new THREE.Matrix4();
@@ -108,11 +108,11 @@ function hall(S, { w, h, len, rib = 2.5, tint = '#8a9a9c', water = 0, floorTint 
   for (const [x, r] of [[-w * 0.3, 0.11], [-w * 0.22, 0.06], [w * 0.33, 0.14]]) { const p = cyl(r, r, len, M('#4d5b5d', { metalness: 0.7, roughness: 0.4 }), x, h - 0.5 - r, 0, 10); p.rotation.x = Math.PI / 2; sc.add(p); }
   if (water) { S.water = plane(w, len, new THREE.MeshStandardMaterial({ color: '#0a2226', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.86 }), 0, water, 0); sc.add(S.water); }
 }
-function interior(o, bg = '#0d2024') { const S = base(o, V(0.15, 1, 0.3), 12); S.sc.background = new THREE.Color(bg); S.sc.fog.color.set(bg); return S; }
+function interior(o, bg = '#1c3a40') { const S = base(o, V(0.15, 1, 0.3), 12); S.sc.background = new THREE.Color(bg); S.sc.fog.color.set(bg); S.st.hemi.groundColor.set(bg).multiplyScalar(2.2); S.lift = /^#2a/.test(bg) ? '#d39a6a' : '#86bcc1'; return S; } // bounce light from below, or walls and ceilings go black
 
 // ---- the bottom: ballast deck. Aisle along z, flooded; people on low platforms both sides; lamp row on the -x wall; wheel door at the far (-z) end; Maryam's mat at (4.6, ., 2)
 export function buildBallast(o = {}) {
-  const S = interior({ fogDensity: 0.028, exposure: 1.35, bloom: 0.55 }); const { st, sc } = S; st.hemi.intensity = 1.7; st.hemi.color.set('#6fa5aa'); st.key.intensity = 1.1; st.fill.intensity = 0.6;
+  const S = interior({ fogDensity: 0.016, exposure: 1.5, bloom: 0.5 }); const { st, sc } = S; st.hemi.intensity = 3; st.hemi.color.set('#6fa5aa'); st.key.intensity = 1.5; st.fill.intensity = 1.2;
   hall(S, { w: 14, h: 3.3, len: 70, rib: 2.2, water: 0.08, tint: '#6f8386' }); S.PY = 0.26;
   const pm = new THREE.MeshStandardMaterial({ map: tex(TEX.wood, 1, 8), color: '#6b6f68', roughness: 0.8 }); for (const s of [-1, 1]) sc.add(box(3.4, S.PY, 70, pm, s * 5.2, S.PY / 2, 0));
   const R = rng(o.seed || 3), list = []; for (let z = -33; z < 33; z += 0.95) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const x = s * (3.9 + k * 0.95 + R() * 0.4), zz = z + R() * 0.6; if (R() < 0.22 || (x > 2.6 && zz > -0.6 && zz < 4.8) || (x < -2.5 && Math.abs(zz - 1) < 1.8 && k === 2)) continue; list.push({ x, y: S.PY, z: zz, ry: -s * Math.PI / 2 + (R() - 0.5) * 1.4, s: 0.75 + R() * 0.3, sit: R() < 0.78 }); }
@@ -128,7 +128,7 @@ export function buildBallast(o = {}) {
 
 // ---- the engine deck: the great shaft across the back, furnace slots behind it, the chained lever at (5, ., 1.5), floor grating at (-3, ., 3), ceiling hatch and ladder at (-6.5, ., -1)
 export function buildEngine(o = {}) {
-  const S = interior({ fogDensity: 0.02, exposure: 1.2, bloom: 0.75 }, '#141a1a'); const { st, sc } = S; st.hemi.intensity = 1.0; st.key.intensity = 0.7; st.fill.intensity = 0.5;
+  const S = interior({ fogDensity: 0.014, exposure: 1.4, bloom: 0.65 }, '#2a211c'); const { st, sc } = S; st.hemi.intensity = 2.5; st.key.intensity = 1.2; st.fill.intensity = 1;
   hall(S, { w: 20, h: 7, len: 28, rib: 3.5, tint: '#7b8788' });
   const sm = M('#6c787a', { metalness: 0.85, roughness: 0.3 }), shaft = new THREE.Group(); const sb = cyl(1.2, 1.2, 20, sm, 0, 0, 0, 28); sb.rotation.z = Math.PI / 2; shaft.add(sb);
   for (const x of [-7, -2.3, 2.3, 7]) { const f = cyl(1.65, 1.65, 0.35, sm, x, 0, 0, 28); f.rotation.z = Math.PI / 2; shaft.add(f); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; shaft.add(box(0.5, 0.16, 0.16, IRON, x, Math.cos(a) * 1.45, Math.sin(a) * 1.45)); } } for (let i = 0; i < 3; i++) shaft.add(box(18, 0.07, 0.3, M('#8a5a2a', { metalness: 0.6 }), 0, Math.cos(i * 2.1) * 1.2, Math.sin(i * 2.1) * 1.2));
@@ -154,7 +154,7 @@ export function buildEngine(o = {}) {
 // ---- the top: the Captain's room. Window wall at z=-5 (sea, low sun, far coast); table at centre; lamp row and speaking tubes on the -x wall; door on the +x wall at z=2.
 // o.dine = the elite's table instead of the Captain's
 export function buildTop(o = {}) {
-  const S = base({ fogDensity: 0.0007, exposure: 1.05, bloom: 0.65 }, V(0.42, 0.2, -1), 11); const { st, sc } = S; sc.fog.color.set('#6f8f8c'); st.hemi.intensity = 0.8; st.key.color.set('#ffc98a'); st.key.intensity = 3.0; st.fill.intensity = 0.3; st.fill.position.set(-20, 30, 60);
+  const S = base({ fogDensity: 0.0007, exposure: 1.05, bloom: 0.65 }, V(0.42, 0.2, -1), 11); const { st, sc } = S; sc.fog.color.set('#6f8f8c'); st.hemi.intensity = 2.2; st.hemi.groundColor.set('#6b5a44'); S.lift = '#cfae82'; st.key.color.set('#ffc98a'); st.key.intensity = 3.0; st.fill.intensity = 0.3; st.fill.position.set(-20, 30, 60);
   const sky = makeSky({ cloud: 0.6, top: new THREE.Color('#16323a'), hor: new THREE.Color('#9fb0a2') }); sky.userData.u.warm.value = 2.2; sc.add(sky);
   const stx = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); stx.needsUpdate = true; const sea = makeSea({ amp: 0.6, shoreTex: stx, foam: 0.6 }); sea.position.y = -11; sea.userData.u.skyC.value.set('#a9b59f'); sc.add(sea);
   const sun = glow('#ffd49a', 520, 520, 1); sun.position.set(560, 70, -1400); sc.add(sun); const core = glow('#fff1d6', 120, 120, 1); core.position.copy(sun.position); sc.add(core);
@@ -181,7 +181,7 @@ export function buildTop(o = {}) {
 
 // ---- the middle decks. kind: 'corridor' (side door at +x z=-2, end door at -z opens to sunlight), 'racks' (enforcers' poles), 'stair' (carriers), 'chart' (locked room, grille to the last lamp), 'airlock' (wet, inside the hatch)
 export function buildMid(kind = 'corridor', o = {}) {
-  const S = interior({ fogDensity: 0.02, exposure: 1.3, bloom: 0.6 }, '#0f1e21'); const { st, sc } = S; st.hemi.intensity = 1.7; st.hemi.color.set('#6fa5aa'); st.key.intensity = 1.2; st.fill.intensity = 0.65;
+  const S = interior({ fogDensity: 0.014, exposure: 1.5, bloom: 0.55 }, '#1d383c'); const { st, sc } = S; st.hemi.intensity = 3; st.hemi.color.set('#6fa5aa'); st.key.intensity = 1.5; st.fill.intensity = 1.2;
   const dims = { corridor: [3.2, 2.9, 30], racks: [9, 3.4, 24], stair: [5, 6, 22], chart: [3.6, 2.7, 5], airlock: [5, 3.1, 9] }[kind]; hall(S, { w: dims[0], h: dims[1], len: dims[2], rib: kind === 'chart' ? 1.25 : 2.5, tint: '#7d9092' }); const w = dims[0], h = dims[1], len = dims[2];
   const cool = (x, y, z, i = 3, d = 12) => { const l = new THREE.PointLight('#6fb0b6', i, d, 1.4); l.position.set(x, y, z); sc.add(l); return l; };
   S.lamps = makeLampRow({ s: 1.0, power: 1.3, reach: 7 }); sc.add(S.lamps);
