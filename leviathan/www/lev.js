@@ -56,8 +56,9 @@ export const P = {
 export function gaze(f, p, maxYaw = 1.25) { const h = new THREE.Vector3(); f.root.updateMatrixWorld(true); f.head.getWorldPosition(h); const d = p.clone().sub(h); let yaw = Math.atan2(d.x, d.z) - f.root.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); return { headYaw: Math.max(-maxYaw, Math.min(maxYaw, yaw)), headPitch: Math.max(-0.8, Math.min(0.8, -Math.atan2(d.y, Math.hypot(d.x, d.z)))) }; }
 export const face = (f, p) => { f.root.rotation.y = Math.atan2(p.x - f.root.position.x, p.z - f.root.position.z); };
 // walk or run from a to b as k goes 0..1; feet follow ground(x,z) when given
+let MOVER = null; // the first figure that travels in a frame: the camera rides with it (house style: the camera travels, the figure stays)
 export function go(f, a, b, k, o = {}) {
-  const d = b.clone().sub(a), L = Math.hypot(d.x, d.z), run = o.run; k = clamp01(k); f.root.position.lerpVectors(a, b, k); f.root.rotation.y = Math.atan2(d.x, d.z);
+  const d = b.clone().sub(a), L = Math.hypot(d.x, d.z), run = o.run; k = clamp01(k); if (!MOVER && L > 0.6) MOVER = f; f.root.position.lerpVectors(a, b, k); f.root.rotation.y = Math.atan2(d.x, d.z);
   // grounded walk: the phase comes from the distance covered, one step per stride length, so feet touch and do not slide; a stop brings the feet together
   const edge = Math.min(k, 1 - k), amt = (run ? 1.3 : 0.85) * ease(clamp01(edge / 0.07)), ph = L * k / (2 * f.legLen * f.S * Math.sin(0.42 * (run ? 1.3 : 0.85))) * Math.PI + (o.ph || 0), s = Math.sin(ph);
   const pz = mix(walkPose(ph, amt, { lean: run ? 0.35 : 0.1, legLen: f.legLen }), run && amt ? { armL: { sx: s * 0.95, ex: -1.45, sz: 0.16 }, armR: { sx: -s * 0.95, ex: -1.45, sz: 0.16 } } : {}, amt ? {} : P.stand(o.t || 0), o.pose || {}); pose(f, pz);
@@ -148,5 +149,7 @@ export function play(shots) {
   const sh = shots[SUB]; if (!sh) throw new Error('no shot ' + SUB); const S = sh.set(); const X = (sh.init && sh.init(S)) || {};
   // rusted metal walls take almost no light, so interiors glow faintly in their own colour: readable on a phone without lifting the picture afterwards
   if (S.lift) S.sc.traverse(m => { const a = m.material; if (a && a.isMeshStandardMaterial && a.map && a.metalness > 0.1 && !a.userData.lift) { a.userData.lift = 1; a.emissive.set(S.lift); a.emissiveIntensity = S.liftK || 0.09; a.metalness = 0.1; } });
-  mount({ update(t) { const u = t - T0; S.st.grade.uniforms.fade.value = 0; S.tick(t); sh.update(S, u, clamp01(u / D), X, t); S.st.render(t); } });
+  // tracking camera: the mover's place at mid-shot is the reference, so the framing there is unchanged and the camera travels with the walker before and after it
+  MOVER = null; S.tick(T0 + D / 2); sh.update(S, D / 2, 0.5, X, T0 + D / 2); const ref = MOVER && sh.track !== false && { f: MOVER, p: MOVER.root.position.clone() };
+  mount({ update(t) { const u = t - T0; S.st.grade.uniforms.fade.value = 0; S.tick(t); MOVER = null; sh.update(S, u, clamp01(u / D), X, t); if (ref) S.cam.position.addScaledVector(ref.f.root.position.clone().sub(ref.p), sh.track ?? 0.8); S.st.render(t); } });
 }
