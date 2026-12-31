@@ -1,0 +1,90 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cold,Fredoka,82,&H00FCFFEF,&H00FCFFEF,&H002E2A06,&HA0000000,1,0,0,0,100,100,1,0,1,8,4,2,80,80,26,1
+Style: Warm,Fredoka,82,&H00D6F3FF,&H00D6F3FF,&H0006162A,&HA0000000,1,0,0,0,100,100,1,0,1,8,4,2,80,80,26,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:05.12,0:00:05.72,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} RULE IS FOUR
+Dialogue: 0,0:00:05.72,0:00:05.96,Cold,,0,0,0,,THE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}RULE{\r} IS FOUR
+Dialogue: 0,0:00:05.96,0:00:06.20,Cold,,0,0,0,,THE RULE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IS{\r} FOUR
+Dialogue: 0,0:00:06.20,0:00:06.50,Cold,,0,0,0,,THE RULE IS {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FOUR{\r}
+Dialogue: 0,0:00:06.50,0:00:06.88,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HUNDRED{\r} BREATHS.
+Dialogue: 0,0:00:06.88,0:00:07.50,Cold,,0,0,0,,HUNDRED {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}BREATHS.{\r}
+Dialogue: 0,0:00:11.26,0:00:11.48,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}STAY{\r} ON LAND LONGER
+Dialogue: 0,0:00:11.48,0:00:11.70,Cold,,0,0,0,,STAY {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ON{\r} LAND LONGER
+Dialogue: 0,0:00:11.70,0:00:11.92,Cold,,0,0,0,,STAY ON {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}LAND{\r} LONGER
+Dialogue: 0,0:00:11.92,0:00:12.26,Cold,,0,0,0,,STAY ON LAND {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}LONGER{\r}
+Dialogue: 0,0:00:12.26,0:00:12.58,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THAN{\r} THAT,
+Dialogue: 0,0:00:12.58,0:00:13.12,Cold,,0,0,0,,THAN {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THAT,{\r}
+Dialogue: 0,0:00:13.12,0:00:13.24,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AND{\r} THEY COME.
+Dialogue: 0,0:00:13.24,0:00:13.36,Cold,,0,0,0,,AND {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THEY{\r} COME.
+Dialogue: 0,0:00:13.36,0:00:13.98,Cold,,0,0,0,,AND THEY {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}COME.{\r}
+Dialogue: 0,0:00:14.52,0:00:14.80,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ZAYD{\r} IS AT NINETY.
+Dialogue: 0,0:00:14.80,0:00:14.92,Cold,,0,0,0,,ZAYD {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IS{\r} AT NINETY.
+Dialogue: 0,0:00:14.92,0:00:15.06,Cold,,0,0,0,,ZAYD IS {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AT{\r} NINETY.
+Dialogue: 0,0:00:15.06,0:00:15.62,Cold,,0,0,0,,ZAYD IS AT {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NINETY.{\r}
+Dialogue: 0,0:00:17.48,0:00:17.58,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} PLACE HE HAS
+Dialogue: 0,0:00:17.58,0:00:17.78,Cold,,0,0,0,,THE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}PLACE{\r} HE HAS
+Dialogue: 0,0:00:17.78,0:00:17.98,Cold,,0,0,0,,THE PLACE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HE{\r} HAS
+Dialogue: 0,0:00:17.98,0:00:18.06,Cold,,0,0,0,,THE PLACE HE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HAS{\r}
+Dialogue: 0,0:00:18.06,0:00:18.22,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TO{\r} REACH IS THREE
+Dialogue: 0,0:00:18.22,0:00:18.44,Cold,,0,0,0,,TO {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}REACH{\r} IS THREE
+Dialogue: 0,0:00:18.44,0:00:18.98,Cold,,0,0,0,,TO REACH {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IS{\r} THREE
+Dialogue: 0,0:00:18.98,0:00:19.36,Cold,,0,0,0,,TO REACH IS {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THREE{\r}
+Dialogue: 0,0:00:19.36,0:00:19.74,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HUNDRED{\r} AWAY.
+Dialogue: 0,0:00:19.74,0:00:20.40,Cold,,0,0,0,,HUNDRED {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AWAY.{\r}
+Dialogue: 0,0:00:24.38,0:00:24.70,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} LEVIATHAN HAS
+Dialogue: 0,0:00:24.70,0:00:25.04,Cold,,0,0,0,,THE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}LEVIATHAN{\r} HAS
+Dialogue: 0,0:00:25.04,0:00:25.42,Cold,,0,0,0,,THE LEVIATHAN {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HAS{\r}
+Dialogue: 0,0:00:25.42,0:00:25.66,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NOT{\r} STOPPED IN FORTY
+Dialogue: 0,0:00:25.66,0:00:26.00,Cold,,0,0,0,,NOT {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}STOPPED{\r} IN FORTY
+Dialogue: 0,0:00:26.00,0:00:26.30,Cold,,0,0,0,,NOT STOPPED {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IN{\r} FORTY
+Dialogue: 0,0:00:26.30,0:00:26.54,Cold,,0,0,0,,NOT STOPPED IN {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FORTY{\r}
+Dialogue: 0,0:00:26.54,0:00:27.24,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}YEARS.{\r}
+Dialogue: 0,0:00:27.80,0:00:27.90,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NOT{\r} FOR STORMS.
+Dialogue: 0,0:00:27.90,0:00:28.16,Cold,,0,0,0,,NOT {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FOR{\r} STORMS.
+Dialogue: 0,0:00:28.16,0:00:28.34,Cold,,0,0,0,,NOT FOR {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}STORMS.{\r}
+Dialogue: 0,0:00:28.34,0:00:28.60,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NOT{\r} FOR
+Dialogue: 0,0:00:28.60,0:00:28.90,Cold,,0,0,0,,NOT {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FOR{\r}
+Dialogue: 0,0:00:29.92,0:00:30.04,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} SICK.
+Dialogue: 0,0:00:30.04,0:00:30.62,Cold,,0,0,0,,THE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SICK.{\r}
+Dialogue: 0,0:00:31.46,0:00:32.00,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NOT{\r} FOR SIX RUNNERS
+Dialogue: 0,0:00:32.00,0:00:32.24,Cold,,0,0,0,,NOT {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FOR{\r} SIX RUNNERS
+Dialogue: 0,0:00:32.24,0:00:32.46,Cold,,0,0,0,,NOT FOR {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SIX{\r} RUNNERS
+Dialogue: 0,0:00:32.46,0:00:32.86,Cold,,0,0,0,,NOT FOR SIX {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}RUNNERS{\r}
+Dialogue: 0,0:00:32.86,0:00:33.22,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FROM{\r} THE BOTTOM
+Dialogue: 0,0:00:33.22,0:00:33.34,Cold,,0,0,0,,FROM {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} BOTTOM
+Dialogue: 0,0:00:33.34,0:00:33.68,Cold,,0,0,0,,FROM THE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}BOTTOM{\r}
+Dialogue: 0,0:00:33.68,0:00:34.28,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}DECK.{\r}
+Dialogue: 0,0:00:37.52,0:00:38.06,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IT{\r} DROPS THEM AT
+Dialogue: 0,0:00:38.06,0:00:38.32,Cold,,0,0,0,,IT {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}DROPS{\r} THEM AT
+Dialogue: 0,0:00:38.32,0:00:38.68,Cold,,0,0,0,,IT DROPS {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THEM{\r} AT
+Dialogue: 0,0:00:38.68,0:00:38.86,Cold,,0,0,0,,IT DROPS THEM {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AT{\r}
+Dialogue: 0,0:00:38.86,0:00:39.08,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ONE{\r} HEADLAND AND
+Dialogue: 0,0:00:39.08,0:00:39.56,Cold,,0,0,0,,ONE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HEADLAND{\r} AND
+Dialogue: 0,0:00:39.56,0:00:39.90,Cold,,0,0,0,,ONE HEADLAND {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AND{\r}
+Dialogue: 0,0:00:39.90,0:00:40.10,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TAKES{\r} BACK WHOEVER
+Dialogue: 0,0:00:40.10,0:00:40.48,Cold,,0,0,0,,TAKES {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}BACK{\r} WHOEVER
+Dialogue: 0,0:00:40.48,0:00:40.74,Cold,,0,0,0,,TAKES BACK {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}WHOEVER{\r}
+Dialogue: 0,0:00:40.74,0:00:41.18,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}REACHES{\r} THE NEXT.
+Dialogue: 0,0:00:41.18,0:00:41.44,Cold,,0,0,0,,REACHES {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} NEXT.
+Dialogue: 0,0:00:41.44,0:00:42.04,Cold,,0,0,0,,REACHES THE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NEXT.{\r}
+Dialogue: 0,0:00:45.22,0:00:46.06,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TONIGHT,{\r}
+Dialogue: 0,0:00:46.14,0:00:46.34,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ONE{\r} OF THEM IS
+Dialogue: 0,0:00:46.34,0:00:46.46,Cold,,0,0,0,,ONE {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}OF{\r} THEM IS
+Dialogue: 0,0:00:46.46,0:00:46.60,Cold,,0,0,0,,ONE OF {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THEM{\r} IS
+Dialogue: 0,0:00:46.60,0:00:46.82,Cold,,0,0,0,,ONE OF THEM {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IS{\r}
+Dialogue: 0,0:00:46.82,0:00:47.08,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}GOING{\r} TO TRY TO
+Dialogue: 0,0:00:47.08,0:00:47.22,Cold,,0,0,0,,GOING {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TO{\r} TRY TO
+Dialogue: 0,0:00:47.22,0:00:47.42,Cold,,0,0,0,,GOING TO {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TRY{\r} TO
+Dialogue: 0,0:00:47.42,0:00:47.58,Cold,,0,0,0,,GOING TO TRY {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TO{\r}
+Dialogue: 0,0:00:47.58,0:00:47.90,Cold,,0,0,0,,{\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}STOP{\r} IT.
+Dialogue: 0,0:00:47.90,0:00:48.42,Cold,,0,0,0,,STOP {\c&H6BC4FF&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IT.{\r}

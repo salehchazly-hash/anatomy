@@ -1,0 +1,9 @@
+exr/
+png/
+ex/
+test/
+__pycache__/
+render.log
+vo/*/
+mix.wav
+*.mp4
