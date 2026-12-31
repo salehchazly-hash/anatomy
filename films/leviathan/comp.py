@@ -4,7 +4,7 @@ import cv2,sys,math,numpy as np
 from scipy.ndimage import gaussian_filter
 import bpy
 from mathutils import Vector
-from cam import *
+import importlib; globals().update({k:v for k,v in vars(importlib.import_module(os.environ.get('CAM','cam'))).items() if k[0]!='_'})   # CAM=cam2 paints scenes 3-5
 cv2.setNumThreads(1)
 rs=np.random.default_rng(3)
 noise=gaussian_filter(rs.random((512,512)),6,mode='wrap').astype('f'); noise=(noise-noise.mean())/noise.std()
@@ -38,7 +38,7 @@ def comp(rgba,t,bw=0.):
     N=lambda s,o:np.interp((ang*s+o)%4000,np.arange(4096),n1)
     ray=smooth(.1,2.2,N(330,900+t*3)+.55*N(900,2000-t*5)+.3*N(140,300+t*1.5))*np.exp(-np.maximum(dist-.15,0)*2.3)*smooth(-.45,.15,up)
     ray=ray[...,None]*np.array([.36,.50,.36],'f')
-    sh,_=shot(t); out=0. if sh=='1a' else 1.; dk=dark(t)
+    out=outside(t); dk=dark(t)
     bg=bg*np.array([1-.30*dk,1-.24*dk,1-.18*dk],'f'); ray=ray*.6*out; bg*=(1+.08*samp(d[...,0]*90+t*.8,up*260+d[...,1]*40)+.05*samp(d[...,0]*300-t,up*700))[...,None]
     img=rgb+bg*(1-A)[...,None]+ray*A[...,None]*.22
     # painted strokes, coarser on far things
@@ -60,7 +60,7 @@ def comp(rgba,t,bw=0.):
     br=np.maximum(img-.62,0); br=np.minimum(br,3); sm=cv2.resize(br,(w//4,h//4),interpolation=cv2.INTER_AREA)
     bl=sum(cv2.GaussianBlur(sm,(0,0),s_*k)*w_ for s_,w_ in((3,.5),(9,.32),(26,.22))); img+=cv2.resize(bl,(w,h))
     img*=(1-.42*smooth(.35,1.15,np.hypot(X/w*1.55,Y/h*1.35)))[...,None]
-    x=img*1.12; x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); x=np.clip(x,0,1)**(1/2.2)
+    x=img*1.12*fade(t); x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); x=np.clip(x,0,1)**(1/2.2)
     g=np.random.default_rng(int(t*1000)+1).normal(0,.011,(h,w)).astype('f')[...,None]
     return (np.clip(x+g,0,1)*255+.5).astype('u1')
 if __name__=='__main__':

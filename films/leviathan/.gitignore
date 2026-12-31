@@ -7,3 +7,13 @@ render.log
 vo/*/
 mix.wav
 *.mp4
+exr2/
+png2/
+e2/
+t2/
+render2.log
+render2.done
+nohup.out
+vo2/*/
+mix2.wav
+render2.out

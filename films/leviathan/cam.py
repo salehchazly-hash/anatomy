@@ -40,3 +40,5 @@ def camera(t):
     p+=sway*(0 if s=='1c' else 1); return p,(g-p).to_track_quat('-Z','Y')
 def dark(t):   # the picture darkens only while the ship fills it
     return ss(24.5,30,t)*(1-.6*ss(30.9,31.1,t))+.6*ss(36.9,37.1,t)*(1-.5*ss(44.9,45.1,t))
+def outside(t): return 0. if shot(t)[0]=='1a' else 1.   # rays and mist only in open air
+def fade(t): return 1.
