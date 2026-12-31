@@ -1,0 +1,90 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cold,Fredoka,82,&H00FCFFEF,&H00FCFFEF,&H002E2A06,&HA0000000,1,0,0,0,100,100,1,0,1,8,4,2,80,80,26,1
+Style: Warm,Fredoka,82,&H00D6F3FF,&H00D6F3FF,&H0006162A,&HA0000000,1,0,0,0,100,100,1,0,1,8,4,2,80,80,26,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:12.02,0:00:12.02,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TWELVE{\r} VIALS.
+Dialogue: 0,0:00:12.02,0:00:12.02,Warm,,0,0,0,,TWELVE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}VIALS.{\r}
+Dialogue: 0,0:00:12.02,0:00:12.02,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} SHIP'S WHOLE
+Dialogue: 0,0:00:12.02,0:00:12.02,Warm,,0,0,0,,THE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SHIP'S{\r} WHOLE
+Dialogue: 0,0:00:12.02,0:00:12.02,Warm,,0,0,0,,THE SHIP'S {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}WHOLE{\r}
+Dialogue: 0,0:00:12.02,0:00:12.02,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}WINTER.{\r}
+Dialogue: 0,0:00:12.02,0:00:12.74,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ONE{\r} OF THEM IS
+Dialogue: 0,0:00:12.74,0:00:12.94,Warm,,0,0,0,,ONE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}OF{\r} THEM IS
+Dialogue: 0,0:00:12.94,0:00:13.16,Warm,,0,0,0,,ONE OF {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THEM{\r} IS
+Dialogue: 0,0:00:13.16,0:00:13.50,Warm,,0,0,0,,ONE OF THEM {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IS{\r}
+Dialogue: 0,0:00:13.50,0:00:13.64,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} DIFFERENCE
+Dialogue: 0,0:00:13.64,0:00:13.98,Warm,,0,0,0,,THE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}DIFFERENCE{\r}
+Dialogue: 0,0:00:13.98,0:00:14.34,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}BETWEEN{\r} HIS SISTER
+Dialogue: 0,0:00:14.34,0:00:14.56,Warm,,0,0,0,,BETWEEN {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HIS{\r} SISTER
+Dialogue: 0,0:00:14.56,0:00:14.96,Warm,,0,0,0,,BETWEEN HIS {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SISTER{\r}
+Dialogue: 0,0:00:14.96,0:00:15.44,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AND{\r} A FEVER.
+Dialogue: 0,0:00:15.44,0:00:15.52,Warm,,0,0,0,,AND {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}A{\r} FEVER.
+Dialogue: 0,0:00:15.52,0:00:16.16,Warm,,0,0,0,,AND A {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FEVER.{\r}
+Dialogue: 0,0:00:21.98,0:00:22.70,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NOBODY{\r} IS COUNTING
+Dialogue: 0,0:00:22.70,0:00:23.10,Warm,,0,0,0,,NOBODY {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IS{\r} COUNTING
+Dialogue: 0,0:00:23.10,0:00:23.38,Warm,,0,0,0,,NOBODY IS {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}COUNTING{\r}
+Dialogue: 0,0:00:23.38,0:00:23.80,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}BUT{\r} HIM.
+Dialogue: 0,0:00:23.80,0:00:24.30,Warm,,0,0,0,,BUT {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HIM.{\r}
+Dialogue: 0,0:00:27.84,0:00:28.56,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SO{\r} HE COUNTS.
+Dialogue: 0,0:00:28.56,0:00:28.68,Warm,,0,0,0,,SO {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HE{\r} COUNTS.
+Dialogue: 0,0:00:28.68,0:00:29.12,Warm,,0,0,0,,SO HE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}COUNTS.{\r}
+Dialogue: 0,0:00:29.12,0:00:30.48,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TWELVE.{\r}
+Dialogue: 0,0:00:39.08,0:00:39.80,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AT{\r} FOUR HUNDRED,
+Dialogue: 0,0:00:39.80,0:00:40.04,Warm,,0,0,0,,AT {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FOUR{\r} HUNDRED,
+Dialogue: 0,0:00:40.04,0:00:40.76,Warm,,0,0,0,,AT FOUR {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HUNDRED,{\r}
+Dialogue: 0,0:00:40.90,0:00:41.20,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NOTHING.{\r}
+Dialogue: 0,0:00:41.66,0:00:41.78,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AT{\r} SIX HUNDRED,
+Dialogue: 0,0:00:41.78,0:00:41.98,Warm,,0,0,0,,AT {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SIX{\r} HUNDRED,
+Dialogue: 0,0:00:41.98,0:00:42.64,Warm,,0,0,0,,AT SIX {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HUNDRED,{\r}
+Dialogue: 0,0:00:42.64,0:00:43.20,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NOTHING.{\r}
+Dialogue: 0,0:00:45.90,0:00:46.62,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THEY{\r} COME AT NINE
+Dialogue: 0,0:00:46.62,0:00:46.84,Warm,,0,0,0,,THEY {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}COME{\r} AT NINE
+Dialogue: 0,0:00:46.84,0:00:47.04,Warm,,0,0,0,,THEY COME {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AT{\r} NINE
+Dialogue: 0,0:00:47.04,0:00:47.30,Warm,,0,0,0,,THEY COME AT {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NINE{\r}
+Dialogue: 0,0:00:47.30,0:00:47.76,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HUNDRED,{\r}
+Dialogue: 0,0:00:47.76,0:00:48.34,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}AND{\r} THERE ARE FEWER
+Dialogue: 0,0:00:48.34,0:00:48.48,Warm,,0,0,0,,AND {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THERE{\r} ARE FEWER
+Dialogue: 0,0:00:48.48,0:00:48.60,Warm,,0,0,0,,AND THERE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ARE{\r} FEWER
+Dialogue: 0,0:00:48.60,0:00:48.88,Warm,,0,0,0,,AND THERE ARE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FEWER{\r}
+Dialogue: 0,0:00:48.88,0:00:49.18,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THAN{\r} THE STORIES
+Dialogue: 0,0:00:49.18,0:00:49.28,Warm,,0,0,0,,THAN {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} STORIES
+Dialogue: 0,0:00:49.28,0:00:49.64,Warm,,0,0,0,,THAN THE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}STORIES{\r}
+Dialogue: 0,0:00:49.64,0:00:50.30,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SAY.{\r}
+Dialogue: 0,0:00:58.04,0:00:58.68,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}BUT{\r} THE ORDER IS
+Dialogue: 0,0:00:58.68,0:00:58.80,Warm,,0,0,0,,BUT {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r} ORDER IS
+Dialogue: 0,0:00:58.80,0:00:59.08,Warm,,0,0,0,,BUT THE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ORDER{\r} IS
+Dialogue: 0,0:00:59.08,0:00:59.34,Warm,,0,0,0,,BUT THE ORDER {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}IS{\r}
+Dialogue: 0,0:00:59.34,0:00:59.98,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SIMPLE.{\r}
+Dialogue: 0,0:01:00.54,0:01:00.54,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}YOU{\r} LEAVE THE
+Dialogue: 0,0:01:00.54,0:01:00.74,Warm,,0,0,0,,YOU {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}LEAVE{\r} THE
+Dialogue: 0,0:01:00.74,0:01:00.96,Warm,,0,0,0,,YOU LEAVE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THE{\r}
+Dialogue: 0,0:01:00.96,0:01:01.66,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FALLEN.{\r}
+Dialogue: 0,0:01:04.82,0:01:05.24,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HARITH{\r} HAS GIVEN
+Dialogue: 0,0:01:05.24,0:01:05.42,Warm,,0,0,0,,HARITH {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HAS{\r} GIVEN
+Dialogue: 0,0:01:05.42,0:01:05.70,Warm,,0,0,0,,HARITH HAS {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}GIVEN{\r}
+Dialogue: 0,0:01:05.70,0:01:05.94,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THAT{\r} ORDER TO ZAYD'S
+Dialogue: 0,0:01:05.94,0:01:06.26,Warm,,0,0,0,,THAT {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ORDER{\r} TO ZAYD'S
+Dialogue: 0,0:01:06.26,0:01:06.60,Warm,,0,0,0,,THAT ORDER {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}TO{\r} ZAYD'S
+Dialogue: 0,0:01:06.60,0:01:07.08,Warm,,0,0,0,,THAT ORDER TO {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ZAYD'S{\r}
+Dialogue: 0,0:01:07.08,0:01:07.28,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}PEOPLE{\r} FOR YEARS.
+Dialogue: 0,0:01:07.28,0:01:07.58,Warm,,0,0,0,,PEOPLE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}FOR{\r} YEARS.
+Dialogue: 0,0:01:07.58,0:01:08.22,Warm,,0,0,0,,PEOPLE FOR {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}YEARS.{\r}
+Dialogue: 0,0:01:30.06,0:01:30.72,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HE{\r} HAS NEVER SEEN
+Dialogue: 0,0:01:30.72,0:01:30.80,Warm,,0,0,0,,HE {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}HAS{\r} NEVER SEEN
+Dialogue: 0,0:01:30.80,0:01:31.02,Warm,,0,0,0,,HE HAS {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}NEVER{\r} SEEN
+Dialogue: 0,0:01:31.02,0:01:31.36,Warm,,0,0,0,,HE HAS NEVER {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}SEEN{\r}
+Dialogue: 0,0:01:31.36,0:01:31.58,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}THAT{\r} COLOUR ON
+Dialogue: 0,0:01:31.58,0:01:31.88,Warm,,0,0,0,,THAT {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}COLOUR{\r} ON
+Dialogue: 0,0:01:31.88,0:01:32.20,Warm,,0,0,0,,THAT COLOUR {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ON{\r}
+Dialogue: 0,0:01:32.20,0:01:32.54,Warm,,0,0,0,,{\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ANYTHING{\r} ALIVE.
+Dialogue: 0,0:01:32.54,0:01:33.44,Warm,,0,0,0,,ANYTHING {\c&HCCD65F&\fscx126\fscy126\t(0,90,\fscx110\fscy110)}ALIVE.{\r}

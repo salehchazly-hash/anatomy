@@ -1,6 +1,6 @@
 # natural sound for scenes 3-5 (helpers come from snd.py): room tone, wind, surf, thrum, feet, the swarm, the fall, the nest, the hatch. No music.
 import json
-exec(open('snd.py').read().split('inside=')[0].replace('D=50.','D=124.'))
+exec(open('snd.py').read().split('hit(.9,70')[0].replace('D=50.','D=124.'))
 I=win(0,39,.2)+win(53,58,.2)+win(71,82,.2); NE=win(82,106,.4); SH=win(18,22,.15)+win(113,124,.2); out=np.clip(1-I-NE-SH,0,1)   # ruin, nest, ship, open air
 mix=st(lambda:nz(180,900)*(.6+.4*np.sin(2*np.pi*.07*t+g.uniform(0,6))))*(.030*out+.008*I)[:,None]            # wind, thin through the ruin door
 mix+=st(lambda:nz(300,3200)*(.25+.75*np.clip(np.sin(2*np.pi*t/5.3+g.uniform(0,.6)),0,1)**2))*(.04*out*(.3+.7*(win(58,71)+win(106,113))))[:,None]  # surf
