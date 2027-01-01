@@ -217,6 +217,6 @@ for f in (map(int,os.environ['FR'].split()) if 'FR' in os.environ else range(f0,
     cam.location,cam.rotation_quaternion=camera(t); ark.location=(ship_x(t),SHIP_Y,0)
     for k,o in enumerate(foams): o.location=(8*math.sin(t*.2+k),-1.5-5.5*k+2.6*math.sin(t*.7+k*1.7),0)
     actors2(t); ind=not outside(t); sh=shot(t)[0]   # indoors the stroke shader fills the frame and is slow: half size, lamp light only, denoise where two lights mix
-    S.cycles.use_denoising=sh in('5a','5b','5c','5d','5g'); S.render.resolution_percentage=50 if ind else scale; sun.hide_render=ind and sh[0]!='5'
+    S.cycles.use_denoising=ind; S.render.resolution_percentage=50 if ind else scale; sun.hide_render=ind and sh[0]!='5'
     exec(os.environ.get('HOOK','')); T1=time.time(); S.render.filepath=f'{out}/{f:04d}.tmp.exr'; bpy.ops.render.render(write_still=True); os.rename(f'{out}/{f:04d}.tmp.exr',f'{out}/{f:04d}.exr')
     print(f,round(time.time()-T0,1),'build',round(T1-T0,1),flush=True)
