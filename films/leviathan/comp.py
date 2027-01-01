@@ -67,4 +67,4 @@ if __name__=='__main__':
     os.makedirs(sys.argv[2],exist_ok=True)
     for f in sys.argv[3:]:
         e=load(f'{sys.argv[1]}/{int(f):04d}.exr')
-        cv2.imwrite(f'{sys.argv[2]}/{int(f):04d}.png',comp(cv2.resize(e,(W,H),interpolation=cv2.INTER_CUBIC) if e.shape[1]<W and len(sys.argv)<99 and os.environ.get('UP') else e,int(f)/FPS)[...,::-1])
+        cv2.imwrite(f'{sys.argv[2]}/{int(f):04d}.png',comp(cv2.resize(e,(W,H),interpolation=cv2.INTER_CUBIC) if e.shape[1]<W and os.environ.get('UP') else e,int(f)/FPS)[...,::-1])
